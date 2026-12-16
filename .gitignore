@@ -1,0 +1,31 @@
+# Gradle / IntelliJ Platform build outputs
+.gradle/
+.gradle-home/
+.intellijPlatform/
+.kotlin/
+build/
+out/
+
+# Downloaded Gradle distribution
+gradle-9.2.1/
+gradle-*.zip
+
+# Logs
+*.log
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+# Rider docs solution
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
