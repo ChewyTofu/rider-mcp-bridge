@@ -1,4 +1,4 @@
-# AGENTS.ko.md
+# AGENTS.md
 
 [English](AGENTS.md)
 
