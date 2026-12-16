@@ -60,7 +60,7 @@ push 뒤나 다른 PC에서는 [작업 규칙](https://github.com/ChewyTofu/muse
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
 | `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
 | `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
-| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 아래쪽에 터미널식 `batch_call log`(시작/단계/완료/실패, Clear 버튼) |
+| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 포트 연결 탭과 분리된 큰 `batch_call Log` 탭(시작/단계/완료/실패, Clear 버튼) |
 | `EditorToolset.kt` | `open_at_line`, 북마크, 브레이크포인트 도구 |
 | `McpProxy.kt` | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달 |
 | `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |

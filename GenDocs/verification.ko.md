@@ -150,7 +150,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 17. `batch_call` 중첩과 없는 도구, Exposed Tools에서 꺼진 도구가
     묶음 호출로 실행되지 않는지 확인합니다.
 18. 짧은 이름이 모호한 도구는 전체 이름으로만 실행되는지 확인합니다.
-19. **MCP Bridge** tool window의 `batch_call log`에 시작, 단계별 실행,
+19. **MCP Bridge** tool window의 별도 `batch_call Log` 탭에 크게 시작, 단계별 실행,
     완료와 실패가 시각과 함께 표시되고, 단계 인자가 `key="value"`를
     ` | `로 구분해 보이는지 확인합니다.
     실패 단계와 실행되지 않은 단계, `Clear` 버튼도 확인합니다.

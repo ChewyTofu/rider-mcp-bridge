@@ -8,7 +8,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 0.3.5.
+The current plugin version is 0.3.6.
 The source of the version is `version` in `build.gradle.kts`.
 
 ## Tool layers
@@ -107,7 +107,7 @@ Some editor tools and `get_build_diagnostics` return errors as a string or as `e
 For such steps, check the failure directly with an `expect` such as `notContains`.
 `batch_call` itself cannot be nested.
 
-Progress is shown like a terminal in the `batch_call log` at the bottom of the **MCP Bridge** plugin's tool window.
+Progress is shown large in the `batch_call Log` tab of the **MCP Bridge** plugin's tool window, separate from the proxy connection tab.
 Start, each step, completion, and failures accumulate one line at a time with a timestamp,
 and step arguments are delimited as `key="value"` joined by ` | `.
 Long argument values are truncated for display.

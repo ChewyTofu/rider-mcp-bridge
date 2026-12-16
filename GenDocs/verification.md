@@ -169,7 +169,7 @@ For configuration switching and batch calls, check the following.
     turned off in Exposed Tools do not run through a batch call.
 18. Check that a tool with an ambiguous short name
     runs only by its fully qualified name.
-19. Check that the `batch_call log` in the **MCP Bridge** tool window
+19. Check that the separate `batch_call Log` tab in the **MCP Bridge** tool window, shown large,
     shows start, each step, completion, and failures with timestamps,
     and that step arguments are delimited as `key="value"` joined by ` | `.
     Also check failed and not-executed steps and the `Clear` button.

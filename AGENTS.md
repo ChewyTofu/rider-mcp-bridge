@@ -61,7 +61,7 @@ Each source file has this role.
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` tools |
 | `BuildNotifyListener.kt` | Subscribes to Rider build sessions and collects diagnostic events |
 | `BuildNotifyStartup.kt` | Starts the signal watcher when a project opens |
-| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port and Signal folder inputs, with a terminal-like `batch_call log` below (start/step/completion/failure, Clear button) |
+| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port and Signal folder inputs, with a large `batch_call Log` tab separate from the proxy connection tab (start/step/completion/failure, Clear button) |
 | `EditorToolset.kt` | `open_at_line`, bookmark, and breakpoint tools |
 | `McpProxy.kt` | Relay proxy. Reads the internal MCP endpoint from Rider and forwards requests |
 | `NotifyWriter.kt` | Builds the diagnostics JSON and puts it in `BuildDiagnosticsStore` |

@@ -68,10 +68,10 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         logPane.isEditable = false
         logPane.background = Color(30, 30, 30)
         logPane.foreground = Color(220, 220, 220)
-        logPane.font = Font(Font.MONOSPACED, Font.PLAIN, 12)
-        logPane.margin = java.awt.Insets(4, 6, 4, 6)
+        logPane.font = Font(Font.MONOSPACED, Font.PLAIN, 14)
+        logPane.margin = java.awt.Insets(10, 14, 10, 14)
         val logScroll = JScrollPane(logPane)
-        logScroll.preferredSize = Dimension(640, 220)
+        logScroll.preferredSize = Dimension(900, 480)
         logScroll.border = javax.swing.BorderFactory.createEmptyBorder()
 
         fun logColor(kind: BatchCallLog.Kind): Color = when (kind) {
@@ -93,7 +93,16 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
             val attrs = SimpleAttributeSet()
             StyleConstants.setForeground(attrs, logColor(entry.kind))
             StyleConstants.setFontFamily(attrs, Font.MONOSPACED)
-            StyleConstants.setFontSize(attrs, 12)
+            StyleConstants.setFontSize(attrs, 14)
+            StyleConstants.setLineSpacing(attrs, 0.35f)
+            StyleConstants.setSpaceBelow(attrs, 4f)
+            if (entry.kind == BatchCallLog.Kind.START || entry.kind == BatchCallLog.Kind.FAIL) {
+                StyleConstants.setBold(attrs, true)
+            }
+            if (entry.kind == BatchCallLog.Kind.START) {
+                StyleConstants.setSpaceAbove(attrs, 10f)
+                StyleConstants.setBackground(attrs, Color(18, 42, 52))
+            }
             val doc = logPane.styledDocument
             doc.insertString(doc.length, entry.text + "\n", attrs)
             if (atBottom) {
@@ -109,7 +118,7 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         val clearLogBtn = JButton("Clear")
         clearLogBtn.addActionListener { BatchCallLog.clear() }
         val logHeader = JPanel(FlowLayout(FlowLayout.LEFT))
-        logHeader.add(JBLabel("batch_call log"))
+        logHeader.add(JBLabel("batch_call log — start / steps / completion / failure"))
         logHeader.add(clearLogBtn)
         val logPanel = JPanel(BorderLayout())
         logPanel.add(logHeader, BorderLayout.NORTH)
@@ -163,17 +172,16 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         controlsPanel.add(center, BorderLayout.CENTER)
         val panel = JPanel(BorderLayout())
         panel.add(controlsPanel, BorderLayout.NORTH)
-        panel.add(logPanel, BorderLayout.CENTER)
         panel.add(descLabel, BorderLayout.SOUTH)
 
         val timer = Timer(1000) { refresh() }
         timer.start()
         refresh()
-        val content = ContentFactory.getInstance().createContent(panel, "MCP Proxy", false)
-        content.setDisposer {
-            timer.stop()
-            BatchCallLog.removeListener(logListener)
-        }
-        toolWindow.contentManager.addContent(content)
+        val proxyContent = ContentFactory.getInstance().createContent(panel, "MCP Proxy", false)
+        proxyContent.setDisposer { timer.stop() }
+        toolWindow.contentManager.addContent(proxyContent)
+        val logContent = ContentFactory.getInstance().createContent(logPanel, "batch_call Log", false)
+        logContent.setDisposer { BatchCallLog.removeListener(logListener) }
+        toolWindow.contentManager.addContent(logContent)
     }
 }

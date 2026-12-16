@@ -8,7 +8,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 0.3.5입니다.
+현재 플러그인 버전은 0.3.6입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
 ## 도구 층
@@ -99,7 +99,7 @@ Exposed Tools에서 꺼진 도구는 세션에 노출된 도구 목록에 없습
 그런 단계는 `expect`의 `notContains` 등으로 실패를 직접 확인해야 합니다.
 `batch_call` 자체는 중첩할 수 없습니다.
 
-실행 과정은 **MCP Bridge** 플러그인의 tool window 아래쪽 `batch_call log`에 터미널처럼 표시됩니다.
+실행 과정은 **MCP Bridge** 플러그인의 tool window에서 포트 연결 탭과 분리된 `batch_call Log` 탭에 크게 표시됩니다.
 시작, 단계별 실행, 완료, 실패가 시각과 함께 한 줄씩 쌓이고, 단계 인자는 `key="value"` 형태를 ` | `로 구분해 보여줍니다.
 긴 인자 값은 잘라서 표시합니다.
 로그는 Rider 인스턴스 전체에서 하나이며 최근 500줄만 메모리에 남고, 파일에는 쓰지 않습니다.
