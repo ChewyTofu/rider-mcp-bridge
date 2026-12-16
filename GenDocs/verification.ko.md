@@ -31,6 +31,9 @@ Rider 인스턴스와 프로젝트를 섞지 않습니다.
 이 PC에서는 `C:\Tools\gradle\bin\gradle.bat`를 직접 실행합니다.
 JDK는 `C:\Tools\jdk`에 있습니다.
 다른 PC에서는 실제 위치를 확인합니다.
+Java와 Kotlin 대상은 25입니다.
+Rider 버전은 *Help | About*에서 확인합니다.
+`riderHome`의 현재 값은 이 PC의 설치 경로이므로 다른 PC에서는 실제 경로로 바꾸거나 비웁니다.
 
 빌드 전에 다음을 확인합니다.
 

@@ -79,7 +79,7 @@ Each source file has this role.
   A signal file is a start or stop command.
   A state file holds discovery information and the current port.
 - A header and a tool argument are different things.
-  Built-in tools select the project per request with the `IJ_MCP_SERVER_PROJECT_PATH` header.
+  Built-in tools select the project with the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header.
   This plugin's tools select the project with the `projectPath` argument.
 - A client configuration attaching the header automatically does not make a project the default.
   Do not describe it that way.
@@ -185,30 +185,8 @@ One project's `Clear` does not remove those calls.
 
 ## Build and install
 
-This repository has no Gradle wrapper.
-The `gradle` command must be on PATH, or the Gradle executable path must be known.
-On this PC, Gradle is at `C:\Tools\gradle\bin\gradle.bat` and the JDK is at `C:\Tools\jdk`.
-On another PC, check the actual locations.
-The Java and Kotlin target is 25.
-
-Match `platformVersion`, `pluginSinceBuild`, and `pluginUntilBuild` in `gradle.properties` to the installed Rider version.
-Check the Rider version under *Help | About*.
-`riderHome` is the Rider installation folder, filled in only when internal API classes cannot be found.
-When it is empty, the build downloads the Rider named by `platformVersion`.
-Its current value is this PC's installation path, so on another PC change it to the actual path or empty it.
-
-The build command is as follows.
-
-```text
-gradle buildPlugin
-```
-
-The artifact is `build/distributions/rider-mcp-bridge-<version>.zip`.
-Install it in the target account's Rider via *Settings | Plugins | Install Plugin from Disk*.
-Restart Rider after installing.
-Enable MCP Server under *Settings | AI | MCP Server*.
-The plugin becomes active only once a project is open.
-Follow [GenDocs/verification.md](GenDocs/verification.md) for the detailed procedure.
+The original build, install, and runtime-check procedure is [Verification](GenDocs/verification.md).
+Do not copy the procedure here.
 
 ## Verification checklist
 
@@ -218,9 +196,9 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
 
 ## Known stale items and cautions
 
-- The old built-in argument name `rootFolder` was not found in the current built-in tools.
-  Use it only when it actually appears in the tool list.
-  Project selection is based on the `IJ_MCP_SERVER_PROJECT_PATH` header.
+- `rootFolder` is the argument built-in tools use to select the project.
+  Its value must match one of the state file's `project=` lines.
+  This plugin's tools use `projectPath` for the same purpose.
 - `tools/wait_build_notify.py` waits for `.build-notify.json` to change.
   The current `NotifyWriter` does not write that file.
   It only puts diagnostics into the store.

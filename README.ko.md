@@ -254,16 +254,16 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
 ### 도구 호출
 
-- 내장 Rider 도구는 프로젝트를 고르는 데 `IJ_MCP_SERVER_PROJECT_PATH` 헤더를 씁니다.
-  옛 인자 이름 `rootFolder`는 현재 내장 도구에서 확인되지 않았으므로, 도구 목록에서 실제로 보일 때만 씁니다.
+- 내장 Rider 도구는 프로젝트를 고르는 데 `rootFolder` 인자나 `IJ_MCP_SERVER_PROJECT_PATH` 헤더를 씁니다.
+  `rootFolder` 값은 열려 있는 프로젝트 경로와 맞아야 합니다.
   이 플러그인의 편집 도구와 솔루션·실행 구성 도구는 같은 목적으로 `projectPath`를 씁니다.
   생략하면 열려 있는 프로젝트가 하나일 때만 그 프로젝트를 쓰고, 여러 개이면 열려 있는 프로젝트 목록을 오류로 반환합니다.
 
 - `get_build_diagnostics(projectPath?)`는 프로젝트별 진단을 반환하고, 생략하면 가장 최근 진단을 반환합니다.
   `proxy_start` / `proxy_stop` / `proxy_status`에는 프로젝트 인자가 없습니다.
   프록시는 Rider 인스턴스마다 하나입니다.
-  `batch_call` 자체에도 프로젝트 인자가 없습니다.
-  단계마다 `arguments`의 `projectPath`나 요청 헤더로 프로젝트를 정합니다.
+  `batch_call` 호출 자체의 프로젝트는 `rootFolder` 인자나 요청 헤더로 정합니다.
+  단계마다 `arguments`의 `projectPath`가 있으면 그 프로젝트를 쓰고, 없으면 부모 호출의 프로젝트를 이어받습니다.
 - 빌드를 시작(`build_solution_start`)한 뒤에는 실제 컴파일러 오류를 얻기 위해 `get_build_diagnostics(projectPath)`를 호출합니다.
 
 - `proxy_start(port)` / `proxy_stop()` / `proxy_status()`는 이미 연결돼 있을 때만(즉 프록시가 실행 중일 때만) 동작합니다.

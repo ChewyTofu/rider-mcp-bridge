@@ -264,8 +264,8 @@ It also shows the signal and state file names, the watched folders, and the rela
 
 ### Calling tools
 
-- Built-in Rider tools use the `IJ_MCP_SERVER_PROJECT_PATH` header to select the project.
-  The old argument name `rootFolder` was not found in the current built-in tools, so use it only when it actually appears in the tool list.
+- Built-in Rider tools use the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header to select the project.
+  The `rootFolder` value must match an open project path.
   This plugin's editor tools and solution and run configuration tools use `projectPath` for the same purpose.
   Omitting it uses the single open project when only one is open.
   With several open, the open project list comes back as an error.
@@ -273,8 +273,8 @@ It also shows the signal and state file names, the watched folders, and the rela
 - `get_build_diagnostics(projectPath?)` returns diagnostics per project; omitting it returns the most recent diagnostics.
   `proxy_start` / `proxy_stop` / `proxy_status` have no project argument.
   The proxy is one per Rider instance.
-  `batch_call` itself has no project argument either.
-  Each step's project comes from its `arguments` `projectPath` or the request header.
+  The `batch_call` call's own project is set by its `rootFolder` argument or the request header.
+  A step uses its `arguments` `projectPath` when present and otherwise inherits the parent call's project.
 - After starting a build (`build_solution_start`), call `get_build_diagnostics(projectPath)` for the actual compiler errors.
 
 - `proxy_start(port)` / `proxy_stop()` / `proxy_status()` work only while already connected (i.e. the proxy is running).

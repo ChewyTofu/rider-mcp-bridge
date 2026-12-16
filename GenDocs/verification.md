@@ -31,6 +31,9 @@ First check whether the `gradle` command is on PATH.
 On this PC, run `C:\Tools\gradle\bin\gradle.bat` directly.
 The JDK is at `C:\Tools\jdk`.
 On another PC, check the actual locations.
+The Java and Kotlin target is 25.
+Check the Rider version under *Help | About*.
+The current `riderHome` value is this PC's installation path, so on another PC change it to the actual path or empty it.
 
 Before building, check the following.
 

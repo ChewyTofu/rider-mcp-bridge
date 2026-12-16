@@ -78,7 +78,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 - 신호 파일과 상태 파일은 다릅니다.
   신호 파일은 시작·중지 명령이고, 상태 파일은 발견 정보와 현재 포트입니다.
 - 헤더와 도구 인자는 다릅니다.
-  내장 도구는 요청마다 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
+  내장 도구는 `rootFolder` 인자나 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
   이 플러그인의 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
 - 클라이언트 설정이 헤더를 자동으로 첨부해도 프로젝트가 기본값이 되는 것은 아닙니다.
   그렇게 쓰지 않습니다.
@@ -180,30 +180,8 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 
 ## 빌드와 설치
 
-이 저장소에는 Gradle wrapper가 없습니다.
-`gradle` 명령이 PATH에 있거나 Gradle 실행 파일 경로를 알아야 합니다.
-이 PC에서는 Gradle이 `C:\Tools\gradle\bin\gradle.bat`에 있고, JDK는 `C:\Tools\jdk`에 있습니다.
-다른 PC에서는 실제 위치를 확인합니다.
-Java와 Kotlin 대상은 25입니다.
-
-`gradle.properties`의 `platformVersion`과 `pluginSinceBuild`, `pluginUntilBuild`를 설치된 Rider 버전과 맞춥니다.
-Rider 버전은 *Help | About*에서 확인합니다.
-`riderHome`은 내부 API 클래스를 찾지 못할 때만 채우는 Rider 설치 폴더입니다.
-비어 있으면 `platformVersion`의 Rider를 내려받아 빌드합니다.
-현재 값은 이 PC의 설치 경로이므로 다른 PC에서는 실제 경로로 바꾸거나 비웁니다.
-
-빌드 명령은 다음과 같습니다.
-
-```text
-gradle buildPlugin
-```
-
-결과물은 `build/distributions/rider-mcp-bridge-<version>.zip`입니다.
-설치는 대상 계정의 Rider에서 *Settings | Plugins | Install Plugin from Disk*로 합니다.
-설치 뒤 Rider를 재시작합니다.
-*Settings | AI | MCP Server*에서 MCP Server를 활성화합니다.
-프로젝트를 열어야 플러그인이 활성화됩니다.
-자세한 절차는 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
+빌드·설치·실행 확인 절차의 원본은 [검증 절차](GenDocs/verification.ko.md)입니다.
+여기에 절차를 복사하지 않습니다.
 
 ## 검증 체크리스트
 
@@ -213,9 +191,9 @@ gradle buildPlugin
 
 ## 알려진 낡은 것과 주의
 
-- 내장 도구의 옛 인자 이름 `rootFolder`는 현재 내장 도구에서 확인되지 않았습니다.
-  도구 목록에서 실제로 보일 때만 씁니다.
-  프로젝트 선택은 `IJ_MCP_SERVER_PROJECT_PATH` 헤더가 기준입니다.
+- `rootFolder`는 내장 도구가 프로젝트를 고르는 인자입니다.
+  값은 상태 파일의 `project=` 줄 중 하나와 맞아야 합니다.
+  이 플러그인의 도구는 같은 목적으로 `projectPath`를 씁니다.
 - `tools/wait_build_notify.py`는 `.build-notify.json` 파일이 갱신되기를 기다립니다.
   그러나 현재 `NotifyWriter`는 그 파일을 쓰지 않고 진단 저장소에만 넣습니다.
   파일을 쓰는 옛 코드는 호출되지 않는 상태로 남아 있습니다.
