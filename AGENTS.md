@@ -24,9 +24,13 @@ The GitHub repository is [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTo
 On another PC, check the actual local path again.
 Do not hardcode paths in code or configuration.
 
-Refer to the local file `../../muse-local-setup-log/AGENTS.md` first for the common documentation rules.
+The top-level work rules are the local file `../../muse-local-setup-log/GenDocs/work-rules.md`.
+Refer first to the local file `../../muse-local-setup-log/AGENTS.md` for the common documentation rules and the common git rules.
+The git rules are the Git section of that document.
 Before a push, or while local is ahead, the GitHub document may be stale and is not the basis for decisions.
-After the push, or from another PC, open [muse-local-setup-log AGENTS.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.md).
+After the push, or from another PC, open the [work rules](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/work-rules.md) and [muse-local-setup-log AGENTS.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.md).
+This repository follows the top-level rules, and below it separately adds only this repository's own rules.
+If its own rule conflicts with a top-level rule, the top-level rule wins.
 Do not copy the common rules into this document.
 
 ## Structure

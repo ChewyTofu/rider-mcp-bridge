@@ -23,9 +23,13 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 다른 PC에서는 로컬 경로를 실제 위치로 다시 확인합니다.
 경로를 코드나 설정에 하드코딩하지 않습니다.
 
-공통 문서 규칙은 로컬 파일 `../../muse-local-setup-log/AGENTS.ko.md`를 먼저 참조합니다.
+최상위 작업 규칙은 로컬 파일 `../../muse-local-setup-log/GenDocs/work-rules.ko.md`입니다.
+공통 문서 규칙과 공통 git 규칙은 로컬 파일 `../../muse-local-setup-log/AGENTS.ko.md`를 먼저 참조합니다.
+git 규칙은 그 문서의 Git 절입니다.
 아직 push하지 않았거나 로컬이 앞서 있으면 GitHub 문서가 낡았을 수 있어 판단 기준으로 쓰지 않습니다.
-push 뒤나 다른 PC에서는 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 엽니다.
+push 뒤나 다른 PC에서는 [작업 규칙](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/work-rules.ko.md)과 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 엽니다.
+이 저장소는 최상위 규칙을 따르고, 아래에는 이 저장소 고유 규칙만 따로 추가로 적습니다.
+고유 규칙이 최상위 규칙과 충돌하면 최상위 규칙을 우선합니다.
 공통 규칙을 이 문서에 복사하지 않습니다.
 
 ## 구조
