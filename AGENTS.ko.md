@@ -1,8 +1,10 @@
-# AGENTS.ko.md
+# AGENTS.md
 
 [English](AGENTS.md)
 
 > 이 프로젝트는 100% AI가 만들었습니다.
+
+> 대상: 에이전트용 문서입니다.
 
 ## 이 문서만으로 시작하기
 

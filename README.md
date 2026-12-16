@@ -4,6 +4,8 @@
 
 > This project was built 100% by AI.
 
+> Audience: this document is for users.
+
 This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
@@ -283,6 +285,6 @@ It also shows the signal and state file names, the watched folders, and the rela
 ## Documentation
 
 - Agent-facing structure and working boundary: [AGENTS.md](AGENTS.md)
-- Build, install, and runtime verification procedure: [GenDocs/verification.md](GenDocs/verification.md)
-- Verification checklist: [GenDocs/verification-checklist.md](GenDocs/verification-checklist.md)
-- Troubleshooting: [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rider-mcp-bridge.md)
+- Agent-facing build, install, and runtime verification procedure: [GenDocs/verification.md](GenDocs/verification.md)
+- Agent-facing verification checklist: [GenDocs/verification-checklist.md](GenDocs/verification-checklist.md)
+- Agent-facing troubleshooting: [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rider-mcp-bridge.md)

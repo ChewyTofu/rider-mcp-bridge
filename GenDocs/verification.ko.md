@@ -4,6 +4,8 @@
 
 > 이 프로젝트는 100% AI가 만들었습니다.
 
+> 대상: 에이전트용 문서입니다.
+
 이 문서는 rider-mcp-bridge를 빌드하고 설치하고 실행으로 확인하는 절차입니다.
 구조와 작업 경계는 [AGENTS.ko.md](../AGENTS.ko.md)에 있습니다.
 사용자용 설명은 [README.ko.md](../README.ko.md)에 있습니다.

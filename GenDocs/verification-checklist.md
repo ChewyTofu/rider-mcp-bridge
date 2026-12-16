@@ -4,6 +4,8 @@
 
 > This project was built 100% by AI.
 
+> Audience: this document is for agents.
+
 Before changing:
 
 - [ ] Checked with `git status` whether the working tree is clean and whose existing changes they are.

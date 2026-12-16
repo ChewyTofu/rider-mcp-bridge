@@ -4,6 +4,8 @@
 
 > This project was built 100% by AI.
 
+> Audience: this document is for agents.
+
 ## Starting from this document alone
 
 This repository is the JetBrains Rider plugin `rider-mcp-bridge`.

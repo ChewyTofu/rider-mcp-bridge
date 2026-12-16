@@ -4,6 +4,8 @@
 
 > 이 프로젝트는 100% AI가 만들었습니다.
 
+> 대상: 에이전트용 문서입니다.
+
 확인된 증상의 원인과 우회 방법만 적습니다.
 빌드, 설치, 실행 확인 절차는 [검증 절차](../verification.ko.md)에 있습니다.
 Rider 자체의 Markdown 검사와 창 캡처 문제는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.

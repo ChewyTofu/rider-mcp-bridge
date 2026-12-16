@@ -4,6 +4,8 @@
 
 > This project was built 100% by AI.
 
+> Audience: this document is for agents.
+
 This document is the procedure for building, installing, and runtime-checking rider-mcp-bridge.
 Structure and working boundary are in [AGENTS.md](../AGENTS.md).
 User-facing explanation is in [README.md](../README.md).

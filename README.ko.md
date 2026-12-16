@@ -4,6 +4,8 @@
 
 > 이 프로젝트는 100% AI가 만들었습니다.
 
+> 대상: 사용자용 문서입니다.
+
 이 플러그인은 유용한 MCP 도구를 추가로 등록하는 Rider 플러그인입니다.
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
@@ -272,6 +274,6 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 ## 문서
 
 - 에이전트용 구조와 작업 경계: [AGENTS.ko.md](AGENTS.ko.md)
-- 빌드·설치·실행 검증 절차: [GenDocs/verification.ko.md](GenDocs/verification.ko.md)
-- 검증 체크리스트: [GenDocs/verification-checklist.ko.md](GenDocs/verification-checklist.ko.md)
-- 문제 해결: [GenDocs/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/troubleshooting/rider-mcp-bridge.ko.md)
+- 에이전트용 빌드·설치·실행 검증 절차: [GenDocs/verification.ko.md](GenDocs/verification.ko.md)
+- 에이전트용 검증 체크리스트: [GenDocs/verification-checklist.ko.md](GenDocs/verification-checklist.ko.md)
+- 에이전트용 문제 해결: [GenDocs/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/troubleshooting/rider-mcp-bridge.ko.md)

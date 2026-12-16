@@ -4,6 +4,8 @@
 
 > This project was built 100% by AI.
 
+> Audience: this document is for agents.
+
 This document contains only causes and workarounds for verified symptoms.
 The build, install, and runtime-check procedure is in the [verification procedure](../verification.md).
 For Rider's own Markdown inspection and window-capture problems, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
