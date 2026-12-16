@@ -6,6 +6,9 @@
 
 > Audience: this document is for agents.
 
+Follow the [muse-local-setup-log verification checklist](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/verification-checklist.md) for the common items, and do not copy them here.
+Only this repository's own items are listed below.
+
 Before changing:
 
 - [ ] Checked with `git status` whether the working tree is clean and whose existing changes they are.
@@ -15,14 +18,11 @@ Before changing:
 
 Documentation changes:
 
-- [ ] Edited the Korean source first and matched the English document to the same structure.
-- [ ] Checked that relative links and `.slnx` paths actually exist.
+- [ ] Checked the common verification checklist.
+
 - [ ] Registered each new Markdown document in the README links and under its real folder in the `.slnx`.
 - [ ] Searched all documents for leftover old file names, old ports, and old argument names.
 - [ ] Did not treat an empty result from `lint_files` or similar as proof that Markdown checking is done.
-- [ ] Checked the mutual links at the top of the Korean and English documents and the AI line in each.
-- [ ] Checked that lines wrap at sentence boundaries and no line holds two sentences.
-- [ ] Checked that table pipes align to the cell widths.
 - [ ] Opened every managed document in the restricted account's Rider and checked the per-file Problems results.
 - [ ] Checked that the current version in the README matches `version` in `build.gradle.kts`.
 

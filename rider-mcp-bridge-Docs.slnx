@@ -1,18 +1,21 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path="AGENTS.ko.md" />
-    <File Path="AGENTS.md" />
-    <File Path="README.ko.md" />
-    <File Path="README.md" />
-  </Folder>
-  <Folder Name="/GenDocs/">
-    <File Path="GenDocs/verification.ko.md" />
-    <File Path="GenDocs/verification.md" />
-    <File Path="GenDocs/verification-checklist.ko.md" />
-    <File Path="GenDocs/verification-checklist.md" />
-  </Folder>
-  <Folder Name="/GenDocs/troubleshooting/">
-    <File Path="GenDocs/troubleshooting/rider-mcp-bridge.ko.md" />
-    <File Path="GenDocs/troubleshooting/rider-mcp-bridge.md" />
-  </Folder>
+    <Folder Name="/Solution Items/">
+        <File Path="AGENTS.ko.md"/>
+        <File Path="AGENTS.md"/>
+        <File Path="README.ko.md"/>
+        <File Path="README.md"/>
+    </Folder>
+    <Folder Name="/GenDocs/">
+        <File Path="GenDocs/verification.ko.md"/>
+        <File Path="GenDocs/verification.md"/>
+        <File Path="GenDocs/verification-checklist.ko.md"/>
+        <File Path="GenDocs/verification-checklist.md"/>
+    </Folder>
+    <Folder Name="/GenDocs/troubleshooting/">
+        <File Path="GenDocs/troubleshooting/rider-mcp-bridge.ko.md"/>
+        <File Path="GenDocs/troubleshooting/rider-mcp-bridge.md"/>
+    </Folder>
+    <Folder Name="/GenDocs/images/">
+        <File Path="GenDocs/images/mcp-log.png"/>
+    </Folder>
 </Solution>

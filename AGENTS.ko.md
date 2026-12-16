@@ -40,6 +40,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | 검증 절차와 결과 해석                                  |
 | `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | 커밋 전 확인 항목만                                    |
 | `GenDocs/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | 확인된 증상의 원인과 우회 방법                         |
+| `GenDocs/images/mcp-log.png`                                                 | README에 넣은 MCP Log 탭 캡처                          |
 | `rider-mcp-bridge-Docs.slnx`                                                 | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
 | `build.gradle.kts`                                                           | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정      |
 | `gradle.properties`                                                          | 대상 Rider 버전, 빌드 번호 범위, `riderHome`           |
@@ -80,6 +81,8 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 - 헤더와 도구 인자는 다릅니다.
   내장 도구는 `rootFolder` 인자나 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
   이 플러그인의 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
+  프로젝트가 여러 개 열려 있으면 플러그인 도구도 라우팅용 `rootFolder`(또는 헤더)와 선택용 `projectPath`를 둘 다 줘야 합니다.
+  하나만 주면 프로젝트를 특정하라는 오류가 돌아옵니다.
 - 클라이언트 설정이 헤더를 자동으로 첨부해도 프로젝트가 기본값이 되는 것은 아닙니다.
   그렇게 쓰지 않습니다.
 - 빌드됨, 설치됨, 실행 중, 검증됨은 서로 다릅니다.

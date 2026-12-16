@@ -40,6 +40,7 @@ Do not copy the common rules into this document.
 | `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | Verification procedure and result interpretation                               |
 | `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | Pre-commit check items only                                                    |
 | `GenDocs/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | Causes and workarounds for verified symptoms                                   |
+| `GenDocs/images/mcp-log.png`                                                 | MCP Log tab capture used in the README                                         |
 | `rider-mcp-bridge-Docs.slnx`                                                 | Empty documentation solution. Markdown files are registered explicitly         |
 | `build.gradle.kts`                                                           | Plugin version, Kotlin and IntelliJ Platform build settings                    |
 | `gradle.properties`                                                          | Target Rider version, build-number range, `riderHome`                          |
@@ -81,6 +82,8 @@ Each source file has this role.
 - A header and a tool argument are different things.
   Built-in tools select the project with the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header.
   This plugin's tools select the project with the `projectPath` argument.
+  When several projects are open, plugin tools also need both the routing `rootFolder` (or the header) and the selecting `projectPath`.
+  Passing only one returns an error asking to specify the project.
 - A client configuration attaching the header automatically does not make a project the default.
   Do not describe it that way.
 - Built, installed, running, and verified are different states.

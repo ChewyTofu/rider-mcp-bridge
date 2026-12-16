@@ -91,6 +91,7 @@ For this PC's connection setup, see the [local connection log](https://github.co
 All line numbers are 1-based.
 `filePath` may be absolute or relative to the project root.
 `projectPath` selects the target project when several are open.
+The built-in MCP routing `rootFolder` (or the `IJ_MCP_SERVER_PROJECT_PATH` header) must be given as well; passing only one returns an error asking to specify the project.
 Matching uses the base path, ignoring slash direction/case/trailing slash, or the project name.
 
 The editor tools and the solution and run configuration tools use the single open project when `projectPath` is omitted and only one project is open.
