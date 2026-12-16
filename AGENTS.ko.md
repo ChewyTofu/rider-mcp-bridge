@@ -4,25 +4,253 @@
 
 > 이 프로젝트는 100% AI가 만들었습니다.
 
-## 공통 규칙
+## 이 문서만으로 시작하기
 
-- 공통 문서 규칙은 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 따릅니다.
-- 로컬에서는 `../../muse-local-setup-log/AGENTS.ko.md`에서 같은 문서를 확인할 수 있습니다.
-- 공통 규칙을 이 문서에 복사하지 않습니다.
+이 저장소는 JetBrains Rider 플러그인 `rider-mcp-bridge`입니다.
+Rider 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 MCP 도구를 추가합니다.
+다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 제공합니다.
+사용자용 설명과 도구 목록은 [README.ko.md](README.ko.md)에 있습니다.
+이 문서는 에이전트가 이전 대화나 메모리를 몰라도 작업을 이어갈 수 있게 구조와 검증 절차를 적습니다.
 
-## 이 프로젝트의 구조
+전제하는 도구 층은 세 가지입니다.
 
-- `README.ko.md`가 원본이고 `README.md`가 영어판이며, 둘 다 저장소 루트에 둡니다.
-- 생성 문서는 `GenDocs/`에 두고, 문제 해결 문서는 `GenDocs/troubleshooting/`에 둡니다.
-- Rider UI 용어는 한국어 문서에서도 tool window처럼 영어로 씁니다.
-- 호출 방법은 예시로 적습니다.
-- 자동으로 첨부되는 헤더를 프로젝트가 기본값이 된다고 쓰지 않습니다.
-- 문서 검사용 빈 솔루션은 `rider-mcp-bridge-Docs.slnx`입니다.
-- 새 Markdown 문서는 README 링크와 `rider-mcp-bridge-Docs.slnx`의 Solution Items에 함께 등록합니다.
+1. 내장 MCP Server (`com.intellij.mcpServer`) — 서버 자체와 기본 도구
+2. MCP Server Extension (`com.github.tropin.rider-mcp`) — Rider 전용 `rider_*` 도구
+3. rider-mcp-bridge (이 플러그인) — 중계 프록시와 추가 도구
+
+이 PC에서의 로컬 경로는 `C:\Users\Muse\Desktop\Muse Work\Rider\rider-mcp-bridge`입니다.
+GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/rider-mcp-bridge)입니다.
+다른 PC에서는 로컬 경로를 실제 위치로 다시 확인합니다.
+경로를 코드나 설정에 하드코딩하지 않습니다.
+
+공통 문서 규칙은 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 따릅니다.
+로컬에서는 `../../muse-local-setup-log/AGENTS.ko.md`에서 같은 문서를 확인할 수 있습니다.
+공통 문서에 닿을 수 없을 때를 위한 최소 규칙은 다음과 같습니다.
+공통 문서와 이 최소 규칙이 다르면 공통 문서를 따릅니다.
+
+- 한국어 문서가 원본이고, 한국어를 다듬은 뒤 영어 문서를 같은 내용으로 맞춥니다.
+- 한국어 문서와 영어 문서는 맨 위에 서로 링크합니다.
+- 관련 Markdown 문서에는 `> 이 프로젝트는 100% AI가 만들었습니다.` 문구를 넣습니다.
+- 줄바꿈은 문장이 끝난 뒤 합니다.
+- 긴 문장은 문장 중간에서 끊지 말고 별도 문장으로 나눕니다.
+- 경로, 포트, 주소 같은 값은 하드코딩하지 않습니다.
+- 실제 값을 가져오거나 사용자가 바꿀 수 있는 기본값으로 둡니다.
+- 생성·주제 문서는 `GenDocs/`에 두고, 문제 해결 문서는 `GenDocs/troubleshooting/`에 둡니다.
+- 새 Markdown 문서는 README 링크와 `rider-mcp-bridge-Docs.slnx` 등록을 함께 추가합니다.
+- `.slnx`에서는 문서를 실제 경로와 같은 폴더 아래에 등록합니다.
+- 저장소 루트 문서는 `/Solution Items/` 아래에 둘 수 있습니다.
+- `GenDocs/` 문서는 `/GenDocs/` 아래에 등록합니다.
+- 비밀값을 문서, 채팅, 로그에 넣지 않습니다.
+- push는 사용자가 확인한 뒤 직접 합니다.
+
+## 구조
+
+| 경로 | 역할 |
+| --- | --- |
+| `README.ko.md` / `README.md` | 사용자용 설명, 도구 목록, 연결 절차. 한국어가 원본 |
+| `AGENTS.ko.md` / `AGENTS.md` | 에이전트용 구조, 작업 경계, 검증 체크리스트. 한국어가 원본 |
+| `GenDocs/verification.ko.md` / `GenDocs/verification.md` | 빌드·설치·실행 검증 절차와 문제 해결 표 |
+| `rider-mcp-bridge-Docs.slnx` | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
+| `build.gradle.kts` | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정 |
+| `gradle.properties` | 대상 Rider 버전, 빌드 번호 범위, `riderHome` |
+| `settings.gradle.kts` | 루트 프로젝트 이름 |
+| `src/main/resources/META-INF/plugin.xml` | 플러그인 ID, 의존성, 확장 등록 |
+| `src/main/kotlin/local/mcpbridge/` | 플러그인 소스 전체 |
+| `tools/wait_build_notify.py` | 옛 빌드 알림 파일 대기 스크립트. 아래 주의 참조 |
+
+소스 파일별 역할은 다음과 같습니다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `BridgeInstance.kt` | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자 |
+| `BridgeSettings.kt` | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장 |
+| `BuildDiagnosticsStore.kt` | 프로젝트별 최신 빌드 진단 JSON 보관 |
+| `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
+| `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
+| `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
+| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port와 Signal folder 입력 |
+| `EditorToolset.kt` | `open_at_line`, 북마크, 브레이크포인트 도구 |
+| `McpProxy.kt` | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달 |
+| `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |
+| `ProxySignalWatcher.kt` | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록 |
+
+## 구분해야 할 개념
+
+- Windows 계정과 에이전트는 다릅니다.
+  Rider MCP 도구는 Rider를 실행한 Windows 계정의 권한으로 실행됩니다.
+- Rider 인스턴스와 그 안의 프로젝트는 다릅니다.
+  프록시와 신호·상태 파일은 인스턴스마다 하나입니다.
+  빌드 진단과 편집 도구는 프로젝트마다 구분합니다.
+- 신호 파일과 상태 파일은 다릅니다.
+  신호 파일은 시작·중지 명령이고, 상태 파일은 발견 정보와 현재 포트입니다.
+- 헤더와 도구 인자는 다릅니다.
+  내장 도구는 요청마다 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
+  이 플러그인의 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
+- 클라이언트 설정이 헤더를 자동으로 첨부해도 프로젝트가 기본값이 되는 것은 아닙니다.
+  그렇게 쓰지 않습니다.
+- 빌드됨, 설치됨, 실행 중, 검증됨은 서로 다릅니다.
+  빌드 성공만으로 새 버전이 설치됐다고 말하지 않습니다.
+  한 인스턴스나 한 프로젝트에서 확인한 결과를 다른 쪽까지 넓혀 말하지 않습니다.
+
+## 동작 요약
+
+프로젝트가 열리면 `BuildNotifyStartup`이 신호 감시자를 시작합니다.
+감시자는 1초마다 신호 폴더를 확인합니다.
+신호 폴더가 비어 있거나 `auto`이면 열려 있는 프로젝트 폴더 전부를 봅니다.
+경로가 지정되면 그 폴더 하나만 봅니다.
+입력은 tool window에서 즉시 적용되고, Save 버튼은 없습니다.
+
+인스턴스 식별자는 `<windows-account>-<profile hash>` 형식입니다.
+프로필 해시는 Rider 설정 폴더 경로의 SHA-256 앞 8자입니다.
+파일 이름은 다음과 같습니다.
+
+- `rider-mcp-bridge-<instance>-start.signal` — 이 인스턴스의 프록시 시작 신호
+- `rider-mcp-bridge-<instance>-stop.signal` — 이 인스턴스의 프록시 중지 신호
+- `rider-mcp-bridge-<instance>.txt` — 이 인스턴스의 상태 파일
+
+상태 파일에는 `port=`, `instance=`, `account=`, `pid=`, `target=`, `config=`,
+`startSignal=`, `stopSignal=`, `project=` 줄이 들어갑니다.
+프록시가 꺼져 있으면 `port=stopped`로 남습니다.
+Rider가 정상 종료하면 자기 상태 파일을 삭제합니다.
+강제 종료로 남은 파일은 `pid=`가 살아 있는지 확인해 거릅니다.
+
+식별자 없는 옛 신호 이름 `rider-mcp-bridge-start.signal`과
+`rider-mcp-bridge-stop.signal`도 아직 소비합니다.
+신호 파일 내용에 `instance=<id>` 줄이 있으면 그 인스턴스만 가져갑니다.
+새 작업에서는 식별자 있는 이름을 씁니다.
+
+중계 프록시는 요청이 올 때마다 Rider MCP Server 플러그인에 현재 내부 엔드포인트를 묻습니다.
+내부 엔드포인트를 읽을 수 없으면 다른 인스턴스의 것일 수 있는 포트를 추측하지 않고 `502`를 반환합니다.
+Rider가 localhost가 아닌 값을 거부하므로 Host는 전달하지 않고,
+Origin과 Referer는 대상 엔드포인트 기준으로 다시 씁니다.
+Relay 포트는 비어 있으면 자동으로 할당됩니다.
+내부 MCP 포트를 넣는 입력칸은 없습니다.
+
+빌드 진단은 프로젝트별로 보관합니다.
+`get_build_diagnostics(projectPath)`는 그 프로젝트의 최신 진단을 반환합니다.
+`projectPath`를 생략하면 가장 최근 진단을 반환합니다.
+편집 도구는 `projectPath`가 없고 프로젝트가 여러 개 열려 있으면 추측하지 않고
+열려 있는 프로젝트 목록을 오류로 반환합니다.
+모든 줄 번호는 1부터 시작합니다.
 
 ## 작업 경계
 
-- 빌드할 때마다 플러그인 버전을 올립니다.
+- 안전 경계는 제한된 Windows 계정입니다.
+  실제 사용에서는 Rider와 MCP 서버를 모두 제한 계정으로 실행합니다.
+  사람 계정으로 실행한 Rider에서는 제한 계정의 ACL이 파일 수정을 막지 못합니다.
+- Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
+  계정을 바꾸면 플러그인 설치와 MCP Server 활성화를 그 프로필에서 다시 해야 합니다.
+- **brave mode**는 꺼 두는 것을 권장합니다.
+  그래야 터미널 명령과 실행 구성이 실행되기 전에 확인 대화상자가 나타납니다.
 - Relay 포트와 내부 MCP 엔드포인트를 하드코딩하지 않습니다.
-- 실제 값은 인스턴스 상태 파일과 Rider에서 가져옵니다.
-- Rider 인스턴스와 그 안의 프로젝트를 구분해 확인합니다.
+  실제 값은 인스턴스 상태 파일과 Rider에서 가져옵니다.
+- 내부 API는 Rider 버전이 바뀌면 깨질 수 있습니다.
+  특히 `McpServerConnectionAddressProvider` 리플렉션,
+  `LineBookmarkProvider` 리플렉션,
+  `loadBuildEvent`와 `prepareSerializers`,
+  빌드 이벤트 저장소의 `events.bin` 형식을 확인합니다.
+- 도구 설명 문자열도 문서입니다.
+  동작을 바꾸면 코드 안의 `@McpDescription`과 README를 함께 고칩니다.
+- 빌드할 때마다 플러그인 버전을 올립니다.
+  버전은 `build.gradle.kts`의 `version`을 바꿉니다.
+  소스의 `plugin.xml`에 적힌 버전은 빌드 결과물에서 Gradle 버전으로 덮어써집니다.
+  그래서 소스 `plugin.xml` 버전만 보고 설치 버전을 판단하지 않습니다.
+- push는 사용자가 확인한 뒤 직접 합니다.
+  에이전트는 커밋까지만 하고, push하지 않습니다.
+- 제한 계정에는 git 신원(`user.name`, `user.email`)이 설정되어 있지 않을 수 있습니다.
+  커밋 전에 `git var GIT_AUTHOR_IDENT`로 확인합니다.
+  기존 커밋의 작성자는 `Muse <Muse@local>`입니다.
+- 재귀 삭제 전에는 대상 경로를 먼저 목록으로 확인합니다.
+  작업은 git으로 추적되는 상태에서 합니다.
+
+## 빌드와 설치
+
+이 저장소에는 Gradle wrapper가 없습니다.
+`gradle` 명령이 PATH에 있거나 Gradle 실행 파일 경로를 알아야 합니다.
+이 PC에서는 Gradle이 `C:\Tools\gradle\bin\gradle.bat`에 있고,
+JDK는 `C:\Tools\jdk`에 있습니다.
+다른 PC에서는 실제 위치를 확인합니다.
+Java와 Kotlin 대상은 25입니다.
+
+`gradle.properties`의 `platformVersion`과 `pluginSinceBuild`,
+`pluginUntilBuild`를 설치된 Rider 버전과 맞춥니다.
+Rider 버전은 *Help | About*에서 확인합니다.
+`riderHome`은 내부 API 클래스를 찾지 못할 때만 채우는 Rider 설치 폴더입니다.
+현재 값은 이 PC의 설치 경로이므로 다른 PC에서는 바꿔야 합니다.
+
+빌드 명령은 다음과 같습니다.
+
+```text
+gradle buildPlugin
+```
+
+결과물은 `build/distributions/rider-mcp-bridge-<version>.zip`입니다.
+설치는 대상 계정의 Rider에서 *Settings | Plugins | Install Plugin from Disk*로 합니다.
+설치 뒤 Rider를 재시작합니다.
+*Settings | AI | MCP Server*에서 MCP Server를 활성화합니다.
+프로젝트를 열어야 플러그인이 활성화됩니다.
+자세한 절차는 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
+
+## 검증 체크리스트
+
+변경 전:
+
+- [ ] `git status`로 작업 트리가 깨끗한지, 기존 변경이 누구 것인지 확인했다.
+- [ ] 바꿀 쪽이 플러그인인지, 에이전트 쪽인지, 문서인지 정했다.
+- [ ] 대상 Windows 계정, Rider 인스턴스, 프로젝트를 이름으로 특정했다.
+- [ ] 도구 이름, 인자 이름, 메뉴 항목을 기억이 아니라 코드나 도구 목록에서 확인했다.
+
+문서 변경:
+
+- [ ] 한국어 원본을 먼저 고치고 영어 문서를 같은 구조로 맞췄다.
+- [ ] 상대 링크와 `.slnx` 경로가 실제로 존재하는지 확인했다.
+- [ ] 새 Markdown 문서를 README 링크와 `.slnx`의 실제 폴더 아래에 등록했다.
+- [ ] 옛 파일명, 옛 포트, 옛 인자 이름이 전체 문서에 남지 않았는지 검색했다.
+- [ ] `lint_files` 등의 빈 결과만으로 Markdown 검사가 끝났다고 판단하지 않았다.
+
+코드 변경과 빌드:
+
+- [ ] `build.gradle.kts`의 버전을 올렸다.
+- [ ] `gradle buildPlugin`이 성공했다.
+- [ ] 결과 zip 안 jar의 `META-INF/plugin.xml` 버전이 새 버전인지 확인했다.
+- [ ] 하드코딩된 경로, 포트, 주소가 코드와 문서에 새로 생기지 않았는지 검색했다.
+
+설치와 실행:
+
+- [ ] 대상 계정의 Rider에 새 zip을 설치하고 Rider를 재시작했다.
+- [ ] 프로젝트를 열고 **MCP Bridge** tool window에서 인스턴스 식별자를 확인했다.
+- [ ] 상태 파일의 `account=`, `pid=`, `project=`가 대상 인스턴스와 맞는지 확인했다.
+- [ ] 시작 신호 파일로 프록시를 시작하고 상태 파일의 `port=`가 숫자가 됐는지 확인했다.
+- [ ] 도구 목록에 이 플러그인의 도구가 보이는지 확인했다.
+- [ ] 중지 신호 파일로 프록시를 멈추고 `port=stopped`가 됐는지 확인했다.
+
+기능 범위:
+
+- [ ] 프로젝트가 두 개면 빌드 진단을 프로젝트별로 따로 확인했다.
+- [ ] Rider 인스턴스가 두 개 이상이면 신호와 상태 파일이 인스턴스별로 갈라지는지 확인했다.
+- [ ] 편집 도구는 `projectPath`를 지정한 경우와 생략한 경우를 확인했다.
+- [ ] 북마크와 브레이크포인트 시험 흔적을 지웠다.
+- [ ] 확인한 범위와 확인하지 않은 범위를 나눠 보고했다.
+
+## 알려진 낡은 것과 주의
+
+- 내장 도구의 옛 인자 이름 `rootFolder`는 현재 내장 도구에서 확인되지 않았습니다.
+  도구 목록에서 실제로 보일 때만 씁니다.
+  프로젝트 선택은 `IJ_MCP_SERVER_PROJECT_PATH` 헤더가 기준입니다.
+- `tools/wait_build_notify.py`는 `.build-notify.json` 파일이 갱신되기를 기다립니다.
+  그러나 현재 `NotifyWriter`는 그 파일을 쓰지 않고 진단 저장소에만 넣습니다.
+  파일을 쓰는 옛 코드는 호출되지 않는 상태로 남아 있습니다.
+  그래서 이 스크립트만으로 빌드 완료를 기다리면 안 됩니다.
+  빌드 진단은 `get_build_diagnostics` 도구로 확인합니다.
+- `proxy_stop`의 코드 안 설명은 포트 파일을 지운다고 적혀 있습니다.
+  실제 동작은 상태 파일을 `port=stopped`로 다시 쓰는 것입니다.
+  설명 문자열을 고칠 때는 버전 올리기와 재빌드, 재설치를 함께 합니다.
+- `McpProxy.kt`의 `StartMcpProxyAction`과 `StopMcpProxyAction`은
+  `plugin.xml`에 등록되어 있지 않습니다.
+  메뉴 액션으로 동작한다고 가정하지 않습니다.
+- 소스의 `plugin.xml` 버전은 `build.gradle.kts` 버전과 다를 수 있습니다.
+  설치 버전 판단은 빌드 결과물 안의 `plugin.xml`로 합니다.
+- `proxy_stop()`은 에이전트 자신의 MCP 연결을 끊습니다.
+  다시 시작하려면 시작 신호 파일을 씁니다.
+- Rider UI 용어는 한국어 문서에서도 tool window처럼 영어로 씁니다.
+- 호출 방법은 예시로 적습니다.

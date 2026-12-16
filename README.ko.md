@@ -23,17 +23,17 @@
 
 ## 연결
 Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행됩니다.
-참고: [local-connection-log.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/local-connection-log.ko.md)
+참고: [local-connection-log.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.ko.md)
 
 ## 기능
 | 도구 | 하는 일 |
 |---|---|
 | `get_build_diagnostics(projectPath?)` | 프로젝트별 최신 빌드 결과를 JSON으로 반환.<br>포함 항목은 상태, 종류, 작업, 로그 파일, 이벤트(메시지, 코드, 파일, 줄, 열), 출력.<br>`projectPath`를 생략하면 가장 최근 진단 |
-| `open_at_line(filePath, line, column, projectPath?)` | 파일을 열고 캐럿을 1부터 시작하는 줄/열 위치로 옮김 |
-| `bookmark_add(listName, filePath, line, description, projectPath?)` | 이름 있는 북마크 목록에 줄 북마크를 추가하고, 목록이 없으면 만듦.<br>Rider의 Bookmarks tool window에 보임 |
-| `bookmark_remove(listName, filePath, line, projectPath?)` | 북마크를 제거함. `listName`이 비어 있으면 모든 목록을 검색함 |
-| `bookmark_update(listName, filePath, line, description, newLine, projectPath?)` | 북마크의 설명을 바꾸고, 필요하면 `newLine`으로 옮김(0 = 유지) |
-| `bookmark_list(listName, projectPath?)` | 북마크 목록과 그 북마크(파일, 줄, 설명)를 나열함. `listName`이 비어 있으면 전부 나열함 |
+| `open_at_line(filePath, line, column?, projectPath?)` | 파일을 열고 캐럿을 1부터 시작하는 줄/열 위치로 옮김 |
+| `bookmark_add(listName, filePath, line, description?, projectPath?)` | 이름 있는 북마크 목록에 줄 북마크를 추가하고, 목록이 없으면 만듦.<br>Rider의 Bookmarks tool window에 보임 |
+| `bookmark_remove(listName?, filePath, line, projectPath?)` | 북마크를 제거함. `listName`이 비어 있으면 모든 목록을 검색함 |
+| `bookmark_update(listName, filePath, line, description?, newLine?, projectPath?)` | 북마크의 설명을 바꾸고, 필요하면 `newLine`으로 옮김(0 = 유지) |
+| `bookmark_list(listName?, projectPath?)` | 북마크 목록과 그 북마크(파일, 줄, 설명)를 나열함. `listName`이 비어 있으면 전부 나열함 |
 | `bookmark_list_remove(listName, projectPath?)` | 북마크를 포함해 북마크 목록 전체를 제거함 |
 | `breakpoint_add(filePath, line, projectPath?)` | 그 위치에 놓을 수 있는 브레이크포인트 종류를 골라 줄 브레이크포인트를 추가함 |
 | `breakpoint_remove(filePath, line, projectPath?)` | 그 위치의 줄 브레이크포인트를 제거함 |
@@ -50,7 +50,9 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 
 ## 사용법
 
-1. 플러그인을 빌드합니다: `gradle buildPlugin`(로컬 Rider 설치가 필요하며, `riderHome`을 `gradle.properties`에 설정합니다).
+1. 플러그인을 빌드합니다: `gradle buildPlugin`.
+   이 저장소에는 Gradle wrapper가 없으므로 `gradle` 명령이 PATH에 있어야 합니다.
+   로컬 Rider 설치가 필요하며, `riderHome`을 `gradle.properties`에 설정합니다.
 2. Rider MCP 도구가 그 계정의 ACL 경계 안에 머물도록, 제한된 Windows 계정으로 Rider를 시작합니다.
 3. Rider에서 *Settings | Plugins | Install Plugin from Disk*로 `build/distributions/rider-mcp-bridge-<version>.zip`을 설치합니다.
    그 뒤 Rider를 재시작합니다.
@@ -110,7 +112,7 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
 #### 에이전트
 엔드포인트 하나가 열려 있는 모든 프로젝트를 담당하며 프로젝트는 포트로 구분되지 않습니다.
-내장 도구는 요청마다 `IJ_MCP_SERVER_PROJECT_PATH` 헤더나 `rootFolder` 인자로 프로젝트를 고릅니다.
+내장 도구는 요청마다 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
 이 플러그인의 편집 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
 
 에이전트 절차
@@ -141,7 +143,9 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
 ### 도구 호출
 
-- 내장 Rider 도구는 프로젝트를 고르는 데 `rootFolder`를 씁니다.
+- 내장 Rider 도구는 프로젝트를 고르는 데 `IJ_MCP_SERVER_PROJECT_PATH` 헤더를 씁니다.
+  옛 인자 이름 `rootFolder`는 현재 내장 도구에서 확인되지 않았으므로,
+  도구 목록에서 실제로 보일 때만 씁니다.
   이 플러그인의 에디터/북마크/브레이크포인트 도구는 같은 목적으로 `projectPath`를 씁니다.
   없으면 이 플러그인의 도구는 열려 있는 프로젝트 목록을 오류로 반환합니다.
 
@@ -152,3 +156,8 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 - `proxy_start(port)` / `proxy_stop()` / `proxy_status()`는 이미 연결돼 있을 때만(즉 프록시가 실행 중일 때만) 동작합니다.
   재시작/상태 확인용이지 처음 연결용이 아닙니다. `proxy_stop()`은 에이전트 자신의 MCP 연결을 끊습니다.
   시작 신호 파일로 다시 시작합니다.
+
+## 문서
+
+- 에이전트용 구조와 검증 체크리스트: [AGENTS.ko.md](AGENTS.ko.md)
+- 빌드·설치·실행 검증 절차와 문제 해결: [GenDocs/verification.ko.md](GenDocs/verification.ko.md)

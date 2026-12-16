@@ -23,17 +23,17 @@ Number 3 implements features for personal needs that 1 and 2 did not satisfy.
 
 ## Connection
 Rider MCP tools run with the permissions of the account Rider itself runs under.
-Reference: [local-connection-log.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/local-connection-log.md)
+Reference: [local-connection-log.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md)
 
 ## Features
 | Tool | What it does |
 |---|---|
 | `get_build_diagnostics(projectPath?)` | Latest build result per project as JSON.<br>Includes status, kind, operation, log file, events (message, code, file, line, column), and output.<br>Omitting `projectPath` returns the most recent diagnostics |
-| `open_at_line(filePath, line, column, projectPath?)` | Opens a file and moves the caret to the 1-based line/column |
-| `bookmark_add(listName, filePath, line, description, projectPath?)` | Adds a line bookmark to a named bookmark list, creating the list if needed.<br>Visible in Rider's Bookmarks tool window |
-| `bookmark_remove(listName, filePath, line, projectPath?)` | Removes a bookmark. Empty `listName` searches all lists |
-| `bookmark_update(listName, filePath, line, description, newLine, projectPath?)` | Changes a bookmark's description, optionally moves it to `newLine` (0 = keep) |
-| `bookmark_list(listName, projectPath?)` | Lists bookmark lists and their bookmarks (file, line, description). Empty `listName` lists all |
+| `open_at_line(filePath, line, column?, projectPath?)` | Opens a file and moves the caret to the 1-based line/column |
+| `bookmark_add(listName, filePath, line, description?, projectPath?)` | Adds a line bookmark to a named bookmark list, creating the list if needed.<br>Visible in Rider's Bookmarks tool window |
+| `bookmark_remove(listName?, filePath, line, projectPath?)` | Removes a bookmark. Empty `listName` searches all lists |
+| `bookmark_update(listName, filePath, line, description?, newLine?, projectPath?)` | Changes a bookmark's description, optionally moves it to `newLine` (0 = keep) |
+| `bookmark_list(listName?, projectPath?)` | Lists bookmark lists and their bookmarks (file, line, description). Empty `listName` lists all |
 | `bookmark_list_remove(listName, projectPath?)` | Removes a whole bookmark list including its bookmarks |
 | `breakpoint_add(filePath, line, projectPath?)` | Adds a line breakpoint, choosing the breakpoint type that can be placed there |
 | `breakpoint_remove(filePath, line, projectPath?)` | Removes the line breakpoint at that position |
@@ -50,7 +50,9 @@ If omitted while several projects are open, the tool returns the open project li
 
 ## Usage
 
-1. Build the plugin: `gradle buildPlugin` (requires a local Rider installation; set `riderHome` in `gradle.properties`).
+1. Build the plugin: `gradle buildPlugin`.
+   This repository has no Gradle wrapper, so the `gradle` command must be on PATH.
+   It requires a local Rider installation; set `riderHome` in `gradle.properties`.
 2. Start Rider under a restricted Windows account so Rider MCP tools stay inside that account's ACL boundary.
 3. Install `build/distributions/rider-mcp-bridge-<version>.zip` in Rider via *Settings | Plugins | Install Plugin from Disk*.
    Then restart Rider.
@@ -111,7 +113,7 @@ If `pid=` is not alive, the file is an invalid leftover from a force-killed Ride
 
 #### Agent
 One endpoint serves every open project; projects are not distinguished by port.
-Built-in tools select the project per request with the `IJ_MCP_SERVER_PROJECT_PATH` header or the `rootFolder` argument.
+Built-in tools select the project per request with the `IJ_MCP_SERVER_PROJECT_PATH` header.
 This plugin's editing tools use the `projectPath` argument.
 
 Agent procedure
@@ -142,7 +144,9 @@ The **MCP Bridge** plugin's tool window shows that instance's identifier and fil
 
 ### Calling tools
 
-- Built-in Rider tools use `rootFolder` to select the project.
+- Built-in Rider tools use the `IJ_MCP_SERVER_PROJECT_PATH` header to select the project.
+  The old argument name `rootFolder` was not found in the current built-in tools,
+  so use it only when it actually appears in the tool list.
   This plugin's editor/bookmark/breakpoint tools use `projectPath` for the same purpose.
   Without it, this plugin's tools return the open project list as an error.
 
@@ -153,3 +157,8 @@ The **MCP Bridge** plugin's tool window shows that instance's identifier and fil
 - `proxy_start(port)` / `proxy_stop()` / `proxy_status()` work only while already connected (i.e. the proxy is running).
   They are for restart/status, not for initial connection. `proxy_stop()` disconnects the agent's own MCP connection.
   Restart via the start signal file.
+
+## Documentation
+
+- Agent-facing structure and verification checklist: [AGENTS.md](AGENTS.md)
+- Build, install, and runtime verification procedure and troubleshooting: [GenDocs/verification.md](GenDocs/verification.md)
