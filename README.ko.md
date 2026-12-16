@@ -153,6 +153,11 @@ Exposed Tools에서 꺼진 도구는 세션에 노출된 도구 목록에 없습
 프로젝트를 정할 수 없는 호출은 모든 프로젝트 tool window에 표시됩니다.
 그 호출은 한 프로젝트의 `Clear`로는 지워지지 않습니다.
 
+아래는 실제 `batch_call`이 남긴 MCP Log 탭입니다.
+단독 호출은 `[tool]` 줄로, 묶음 단계는 magenta 경계선 안의 `[batch #번호]` 줄로 보입니다.
+
+![MCP Bridge tool window의 MCP Log 탭](GenDocs/images/mcp-log.png)
+
 묶음 전체 시간 제한은 `timeoutSeconds`로 줍니다.
 단계마다 따로 재는 제한이 아니라, 묶음이 시작된 뒤 지난 시간으로 판단합니다.
 예를 들어 `batch_call(calls, timeoutSeconds=120)`이면 전체가 120초를 넘길 수 없습니다.

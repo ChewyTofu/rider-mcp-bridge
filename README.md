@@ -157,6 +157,11 @@ A single call's project is decided by its `rootFolder` or `projectPath` argument
 Calls whose project cannot be determined are shown in every project's tool window.
 One project's `Clear` does not remove those calls.
 
+Below is the MCP Log tab after a real `batch_call`.
+Single calls appear as `[tool]` lines, and batch steps appear as `[batch #id]` lines inside the magenta border.
+
+![MCP Log tab of the MCP Bridge tool window](GenDocs/images/mcp-log.png)
+
 The whole-batch time limit goes in `timeoutSeconds`.
 It is not measured per step; it is judged by the time elapsed since the batch started.
 For example, `batch_call(calls, timeoutSeconds=120)` keeps the whole batch within 120 seconds.
