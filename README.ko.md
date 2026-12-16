@@ -13,6 +13,42 @@
 현재 플러그인 버전은 0.3.9입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
+## 전체 그림
+
+아래 그림 하나로 연결과 호출 흐름을 먼저 파악할 수 있습니다.
+세부 절차는 아래 도구 층, 연결, 기능, 사용법 절에 있습니다.
+
+```mermaid
+flowchart LR
+    Agent["MCP 클라이언트<br/>(에이전트)"]
+    subgraph Instance["Rider 인스턴스 하나"]
+        Relay["rider-mcp-bridge<br/>중계 프록시"]
+        Builtin["Rider 내장 MCP Server<br/>기본 도구"]
+        Plugin["이 플러그인 도구<br/>빌드 진단·편집·구성"]
+        Batch["batch_call<br/>노출된 도구를 순서대로 실행"]
+        Log["MCP Log<br/>프로젝트별 tool window"]
+    end
+    Project["열린 프로젝트"]
+    Agent -->|"인스턴스별 중계 포트"| Relay
+    Relay --> Builtin
+    Relay --> Plugin
+    Relay --> Batch
+    Batch -->|"단계마다 호출"| Builtin
+    Batch -->|"단계마다 호출"| Plugin
+    Builtin --> Project
+    Plugin --> Project
+    Relay -.->|"단독 호출 기록"| Log
+    Batch -.->|"단계 호출 기록"| Log
+```
+
+한눈 요약은 다음과 같습니다.
+
+- 중계 프록시는 Rider 인스턴스마다 하나이며, 실제 포트는 그 인스턴스의 상태 파일에서 확인합니다.
+- 프로젝트는 포트로 구분되지 않으므로, 내장 도구는 `rootFolder`나 헤더로, 이 플러그인 도구는 `projectPath`로 대상을 고릅니다.
+- `batch_call`은 세션에 노출된 도구만 순서대로 실행하고, 기본은 첫 실패에서 멈춥니다.
+- `MCP Log`는 프로젝트별로 분리되어 단독 호출과 `batch_call` 단계를 그 프로젝트의 tool window에 보여줍니다.
+- 도구 실행 권한은 Rider를 실행한 Windows 계정을 따릅니다.
+
 ## 도구 층
 
 세 플러그인을 사용하는 것을 전제합니다.

@@ -13,6 +13,42 @@ It also adds a relay proxy so an MCP client on another machine can reach Rider.
 The current plugin version is 0.3.9.
 The source of the version is `version` in `build.gradle.kts`.
 
+## Overview
+
+The diagram below shows the connection and call flow at a glance.
+Details are in the tool layers, connection, features, and usage sections below.
+
+```mermaid
+flowchart LR
+    Agent["MCP client<br/>(agent)"]
+    subgraph Instance["One Rider instance"]
+        Relay["rider-mcp-bridge<br/>relay proxy"]
+        Builtin["Rider built-in MCP Server<br/>basic tools"]
+        Plugin["This plugin's tools<br/>build diagnostics, editing, configurations"]
+        Batch["batch_call<br/>runs exposed tools in order"]
+        Log["MCP Log<br/>per-project tool window"]
+    end
+    Project["Open project"]
+    Agent -->|"per-instance relay port"| Relay
+    Relay --> Builtin
+    Relay --> Plugin
+    Relay --> Batch
+    Batch -->|"calls each step"| Builtin
+    Batch -->|"calls each step"| Plugin
+    Builtin --> Project
+    Plugin --> Project
+    Relay -.->|"logs single calls"| Log
+    Batch -.->|"logs batch steps"| Log
+```
+
+In short:
+
+- There is one relay proxy per Rider instance, and its actual port comes from that instance's state file.
+- Projects are not separated by port, so built-in tools pick the target with `rootFolder` or a header and this plugin's tools pick it with `projectPath`.
+- `batch_call` runs only the tools exposed in the session, in order, and stops at the first failure by default.
+- `MCP Log` is separated per project and shows single calls and `batch_call` steps in that project's tool window.
+- Tool execution permissions follow the Windows account Rider runs under.
+
 ## Tool layers
 
 This assumes three plugins are used.
