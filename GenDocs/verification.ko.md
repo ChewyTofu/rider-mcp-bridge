@@ -35,7 +35,7 @@ JDK는 `C:\Tools\jdk`에 있습니다.
 1. `build.gradle.kts`의 `version`을 올렸습니다.
 2. `gradle.properties`의 `platformVersion`이 설치된 Rider 버전과 맞습니다.
 3. `pluginSinceBuild`와 `pluginUntilBuild`가 그 Rider의 빌드 번호 범위와 맞습니다.
-4. `riderHome`이 이 PC의 Rider 설치 폴더를 가리킵니다.
+4. `riderHome`이 비어 있거나, 채워져 있으면 실제 Rider 설치 폴더를 가리킵니다.
 
 빌드합니다.
 
@@ -82,13 +82,7 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 8. 헤더는 `IJ_MCP_SERVER_PROJECT_PATH: <project base path>` 형식입니다.
    값은 상태 파일의 `project=` 줄에서 가져옵니다.
 9. 도구 목록에 이 플러그인의 도구 19개가 전부 보이는지 확인합니다.
-   `get_build_diagnostics`, `open_at_line`,
-   `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`,
-   `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`,
-   `breakpoint_list`, `breakpoint_set_enabled`,
-   `list_solution_configurations`, `set_solution_configuration`,
-   `list_run_configurations`, `select_run_configuration`, `batch_call`,
-   `proxy_start`, `proxy_stop`, `proxy_status`입니다.
+   `get_build_diagnostics`, `open_at_line`, `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`, `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`, `breakpoint_list`, `breakpoint_set_enabled`, `list_solution_configurations`, `set_solution_configuration`, `list_run_configurations`, `select_run_configuration`, `batch_call`, `proxy_start`, `proxy_stop`, `proxy_status`입니다.
 10. `proxy_status()` 결과의 인스턴스, 계정, pid가 대상과 맞는지 확인합니다.
 
 중지할 때는 `stopSignal=` 이름으로 중지 신호 파일을 만듭니다.
@@ -113,8 +107,7 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 2. 시험용 북마크 목록을 만들고 북마크를 추가, 조회, 수정, 제거합니다.
 3. 시험이 끝나면 북마크 목록 전체를 제거합니다.
 4. 시험용 브레이크포인트를 추가, 조회, 비활성화, 제거합니다.
-5. `projectPath`를 생략하고 프로젝트가 여러 개일 때
-   프로젝트 목록 오류가 오는지 확인합니다.
+5. `projectPath`를 생략하고 프로젝트가 여러 개일 때 프로젝트 목록 오류가 오는지 확인합니다.
 
 Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 
@@ -137,44 +130,38 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 8. 선택만으로 실행 구성이 실행되지 않는지 확인합니다.
 9. 없는 이름이나 모호한 이름을 주면 오류가 오고 선택이 바뀌지 않는지 확인합니다.
 10. `batch_call`로 도구 두 개 이상이 순서대로 한 응답에 오는지 확인합니다.
-11. 실패 단계에서 `stoppedAt`과 `notExecuted`가 맞는지,
-    `stopOnError=false`에서는 이후 단계가 실행되는지 확인합니다.
-12. `expect`의 `contains`, `notContains`, `jsonField` 불일치가
-    단계 실패로 중단되는지 확인합니다.
+11. 실패 단계에서 `stoppedAt`과 `notExecuted`가 맞는지, `stopOnError=false`에서는 이후 단계가 실행되는지 확인합니다.
+12. `expect`의 `contains`, `notContains`, `jsonField` 불일치가 단계 실패로 중단되는지 확인합니다.
 13. 단계 `arguments`의 `projectPath`가 그 단계의 프로젝트를 정하는지 확인합니다.
-14. `timeoutSeconds`를 넘기면 `timedOut=true`가 되고 이후 단계가 실행되지 않으며,
-    취소 여부와 `stillRunning` 표시가 실제 상태와 맞는지 확인합니다.
-15. 시간 초과 때 죽인 프로세스가 `killedProcesses`에,
-    살아남은 프로세스가 `survivingProcesses`에 표시되는지 확인합니다.
+14. `timeoutSeconds`를 넘기면 `timedOut=true`가 되고 이후 단계가 실행되지 않으며, 취소 여부와 `stillRunning` 표시가 실제 상태와 맞는지 확인합니다.
+15. 시간 초과 때 죽인 프로세스가 `killedProcesses`에, 살아남은 프로세스가 `survivingProcesses`에 표시되는지 확인합니다.
 16. 유한하지 않거나 0 이하이거나 86400을 넘는 `timeoutSeconds`가 거부되는지 확인합니다.
-17. `batch_call` 중첩과 없는 도구, Exposed Tools에서 꺼진 도구가
-    묶음 호출로 실행되지 않는지 확인합니다.
+17. `batch_call` 중첩과 없는 도구, Exposed Tools에서 꺼진 도구가 묶음 호출로 실행되지 않는지 확인합니다.
 18. 짧은 이름이 모호한 도구는 전체 이름으로만 실행되는지 확인합니다.
-19. **MCP Bridge** tool window의 별도 `MCP Log` 탭에 크게 Windows-MCP 콘솔과 같은
-    형식·색감으로 묶음 경계선, 시작, 단계별 실행, 완료와 실패가 표시되고,
-    단계 인자가 `key="value"`를 ` | `로 구분해 보이는지 확인합니다.
+19. **MCP Bridge** tool window의 별도 `MCP Log` 탭에 크게 Windows-MCP 콘솔과 같은 형식·색감으로 묶음 경계선, 시작, 단계별 실행, 완료와 실패가 표시되고, 단계 인자가 `key="value"`를 ` | `로 구분해 보이는지 확인합니다.
     실패 단계와 실행되지 않은 단계(`WARN`)도 확인합니다.
-    프로젝트 두 개를 열고 한쪽 호출이 다른 쪽 `MCP Log`에 보이지 않는지,
-    한쪽 `Clear`가 다른 쪽 로그를 지우지 않는지도 확인합니다.
-20. 릴레이를 거친 단독 호출이 내장 도구까지 `[tool]` 라벨로 시작/완료/실패가
-    남는지 확인합니다. 내부 포트 직접 접속은 남지 않는 것도 확인합니다.
+    프로젝트 두 개를 열고 한쪽 호출이 다른 쪽 `MCP Log`에 보이지 않는지, 한쪽 `Clear`가 다른 쪽 로그를 지우지 않는지도 확인합니다.
+20. 릴레이를 거친 단독 호출이 내장 도구까지 `[tool]` 라벨로 시작/완료/실패가 남는지 확인합니다.
+    내부 포트 직접 접속은 남지 않는 것도 확인합니다.
+21. 프로젝트를 정할 수 없는 호출이 모든 프로젝트 `MCP Log`에 보이고, 한 프로젝트의 `Clear`로 지워지지 않는지 확인합니다.
+    릴레이를 거친 `batch_call` 자체의 `[tool]` 줄과 `[batch]` 단계 줄도 확인합니다.
 
 ## 문서 확인
 
-1. 한국어 원본을 먼저 고치고 영어 문서를 같은 구조로 맞춥니다.
-2. 상대 링크가 실제로 존재하는 파일을 가리키는지 확인합니다.
-3. 새 Markdown 문서를 README 링크와
-   `rider-mcp-bridge-Docs.slnx`의 실제 폴더 아래에 등록합니다.
-4. 옛 파일명, 옛 포트, 옛 인자 이름을 전체 문서에서 검색합니다.
-5. 도구 동작을 바꿨으면 코드 안의 `@McpDescription`도 함께 고쳤는지 확인합니다.
-6. 한국어·영어 문서 맨 위의 상호 링크와 AI 문구가 있는지 확인합니다.
-7. README의 현재 버전이 `build.gradle.kts`의 `version`과 맞는지 확인합니다.
-8. 줄바꿈이 문장 경계에서 되는지 확인합니다.
+커밋 전 항목은 [검증 체크리스트](verification-checklist.ko.md)에만 적습니다.
+여기에는 Rider Problems 검사 절차만 적습니다.
 
-Markdown 검사는 `lint_files` 등의 빈 결과만으로 판단하지 않습니다.
-편집기 검사 결과는 파일을 열고 Problems 창에서 확인합니다.
-자세한 내용은 muse-local-setup-log의 Rider 문제 해결 문서를 따릅니다.
-로컬 경로는 `../../../muse-local-setup-log/GenDocs/troubleshooting/rider-troubleshooting.ko.md`입니다.
+1. 제한 계정 `Muse`의 Rider에서 `rider-mcp-bridge-Docs.slnx` 프로젝트를 엽니다.
+2. 관리 문서 8개를 하나씩 엽니다.
+   `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, `GenDocs/verification-checklist.md`입니다.
+3. 파일을 열 때마다 Problems 창의 File 탭이 그 파일을 가리키는지 확인합니다.
+   분석이 끝날 때까지 기다린 뒤 경고 목록을 읽습니다.
+4. 표 서식 경고는 셀 너비를 맞춰 파이프를 수동으로 정렬해 고칩니다.
+5. `lint_files`, `get_file_problems`, `get_project_problems`의 빈 결과만으로 검사가 끝났다고 판단하지 않습니다.
+6. 파일별 경고 수와 내용을 보고에 적습니다.
+   고치지 않은 경고와 검사하지 못한 파일은 숨기지 않고 남은 항목으로 적습니다.
+
+확인된 Rider 문제의 원인과 우회는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.
 
 ## 문제 해결
 
@@ -204,6 +191,8 @@ Markdown 검사는 `lint_files` 등의 빈 결과만으로 판단하지 않습�
 - 설치한 Windows 계정과 Rider 인스턴스
 - 확인한 프로젝트
 - 실제로 실행해 확인한 항목
+- 실패한 항목과 건너뛴 항목
 - 확인하지 않은 항목
+- 문서 검사를 했다면 파일별 Problems 결과
 
 한 인스턴스나 한 프로젝트에서 확인한 결과를 다른 쪽까지 넓혀 말하지 않습니다.

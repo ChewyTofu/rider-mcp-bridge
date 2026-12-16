@@ -6,78 +6,62 @@
 
 Before changing:
 
-- [ ] Checked with `git status` whether the working tree is clean
-      and whose existing changes they are.
+- [ ] Checked with `git status` whether the working tree is clean and whose existing changes they are.
 - [ ] Decided which side changes: the plugin, the agent side, or the docs.
 - [ ] Named the target Windows account, Rider instance, and project.
-- [ ] Verified tool names, argument names, and menu items
-      from code or the tool list, not from memory.
+- [ ] Verified tool names, argument names, and menu items from code or the tool list, not from memory.
 
 Documentation changes:
 
-- [ ] Edited the Korean source first and matched the English document
-      to the same structure.
+- [ ] Edited the Korean source first and matched the English document to the same structure.
 - [ ] Checked that relative links and `.slnx` paths actually exist.
-- [ ] Registered each new Markdown document in the README links
-      and under its real folder in the `.slnx`.
-- [ ] Searched all documents for leftover old file names,
-      old ports, and old argument names.
-- [ ] Did not treat an empty result from `lint_files` or similar
-      as proof that Markdown checking is done.
-- [ ] Checked the mutual links at the top of the Korean and English documents
-      and the AI line in each.
-- [ ] Checked that lines wrap at sentence boundaries.
-- [ ] Checked that the current version in the README
-      matches `version` in `build.gradle.kts`.
+- [ ] Registered each new Markdown document in the README links and under its real folder in the `.slnx`.
+- [ ] Searched all documents for leftover old file names, old ports, and old argument names.
+- [ ] Did not treat an empty result from `lint_files` or similar as proof that Markdown checking is done.
+- [ ] Checked the mutual links at the top of the Korean and English documents and the AI line in each.
+- [ ] Checked that lines wrap at sentence boundaries and no line holds two sentences.
+- [ ] Checked that table pipes align to the cell widths.
+- [ ] Opened every managed document in the restricted account's Rider and checked the per-file Problems results.
+- [ ] Checked that the current version in the README matches `version` in `build.gradle.kts`.
 
 Code changes and build:
 
 - [ ] Bumped the version in `build.gradle.kts`.
 - [ ] `gradle buildPlugin` succeeded.
-- [ ] Checked that `META-INF/plugin.xml` inside the jar in the artifact zip
-      shows the new version.
-- [ ] Searched code and documents for newly introduced hardcoded
-      paths, ports, and addresses.
-- [ ] If tool behavior changed, updated the `@McpDescription` strings
-      in code and the README together.
+- [ ] Checked that `META-INF/plugin.xml` inside the jar in the artifact zip shows the new version.
+- [ ] Searched code and documents for newly introduced hardcoded paths, ports, and addresses.
+- [ ] If tool behavior changed, updated the `@McpDescription` strings in code and the README together.
 
 Install and runtime:
 
 - [ ] Installed the new zip in the target account's Rider and restarted Rider.
-- [ ] Opened a project and checked the instance identifier
-      in the **MCP Bridge** tool window.
-- [ ] Checked that the state file's `account=`, `pid=`, and `project=`
-      match the target instance.
-- [ ] Started the proxy with the start signal file
-      and checked that the state file's `port=` became a number.
+- [ ] Opened a project and checked the instance identifier in the **MCP Bridge** tool window.
+- [ ] Checked that the state file's `account=`, `pid=`, and `project=` match the target instance.
+- [ ] Started the proxy with the start signal file and checked that the state file's `port=` became a number.
 - [ ] Checked that this plugin's tools appear in the tool list.
-- [ ] Stopped the proxy with the stop signal file
-      and checked that the state file became `port=stopped`.
+- [ ] Stopped the proxy with the stop signal file and checked that the state file became `port=stopped`.
 
 Feature scope:
 
 - [ ] With two projects, checked build diagnostics separately per project.
-- [ ] With two or more Rider instances, checked that signal and state files
-      stay separate per instance.
+- [ ] With two or more Rider instances, checked that signal and state files stay separate per instance.
 - [ ] Checked editor tools both with `projectPath` given and omitted.
 - [ ] Switched the solution configuration and restored the original.
-- [ ] Checked that an unknown solution configuration returns an error
-      and leaves the active pair unchanged.
-- [ ] Selected a run configuration and restored the original selection,
-      and checked that selecting alone does not execute it.
-- [ ] Checked that an unknown or ambiguous run configuration name
-      returns an error and leaves the selection unchanged.
-- [ ] Checked `batch_call` ordering, stopping on failure,
-      `stopOnError=false`, and `expect` mismatches.
-- [ ] Checked `batch_call` timeout reporting: `timedOut`, `stillRunning`,
-      `killedProcesses`, and `survivingProcesses`.
-- [ ] Checked that a tool turned off in Exposed Tools
-      does not run through `batch_call`.
-- [ ] Checked that the separate `MCP Log` tab of the tool window matches the
-      Windows-MCP console format and colours, including single calls
-      (built-in tools included), batch steps, and argument delimiting.
-- [ ] Checked that logs are separated per project and that one project's
-      Clear does not empty another project's log.
+- [ ] Checked that an unknown solution configuration returns an error and leaves the active pair unchanged.
+- [ ] Selected a run configuration and restored the original selection, and checked that selecting alone does not execute it.
+- [ ] Checked that an unknown or ambiguous run configuration name returns an error and leaves the selection unchanged.
+- [ ] Checked `batch_call` ordering, stopping on failure, `stopOnError=false`, and `expect` mismatches.
+- [ ] Checked `batch_call` timeout reporting: `timedOut`, `stillRunning`, `killedProcesses`, and `survivingProcesses`.
+- [ ] Checked that a tool turned off in Exposed Tools does not run through `batch_call`.
+- [ ] Checked that the separate `MCP Log` tab of the tool window matches the Windows-MCP console format and colors, including single calls (built-in tools included), batch steps, and argument delimiting.
+- [ ] Checked that logs are separated per project and that one project's Clear does not empty another project's log.
+- [ ] Checked that a call whose project cannot be determined is not removed by one project's Clear.
 - [ ] Removed bookmark and breakpoint test traces.
 - [ ] Reported the verified scope and the unverified scope separately.
-- [ ] For a document commit, I added only document files, explicitly, without `git add -A`.
+
+Commit:
+
+- [ ] Checked with `git status` and the diff that other changes are not committed along.
+- [ ] For a document commit, added only document files, explicitly, without `git add -A`.
+- [ ] Checked the commit author identity and did not change the global git config.
+- [ ] After committing, checked the hash and ahead/behind, and did not push.
