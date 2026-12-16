@@ -130,6 +130,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 8. 선택만으로 실행 구성이 실행되지 않는지 확인합니다.
 9. 없는 이름이나 모호한 이름을 주면 오류가 오고 선택이 바뀌지 않는지 확인합니다.
 10. `batch_call`로 도구 두 개 이상이 순서대로 한 응답에 오는지 확인합니다.
+    텍스트 결과에 기본 크기 제한이 없는지, `maxTextCharsPerCall`·`maxTotalTextChars`를 주면 잘리고 `truncated=true`가 표시되는지도 확인합니다.
 11. 실패 단계에서 `stoppedAt`과 `notExecuted`가 맞는지, `stopOnError=false`에서는 이후 단계가 실행되는지 확인합니다.
 12. `expect`의 `contains`, `notContains`, `jsonField` 불일치가 단계 실패로 중단되는지 확인합니다.
 13. 단계 `arguments`의 `projectPath`가 그 단계의 프로젝트를 정하는지 확인합니다.

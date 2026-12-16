@@ -344,14 +344,24 @@ class BatchToolset : McpToolset {
             "which can take a few seconds past the limit; later steps are not executed even with stopOnError=false. " +
             "In-process work that ignores cancellation cannot be forced to stop: then the step reports " +
             "cancelled=false and stillRunning=true. " +
+            "Text results have no size cap by default. Optional maxTextCharsPerCall and " +
+            "maxTotalTextChars (positive integers) cap text per step and across the batch; " +
+            "omitted means unlimited, and capped steps are marked truncated=true (a capped " +
+            "structuredContent is returned as structuredText instead). " +
             "Progress (batch start, each step with its arguments, completion and failures) is shown in the " +
             "MCP Log tab of that project's MCP Bridge tool window (logs are separated per project), " +
             "in the same format as the Windows-MCP console log. " +
-            "Returns JSON: {stopOnError, timeoutSeconds, timedOut, elapsedSeconds, stoppedAt (step index or null), " +
+            "Returns JSON: {stopOnError, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, timedOut, elapsedSeconds, stoppedAt (step index or null), " +
             "results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?," +
-            "killedProcesses?,survivingProcesses?,content,structuredContent?}], notExecuted:[indices]}."
+            "killedProcesses?,survivingProcesses?,truncated?,content,structuredContent?,structuredText?}], notExecuted:[indices]}."
     )
-    suspend fun batch_call(calls: String, stopOnError: Boolean? = null, timeoutSeconds: Double? = null): String {
+    suspend fun batch_call(
+        calls: String,
+        stopOnError: Boolean? = null,
+        timeoutSeconds: Double? = null,
+        maxTextCharsPerCall: Int? = null,
+        maxTotalTextChars: Int? = null,
+    ): String {
         val startMark = TimeSource.Monotonic.markNow()
         val stop = stopOnError ?: true
         fun elapsedSeconds(): Double = startMark.elapsedNow().inWholeMilliseconds / 1000.0
@@ -395,12 +405,12 @@ class BatchToolset : McpToolset {
             Json.parseToJsonElement(calls)
         } catch (e: Exception) {
             logBatchFailure("calls is not valid JSON: ${e.message}")
-            return errorJson(stop, timeoutSeconds, null, "calls is not valid JSON: ${e.message}", emptyList(), emptyList(), elapsedSeconds())
+            return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "calls is not valid JSON: ${e.message}", emptyList(), emptyList(), elapsedSeconds())
         }
         val steps = (parsed as? JsonArray)
             ?: run {
                 logBatchFailure("calls must be a JSON array of {tool, arguments}")
-                return errorJson(stop, timeoutSeconds, null, "calls must be a JSON array of {tool, arguments}", emptyList(), emptyList(), elapsedSeconds())
+                return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "calls must be a JSON array of {tool, arguments}", emptyList(), emptyList(), elapsedSeconds())
             }
 
         if (timeoutSeconds != null &&
@@ -410,17 +420,30 @@ class BatchToolset : McpToolset {
                 "timeoutSeconds must be finite, greater than 0, and at most $MAX_TIMEOUT_SECONDS: $timeoutSeconds"
             )
             return errorJson(
-                stop, timeoutSeconds, null,
+                stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null,
                 "timeoutSeconds must be finite, greater than 0, and at most $MAX_TIMEOUT_SECONDS: $timeoutSeconds",
                 emptyList(), steps.indices.toList(), elapsedSeconds(),
             )
+        }
+        for ((name, limit) in listOf(
+            "maxTextCharsPerCall" to maxTextCharsPerCall,
+            "maxTotalTextChars" to maxTotalTextChars,
+        )) {
+            if (limit != null && limit <= 0) {
+                logBatchFailure("$name must be a positive integer number of characters: $limit")
+                return errorJson(
+                    stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null,
+                    "$name must be a positive integer number of characters: $limit",
+                    emptyList(), steps.indices.toList(), elapsedSeconds(),
+                )
+            }
         }
         val deadline: Duration? = timeoutSeconds?.seconds
 
         val parent = coroutineContext[McpCallAdditionalDataElement.Key]?.additionalData
             ?: run {
                 logBatchFailure("no MCP call context; batch_call must be called through the MCP server")
-                return errorJson(stop, timeoutSeconds, null, "no MCP call context; batch_call must be called through the MCP server", emptyList(), steps.indices.toList(), elapsedSeconds())
+                return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "no MCP call context; batch_call must be called through the MCP server", emptyList(), steps.indices.toList(), elapsedSeconds())
             }
         batchProjectKey = McpCallLog.normalizeProjectKey(parent.project?.basePath ?: parent.project?.name)
             ?: batchProjectKey
@@ -428,7 +451,7 @@ class BatchToolset : McpToolset {
             sessionTools(parent)
         } catch (e: Exception) {
             logBatchFailure("cannot list session tools: ${e.message}")
-            return errorJson(stop, timeoutSeconds, null, "cannot list session tools: ${e.message}", emptyList(), steps.indices.toList(), elapsedSeconds())
+            return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "cannot list session tools: ${e.message}", emptyList(), steps.indices.toList(), elapsedSeconds())
         }
 
         logBatchStart(
@@ -443,6 +466,7 @@ class BatchToolset : McpToolset {
         )
 
         val results = mutableListOf<JsonObject>()
+        var totalTextUsed = 0
         var stoppedAt: Int? = null
         var timedOut = false
         var okCount = 0
@@ -621,11 +645,47 @@ class BatchToolset : McpToolset {
                 )
             }
 
+            // 결과 크기 제한은 호출자가 준 경우에만 적용한다. 기본은 무제한이다.
+            var stepBudget: Int? = maxTextCharsPerCall
+            if (maxTotalTextChars != null) {
+                val remaining = maxOf(maxTotalTextChars - totalTextUsed, 0)
+                stepBudget = if (stepBudget == null) remaining else minOf(stepBudget, remaining)
+            }
+            var stepUsed = 0
+            var truncated = false
+            fun capText(text: String): String {
+                val budget = stepBudget ?: return text.also { stepUsed += it.length }
+                val allowed = maxOf(budget - stepUsed, 0)
+                if (text.length <= allowed) {
+                    stepUsed += text.length
+                    return text
+                }
+                truncated = true
+                val cut = text.take(allowed) + "…<truncated, ${text.length} chars total>"
+                stepUsed += cut.length
+                return cut
+            }
+            val cappedContent = content.map { capText(it) }
+            val cappedFailure = failure?.let { capText(it) }
+            var structuredText: String? = null
+            if (structured != null && stepBudget != null) {
+                val rendered = structured.toString()
+                if (rendered.length > maxOf(stepBudget - stepUsed, 0)) {
+                    structuredText = capText(rendered)
+                    structured = null
+                } else {
+                    stepUsed += rendered.length
+                }
+            } else if (structured != null) {
+                stepUsed += structured.toString().length
+            }
+            totalTextUsed += stepUsed
+
             results += buildJsonObject {
                 put("index", index)
                 put("tool", toolName ?: "")
                 put("ok", failure == null)
-                if (failure != null) put("error", failure)
+                if (cappedFailure != null) put("error", cappedFailure)
                 timeoutOutcome?.let { outcome ->
                     put("timedOut", true)
                     put("cancelled", outcome.cancelled)
@@ -634,8 +694,10 @@ class BatchToolset : McpToolset {
                     put("killedProcesses", processInfoArray(outcome.killedProcesses))
                     put("survivingProcesses", processInfoArray(outcome.survivingProcesses))
                 }
-                put("content", buildJsonArray { content.forEach { add(JsonPrimitive(it)) } })
+                if (truncated) put("truncated", true)
+                put("content", buildJsonArray { cappedContent.forEach { add(JsonPrimitive(it)) } })
                 if (structured != null) put("structuredContent", structured)
+                if (structuredText != null) put("structuredText", structuredText)
             }
 
             // 시간 초과는 stopOnError=false여도 여기서 멈춘다. 남은 시간이 없다.
@@ -680,6 +742,8 @@ class BatchToolset : McpToolset {
         return buildJsonObject {
             put("stopOnError", stop)
             put("timeoutSeconds", timeoutSecondsJson(timeoutSeconds))
+            put("maxTextCharsPerCall", maxTextCharsPerCall?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("maxTotalTextChars", maxTotalTextChars?.let { JsonPrimitive(it) } ?: JsonNull)
             put("timedOut", timedOut)
             put("elapsedSeconds", elapsedSeconds())
             put("stoppedAt", stoppedAt?.let { JsonPrimitive(it) } ?: JsonNull)
@@ -721,6 +785,8 @@ class BatchToolset : McpToolset {
     private fun errorJson(
         stop: Boolean,
         timeoutSeconds: Double?,
+        maxTextCharsPerCall: Int?,
+        maxTotalTextChars: Int?,
         stoppedAt: Int?,
         message: String,
         results: List<JsonObject>,
@@ -729,6 +795,8 @@ class BatchToolset : McpToolset {
     ): String = buildJsonObject {
         put("stopOnError", stop)
         put("timeoutSeconds", timeoutSecondsJson(timeoutSeconds))
+        put("maxTextCharsPerCall", maxTextCharsPerCall?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("maxTotalTextChars", maxTotalTextChars?.let { JsonPrimitive(it) } ?: JsonNull)
         put("timedOut", false)
         put("elapsedSeconds", elapsedSeconds)
         put("stoppedAt", stoppedAt?.let { JsonPrimitive(it) } ?: JsonNull)

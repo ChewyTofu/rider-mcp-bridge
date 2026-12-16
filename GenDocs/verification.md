@@ -130,6 +130,7 @@ For configuration switching and batch calls, check the following.
 8. Check that selecting does not execute the run configuration.
 9. Give an unknown or ambiguous name and check that an error comes back and the selection does not change.
 10. Check that `batch_call` returns two or more tools in order in one response.
+    Also check that text results have no size cap by default, and that passing `maxTextCharsPerCall` or `maxTotalTextChars` truncates them with `truncated=true`.
 11. Check that `stoppedAt` and `notExecuted` are right at a failed step, and that later steps run with `stopOnError=false`.
 12. Check that `expect` mismatches in `contains`, `notContains`, and `jsonField` stop the batch as a step failure.
 13. Check that a step's `arguments` `projectPath` selects that step's project.
