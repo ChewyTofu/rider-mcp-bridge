@@ -1,0 +1,57 @@
+# Verification Checklist
+
+[한국어](verification-checklist.ko.md)
+
+> This project was built 100% by AI.
+
+Before changing:
+
+- [ ] Checked with `git status` whether the working tree is clean
+      and whose existing changes they are.
+- [ ] Decided which side changes: the plugin, the agent side, or the docs.
+- [ ] Named the target Windows account, Rider instance, and project.
+- [ ] Verified tool names, argument names, and menu items
+      from code or the tool list, not from memory.
+
+Documentation changes:
+
+- [ ] Edited the Korean source first and matched the English document
+      to the same structure.
+- [ ] Checked that relative links and `.slnx` paths actually exist.
+- [ ] Registered each new Markdown document in the README links
+      and under its real folder in the `.slnx`.
+- [ ] Searched all documents for leftover old file names,
+      old ports, and old argument names.
+- [ ] Did not treat an empty result from `lint_files` or similar
+      as proof that Markdown checking is done.
+
+Code changes and build:
+
+- [ ] Bumped the version in `build.gradle.kts`.
+- [ ] `gradle buildPlugin` succeeded.
+- [ ] Checked that `META-INF/plugin.xml` inside the jar in the artifact zip
+      shows the new version.
+- [ ] Searched code and documents for newly introduced hardcoded
+      paths, ports, and addresses.
+
+Install and runtime:
+
+- [ ] Installed the new zip in the target account's Rider and restarted Rider.
+- [ ] Opened a project and checked the instance identifier
+      in the **MCP Bridge** tool window.
+- [ ] Checked that the state file's `account=`, `pid=`, and `project=`
+      match the target instance.
+- [ ] Started the proxy with the start signal file
+      and checked that the state file's `port=` became a number.
+- [ ] Checked that this plugin's tools appear in the tool list.
+- [ ] Stopped the proxy with the stop signal file
+      and checked that the state file became `port=stopped`.
+
+Feature scope:
+
+- [ ] With two projects, checked build diagnostics separately per project.
+- [ ] With two or more Rider instances, checked that signal and state files
+      stay separate per instance.
+- [ ] Checked editor tools both with `projectPath` given and omitted.
+- [ ] Removed bookmark and breakpoint test traces.
+- [ ] Reported the verified scope and the unverified scope separately.

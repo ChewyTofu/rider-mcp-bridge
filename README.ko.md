@@ -208,3 +208,4 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
 - 에이전트용 구조와 검증 체크리스트: [AGENTS.ko.md](AGENTS.ko.md)
 - 빌드·설치·실행 검증 절차와 문제 해결: [GenDocs/verification.ko.md](GenDocs/verification.ko.md)
+- 검증 체크리스트: [GenDocs/verification-checklist.ko.md](GenDocs/verification-checklist.ko.md)

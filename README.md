@@ -210,3 +210,4 @@ The **MCP Bridge** plugin's tool window shows that instance's identifier and fil
 
 - Agent-facing structure and verification checklist: [AGENTS.md](AGENTS.md)
 - Build, install, and runtime verification procedure and troubleshooting: [GenDocs/verification.md](GenDocs/verification.md)
+- Verification checklist: [GenDocs/verification-checklist.md](GenDocs/verification-checklist.md)

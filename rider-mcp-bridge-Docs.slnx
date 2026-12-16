@@ -8,5 +8,7 @@
   <Folder Name="/GenDocs/">
     <File Path="GenDocs/verification.ko.md" />
     <File Path="GenDocs/verification.md" />
+    <File Path="GenDocs/verification-checklist.ko.md" />
+    <File Path="GenDocs/verification-checklist.md" />
   </Folder>
 </Solution>
