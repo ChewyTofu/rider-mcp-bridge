@@ -24,6 +24,11 @@ Documentation changes:
       old ports, and old argument names.
 - [ ] Did not treat an empty result from `lint_files` or similar
       as proof that Markdown checking is done.
+- [ ] Checked the mutual links at the top of the Korean and English documents
+      and the AI line in each.
+- [ ] Checked that lines wrap at sentence boundaries.
+- [ ] Checked that the current version in the README
+      matches `version` in `build.gradle.kts`.
 
 Code changes and build:
 
@@ -33,6 +38,8 @@ Code changes and build:
       shows the new version.
 - [ ] Searched code and documents for newly introduced hardcoded
       paths, ports, and addresses.
+- [ ] If tool behavior changed, updated the `@McpDescription` strings
+      in code and the README together.
 
 Install and runtime:
 
@@ -53,5 +60,18 @@ Feature scope:
 - [ ] With two or more Rider instances, checked that signal and state files
       stay separate per instance.
 - [ ] Checked editor tools both with `projectPath` given and omitted.
+- [ ] Switched the solution configuration and restored the original.
+- [ ] Checked that an unknown solution configuration returns an error
+      and leaves the active pair unchanged.
+- [ ] Selected a run configuration and restored the original selection,
+      and checked that selecting alone does not execute it.
+- [ ] Checked that an unknown or ambiguous run configuration name
+      returns an error and leaves the selection unchanged.
+- [ ] Checked `batch_call` ordering, stopping on failure,
+      `stopOnError=false`, and `expect` mismatches.
+- [ ] Checked `batch_call` timeout reporting: `timedOut`, `stillRunning`,
+      `killedProcesses`, and `survivingProcesses`.
+- [ ] Checked that a tool turned off in Exposed Tools
+      does not run through `batch_call`.
 - [ ] Removed bookmark and breakpoint test traces.
 - [ ] Reported the verified scope and the unverified scope separately.

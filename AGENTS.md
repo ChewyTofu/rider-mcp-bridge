@@ -54,8 +54,9 @@ If the common document and these minimum rules differ, follow the common documen
 | Path | Role |
 | --- | --- |
 | `README.ko.md` / `README.md` | User-facing explanation, tool list, connection procedure. Korean is the source |
-| `AGENTS.ko.md` / `AGENTS.md` | Agent-facing structure, working boundary, verification checklist. Korean is the source |
+| `AGENTS.ko.md` / `AGENTS.md` | Agent-facing structure and working boundary. Korean is the source |
 | `GenDocs/verification.ko.md` / `GenDocs/verification.md` | Build, install, and runtime verification procedure and troubleshooting table |
+| `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | Verification checklist for before-change, documentation, build, install, and feature scope |
 | `rider-mcp-bridge-Docs.slnx` | Empty documentation solution. Markdown files are registered explicitly |
 | `build.gradle.kts` | Plugin version, Kotlin and IntelliJ Platform build settings |
 | `gradle.properties` | Target Rider version, build-number range, `riderHome` |
@@ -68,10 +69,10 @@ Each source file has this role.
 
 | File | Role |
 | --- | --- |
+| `BatchToolset.kt` | `batch_call` tool. Runs only tools exposed in the session, in order, and returns all results together. Stops at the failed step by default; continuing requires explicitly passing `stopOnError=false`. A per-step `expect` mismatch also counts as failure. `timeoutSeconds` limits the whole batch, not each step; on expiry the step is cancelled and descendant processes of Rider started during that step are killed before the result is returned, and in-process work that ignores cancellation is reported with `stillRunning=true`. Internal objects such as the session tool list may have non-public implementation classes (e.g. `StateFlowImpl`), so reflective calls must go through methods declared on a public interface or supertype; calling a public method on the implementation class directly throws `IllegalAccessException`. |
 | `BridgeInstance.kt` | Instance identifier. Windows account name plus an 8-character Rider profile path hash |
 | `BridgeSettings.kt` | Application-level settings. Stores only the signal folder `signalDir` |
 | `BuildDiagnosticsStore.kt` | Latest build diagnostics JSON per project |
-| `BatchToolset.kt` | `batch_call` tool. Runs only tools exposed in the session, in order, and returns all results together. Stops at the failed step by default; continuing requires explicitly passing `stopOnError=false`. A per-step `expect` mismatch also counts as failure. `timeoutSeconds` limits the whole batch, not each step; on expiry the step is cancelled and descendant processes of Rider started during that step are killed before the result is returned, and in-process work that ignores cancellation is reported with `stillRunning=true` Internal objects such as the session tool list may have non-public implementation classes (e.g. `StateFlowImpl`), so reflective calls must go through methods declared on a public interface or supertype; calling a public method on the implementation class directly throws `IllegalAccessException`. |
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` tools |
 | `BuildNotifyListener.kt` | Subscribes to Rider build sessions and collects diagnostic events |
 | `BuildNotifyStartup.kt` | Starts the signal watcher when a project opens |
@@ -80,8 +81,8 @@ Each source file has this role.
 | `McpProxy.kt` | Relay proxy. Reads the internal MCP endpoint from Rider and forwards requests |
 | `NotifyWriter.kt` | Builds the diagnostics JSON and puts it in `BuildDiagnosticsStore` |
 | `ProxySignalWatcher.kt` | Watches signal files every second and writes the instance state file |
-| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` tools. Reads and switches the active configuration/platform through Rider's internal `SolutionConfigurationManager` |
 | `RunConfigurationToolset.kt` | `list_run_configurations`, `select_run_configuration` tools. Reads and switches the selected run configuration through `RunManager` (does not execute it) |
+| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` tools. Reads and switches the active configuration/platform through Rider's internal `SolutionConfigurationManager` |
 
 ## Concepts to keep separate
 
@@ -142,9 +143,39 @@ There is no input field for the internal MCP port.
 Build diagnostics are stored per project.
 `get_build_diagnostics(projectPath)` returns the latest diagnostics for that project.
 Omitting `projectPath` returns the most recent diagnostics.
-If `projectPath` is omitted while several projects are open, editor tools return
+If `projectPath` is omitted while several projects are open,
+the editor tools and the solution and run configuration tools return
 the open project list as an error instead of guessing.
+With a single open project, they use that project.
 All line numbers are 1-based.
+
+The solution configuration tools read and switch the active configuration/platform pair
+through Rider's internal `SolutionConfigurationManager`.
+The built-in `build_solution_start` has no configuration argument,
+so the active configuration is switched before building.
+The run configuration tools read and switch the selected run configuration
+through `RunManager`, without executing it.
+Names match case-insensitively.
+An unknown or ambiguous name changes nothing.
+Errors from these two tool groups are thrown as `McpExpectedError`,
+so they come back as error responses.
+That keeps both direct calls and `batch_call` step-failure detection correct.
+
+`batch_call` runs only tools present in the current session's exposed tool list, in order.
+A tool turned off in Exposed Tools is not in the session list,
+so a batch call cannot bypass that setting.
+An ambiguous short name returns an error asking for the fully qualified name.
+Nesting `batch_call` is rejected.
+If a step's `arguments` contain `projectPath`, that project is used for that step.
+Otherwise the step inherits the parent call's project.
+An `expect` mismatch in `contains`, `notContains`, or `jsonField`
+with an optional `equals` counts as that step failing.
+`timeoutSeconds` must be finite and limits the whole batch.
+On expiry, the step is cancelled and descendant processes of Rider
+started during that step are killed before the result is returned.
+Killed processes appear in `killedProcesses`.
+Surviving processes appear in `survivingProcesses`.
+In-process work that ignores cancellation is reported with `stillRunning=true`.
 
 ## Working boundary
 
@@ -165,11 +196,14 @@ All line numbers are 1-based.
   the `LineBookmarkProvider` reflection,
   `loadBuildEvent` and `prepareSerializers`,
   and the `events.bin` format in the build event storage.
+  Also check `SolutionConfigurationManager` and the `McpCallInfo`
+  and session-handler reflection `batch_call` uses to read the session tool list.
 - Tool description strings are also documentation.
   When behavior changes, update the `@McpDescription` strings in code
   and the README together.
 - Bump the plugin version on every build.
   Change `version` in `build.gradle.kts`.
+  Match the current version written in README ko/en in the same change.
   The version written in the source `plugin.xml` is overwritten
   by the Gradle version in the build artifact.
   Do not judge the installed version from the source `plugin.xml` alone.
@@ -215,6 +249,8 @@ Follow [GenDocs/verification.md](GenDocs/verification.md) for the detailed proce
 ## Verification checklist
 
 Follow the [verification checklist](GenDocs/verification-checklist.md) for the detailed items.
+Follow [GenDocs/verification.md](GenDocs/verification.md)
+for the build, install, and runtime procedure and troubleshooting.
 
 ## Known stale items and cautions
 
@@ -228,10 +264,27 @@ Follow the [verification checklist](GenDocs/verification-checklist.md) for the d
   The old file-writing code remains uncalled.
   Do not wait for build completion with this script alone.
   Check build diagnostics with the `get_build_diagnostics` tool.
-- The in-code description of `proxy_stop` says it deletes the port file.
-  The actual behavior rewrites the state file as `port=stopped`.
-  Fixing that description string goes together with a version bump,
+- The in-code descriptions of the proxy tools are stale.
+  `proxy_start` says it writes the port file.
+  `proxy_stop` says it deletes the port file.
+  The actual behavior rewrites `port=` in the state file.
+  The `proxy_status` description mentions only whether it is running and its port,
+  but the actual result also holds `instance`, `account`, `pid`, and `target`.
+  Fixing those description strings goes together with a version bump,
   a rebuild, and a reinstall.
+- The description in the source `plugin.xml` mentions only build diagnostics
+  and the relay proxy.
+  The editor tools, the solution and run configuration tools, and `batch_call`
+  are not in that description.
+  Fixing it goes together with a version bump, a rebuild, and a reinstall.
+- Errors from the editor tools and `get_build_diagnostics` are not error responses.
+  The editor tools return an error string.
+  Diagnostics return `error` JSON as a normal result.
+  So in `batch_call`, such a step can be marked as successful.
+  Check the failure directly with an `expect` such as `notContains`.
+- The tool window's folder label uses the old wording `Signal/port folder(s)`.
+  The actual files are signal files and a state file.
+  There is no separate port file.
 - `StartMcpProxyAction` and `StopMcpProxyAction` in `McpProxy.kt`
   are not registered in `plugin.xml`.
   Do not assume they work as menu actions.

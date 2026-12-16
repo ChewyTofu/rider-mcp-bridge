@@ -85,8 +85,14 @@ If a path is set, it appears in that folder.
    It is `/stream`, not `/mcp`.
 8. The header has the form `IJ_MCP_SERVER_PROJECT_PATH: <project base path>`.
    Take the value from a `project=` line in the state file.
-9. Check that the tool list shows `get_build_diagnostics`, `open_at_line`,
-   the bookmark tools, the breakpoint tools, and `proxy_status`.
+9. Check that the tool list shows all 19 of this plugin's tools.
+   They are `get_build_diagnostics`, `open_at_line`,
+   `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`,
+   `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`,
+   `breakpoint_list`, `breakpoint_set_enabled`,
+   `list_solution_configurations`, `set_solution_configuration`,
+   `list_run_configurations`, `select_run_configuration`, `batch_call`,
+   `proxy_start`, `proxy_stop`, and `proxy_status`.
 10. Check that the instance, account, and pid in the `proxy_status()` result
     match the target.
 
@@ -103,6 +109,7 @@ With two projects open, check the following separately.
 2. Call `get_build_diagnostics(projectPath)` for each project.
 3. Check that each result holds its own project's status and events.
 4. Check that omitting `projectPath` returns the most recent diagnostics.
+5. Check that naming a project with no diagnostics returns `error` JSON.
 
 For editor tools, check the following.
 
@@ -120,6 +127,9 @@ With two or more Rider instances running, check the following.
 2. One side's start signal does not turn on the other side's proxy.
 3. Each proxy returns its own Rider's tool list.
 4. Stopping one side leaves the other side's state file `port=` unchanged.
+5. Only one instance claims a legacy signal file without an identifier.
+6. A legacy signal file whose content holds an `instance=<id>` line
+   is claimed only by that instance.
 
 For configuration switching and batch calls, check the following.
 
@@ -127,19 +137,38 @@ For configuration switching and batch calls, check the following.
    with `list_solution_configurations`.
 2. Switch to another configuration, list again,
    and restore the original configuration.
-3. Give an unknown configuration and check that an error comes back
+3. Check that configuration and platform names match
+   even with different casing.
+4. Check that omitting `platform` uses the only platform
+   or keeps the current platform.
+5. Give an unknown configuration and check that an error comes back
    and the active pair does not change.
-4. Check that `batch_call` returns two or more tools
-   in order in one response.
-5. Check that `stoppedAt` and `notExecuted` are right at a failed step,
-   and that later steps run with `stopOnError=false`.
-6. Check that `expect` mismatches in `contains`, `notContains`,
-   and `jsonField` stop the batch as a step failure.
-7. Check that exceeding `timeoutSeconds` gives `timedOut=true`,
-   later steps do not run, and the cancellation and `stillRunning`
-   reporting matches the actual state.
-8. Check that nested `batch_call`, an unknown tool, and a tool
-   turned off in Exposed Tools do not run through a batch call.
+6. Check the selected configuration and the available list
+   with `list_run_configurations`.
+7. Select another run configuration, list again,
+   and restore the original selection.
+8. Check that selecting does not execute the run configuration.
+9. Give an unknown or ambiguous name and check that an error comes back
+   and the selection does not change.
+10. Check that `batch_call` returns two or more tools
+    in order in one response.
+11. Check that `stoppedAt` and `notExecuted` are right at a failed step,
+    and that later steps run with `stopOnError=false`.
+12. Check that `expect` mismatches in `contains`, `notContains`,
+    and `jsonField` stop the batch as a step failure.
+13. Check that a step's `arguments` `projectPath`
+    selects that step's project.
+14. Check that exceeding `timeoutSeconds` gives `timedOut=true`,
+    later steps do not run, and the cancellation and `stillRunning`
+    reporting matches the actual state.
+15. Check that processes killed on timeout appear in `killedProcesses`
+    and surviving processes appear in `survivingProcesses`.
+16. Check that a non-finite `timeoutSeconds`, or one at or below 0
+    or above 86400, is rejected.
+17. Check that nested `batch_call`, an unknown tool, and a tool
+    turned off in Exposed Tools do not run through a batch call.
+18. Check that a tool with an ambiguous short name
+    runs only by its fully qualified name.
 
 ## Documentation checks
 
@@ -151,6 +180,11 @@ For configuration switching and batch calls, check the following.
 4. Search all documents for old file names, old ports, and old argument names.
 5. If tool behavior changed, check that the `@McpDescription` strings
    in code were updated together.
+6. Check that the Korean and English documents link to each other
+   at the top and carry the AI line.
+7. Check that the current version in the README
+   matches `version` in `build.gradle.kts`.
+8. Check that lines wrap at sentence boundaries.
 
 Do not judge Markdown checking by an empty result from `lint_files` or similar alone.
 Check editor inspection results by opening the file and reading the Problems window.
@@ -171,6 +205,11 @@ The local path is `../../../muse-local-setup-log/GenDocs/troubleshooting/rider-t
 | Build diagnostics are empty | Check that the project was built in this Rider and that `projectPath` is correct |
 | An old state file remains | Check whether `pid=` is alive. A dead pid means a force-killed Rider leftover |
 | The connection drops after `proxy_stop()` | That is expected. Start it again with the start signal file |
+| No solution configurations are found | Check whether the solution is still loading and whether the target project is a solution project |
+| A run configuration name is ambiguous | Compare the `type` values in `list_run_configurations`. With several entries of the same name, nothing is selected |
+| A tool is not found in `batch_call` | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either |
+| A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains` |
+| Work keeps running after a timeout | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop |
 
 ## Report format
 

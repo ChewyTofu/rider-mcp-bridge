@@ -1,4 +1,4 @@
-# AGENTS.md
+# AGENTS.ko.md
 
 [English](AGENTS.md)
 
@@ -48,8 +48,9 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | 경로 | 역할 |
 | --- | --- |
 | `README.ko.md` / `README.md` | 사용자용 설명, 도구 목록, 연결 절차. 한국어가 원본 |
-| `AGENTS.ko.md` / `AGENTS.md` | 에이전트용 구조, 작업 경계, 검증 체크리스트. 한국어가 원본 |
+| `AGENTS.ko.md` / `AGENTS.md` | 에이전트용 구조와 작업 경계. 한국어가 원본 |
 | `GenDocs/verification.ko.md` / `GenDocs/verification.md` | 빌드·설치·실행 검증 절차와 문제 해결 표 |
+| `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | 변경 전·문서·빌드·설치·기능 범위 검증 체크리스트 |
 | `rider-mcp-bridge-Docs.slnx` | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
 | `build.gradle.kts` | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정 |
 | `gradle.properties` | 대상 Rider 버전, 빌드 번호 범위, `riderHome` |
@@ -62,10 +63,10 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 
 | 파일 | 역할 |
 | --- | --- |
+| `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시. 세션 도구 목록 같은 내부 객체는 구현 클래스가 비공개일 수 있어(예: `StateFlowImpl`) 공개 인터페이스/상위 타입에 선언된 메서드로 반사 호출해야 하며, 구현 클래스의 public 메서드를 직접 부르면 `IllegalAccessException`이 난다 |
 | `BridgeInstance.kt` | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자 |
 | `BridgeSettings.kt` | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장 |
 | `BuildDiagnosticsStore.kt` | 프로젝트별 최신 빌드 진단 JSON 보관 |
-| `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시. 세션 도구 목록 같은 내부 객체는 구현 클래스가 비공개일 수 있어(예: `StateFlowImpl`) 공개 인터페이스/상위 타입에 선언된 메서드로 반사 호출해야 하며, 구현 클래스의 public 메서드를 직접 부르면 `IllegalAccessException`이 난다 |
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
 | `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
 | `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
@@ -74,8 +75,8 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `McpProxy.kt` | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달 |
 | `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |
 | `ProxySignalWatcher.kt` | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록 |
-| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환 |
 | `RunConfigurationToolset.kt` | `list_run_configurations`, `select_run_configuration` 도구. `RunManager`로 선택된 실행 구성 조회·전환(실행은 하지 않음) |
+| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환 |
 
 ## 구분해야 할 개념
 
@@ -132,9 +133,28 @@ Relay 포트는 비어 있으면 자동으로 할당됩니다.
 빌드 진단은 프로젝트별로 보관합니다.
 `get_build_diagnostics(projectPath)`는 그 프로젝트의 최신 진단을 반환합니다.
 `projectPath`를 생략하면 가장 최근 진단을 반환합니다.
-편집 도구는 `projectPath`가 없고 프로젝트가 여러 개 열려 있으면 추측하지 않고
-열려 있는 프로젝트 목록을 오류로 반환합니다.
+편집 도구와 솔루션·실행 구성 도구는 `projectPath`가 없고 프로젝트가 여러 개 열려 있으면
+추측하지 않고 열려 있는 프로젝트 목록을 오류로 반환합니다.
+프로젝트가 하나만 열려 있으면 그 프로젝트를 씁니다.
 모든 줄 번호는 1부터 시작합니다.
+
+솔루션 구성 도구는 Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 쌍을 조회·전환합니다.
+내장 `build_solution_start`에는 구성 인자가 없으므로 빌드 전에 활성 구성을 교체합니다.
+실행 구성 도구는 `RunManager`로 선택된 실행 구성을 조회·전환하며, 실행은 하지 않습니다.
+이름은 대소문자를 가리지 않고 맞추고, 없는 이름이나 모호한 이름이면 아무것도 바꾸지 않습니다.
+이 두 도구군의 오류는 `McpExpectedError`로 던져 오류 응답이 됩니다.
+그래서 직접 호출과 `batch_call` 단계 실패 판정이 모두 맞습니다.
+
+`batch_call`은 현재 세션에 노출된 도구 목록에 있는 도구만 순서대로 실행합니다.
+Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 우회할 수 없습니다.
+짧은 이름이 모호하면 전체 이름을 요구하는 오류를 반환하고, `batch_call` 중첩은 거부합니다.
+단계 `arguments`의 `projectPath`가 있으면 그 프로젝트를 그 단계의 프로젝트로 씁니다.
+없으면 부모 호출의 프로젝트를 이어받습니다.
+`expect`의 `contains`, `notContains`, `jsonField`와 선택적인 `equals` 불일치는 단계 실패입니다.
+`timeoutSeconds`는 유한한 값으로 묶음 전체를 제한합니다.
+초과하면 단계를 취소하고 그 단계에서 새로 생긴 Rider 하위 프로세스를 종료한 뒤 결과를 반환합니다.
+죽인 프로세스는 `killedProcesses`, 살아남은 프로세스는 `survivingProcesses`에 표시합니다.
+취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시합니다.
 
 ## 작업 경계
 
@@ -152,10 +172,13 @@ Relay 포트는 비어 있으면 자동으로 할당됩니다.
   `LineBookmarkProvider` 리플렉션,
   `loadBuildEvent`와 `prepareSerializers`,
   빌드 이벤트 저장소의 `events.bin` 형식을 확인합니다.
+  `SolutionConfigurationManager`와 `batch_call`이 세션 도구 목록을 읽는
+  `McpCallInfo`·세션 핸들러 리플렉션도 함께 확인합니다.
 - 도구 설명 문자열도 문서입니다.
   동작을 바꾸면 코드 안의 `@McpDescription`과 README를 함께 고칩니다.
 - 빌드할 때마다 플러그인 버전을 올립니다.
   버전은 `build.gradle.kts`의 `version`을 바꿉니다.
+  README ko/en에 적힌 현재 버전도 같은 변경에서 함께 맞춥니다.
   소스의 `plugin.xml`에 적힌 버전은 빌드 결과물에서 Gradle 버전으로 덮어써집니다.
   그래서 소스 `plugin.xml` 버전만 보고 설치 버전을 판단하지 않습니다.
 - push는 사용자가 확인한 뒤 직접 합니다.
@@ -197,6 +220,7 @@ gradle buildPlugin
 ## 검증 체크리스트
 
 자세한 항목은 [검증 체크리스트](GenDocs/verification-checklist.ko.md)를 따릅니다.
+빌드·설치·실행 절차와 문제 해결은 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
 
 ## 알려진 낡은 것과 주의
 
@@ -208,9 +232,21 @@ gradle buildPlugin
   파일을 쓰는 옛 코드는 호출되지 않는 상태로 남아 있습니다.
   그래서 이 스크립트만으로 빌드 완료를 기다리면 안 됩니다.
   빌드 진단은 `get_build_diagnostics` 도구로 확인합니다.
-- `proxy_stop`의 코드 안 설명은 포트 파일을 지운다고 적혀 있습니다.
-  실제 동작은 상태 파일을 `port=stopped`로 다시 쓰는 것입니다.
+- 프록시 도구의 코드 안 설명은 낡았습니다.
+  `proxy_start`는 포트 파일을 쓴다고, `proxy_stop`은 포트 파일을 지운다고 적혀 있습니다.
+  실제 동작은 상태 파일의 `port=`를 다시 쓰는 것입니다.
+  `proxy_status` 설명은 실행 여부와 포트만 적혀 있지만,
+  실제 반환에는 `instance`, `account`, `pid`, `target`도 들어갑니다.
   설명 문자열을 고칠 때는 버전 올리기와 재빌드, 재설치를 함께 합니다.
+- 소스의 `plugin.xml` 설명은 빌드 진단과 중계 프록시만 적혀 있습니다.
+  편집 도구와 솔루션·실행 구성 도구, `batch_call`은 설명에 없습니다.
+  고칠 때는 버전 올리기와 재빌드, 재설치를 함께 합니다.
+- 편집 도구와 `get_build_diagnostics`의 오류는 오류 응답이 아닙니다.
+  편집 도구는 오류 문자열을, 진단은 `error` JSON을 정상 반환합니다.
+  그래서 `batch_call`에서는 그 단계가 성공으로 표시될 수 있습니다.
+  실패를 잡으려면 `expect`의 `notContains` 등으로 직접 확인합니다.
+- tool window의 폴더 표시는 옛 표현인 `Signal/port folder(s)`입니다.
+  실제 파일은 신호 파일과 상태 파일이며, 포트 파일은 따로 없습니다.
 - `McpProxy.kt`의 `StartMcpProxyAction`과 `StopMcpProxyAction`은
   `plugin.xml`에 등록되어 있지 않습니다.
   메뉴 액션으로 동작한다고 가정하지 않습니다.
