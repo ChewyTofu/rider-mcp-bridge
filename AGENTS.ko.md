@@ -1,4 +1,4 @@
-# AGENTS.md
+# AGENTS.ko.md
 
 [English](AGENTS.md)
 
@@ -7,7 +7,7 @@
 ## 이 문서만으로 시작하기
 
 이 저장소는 JetBrains Rider 플러그인 `rider-mcp-bridge`입니다.
-Rider 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 MCP 도구를 추가합니다.
+Rider 내장 **MCP Server** 플러그인 (`com.intellij.mcpServer`)이 제공하지 않는 MCP 도구를 추가합니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 제공합니다.
 사용자용 설명과 도구 목록은 [README.ko.md](README.ko.md)에 있습니다.
 이 문서는 에이전트가 이전 대화나 메모리를 몰라도 작업을 이어갈 수 있게 구조와 검증 절차를 적습니다.
@@ -24,7 +24,9 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 경로를 코드나 설정에 하드코딩하지 않습니다.
 
 최상위 작업 규칙은 [작업 규칙](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/work-rules.ko.md)입니다.
-공통 문서 규칙과 공통 git 규칙은 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 참조합니다.
+공통 문서 규칙과 공통 git
+규칙은 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를
+참조합니다.
 git 규칙은 그 문서의 Git 절입니다.
 이 저장소는 최상위 규칙을 따르고, 아래에는 이 저장소 고유 규칙만 따로 추가로 적습니다.
 고유 규칙이 최상위 규칙과 충돌하면 최상위 규칙을 우선합니다.
@@ -32,39 +34,39 @@ git 규칙은 그 문서의 Git 절입니다.
 
 ## 구조
 
-| 경로 | 역할 |
-| --- | --- |
-| `README.ko.md` / `README.md` | 사용자용 설명, 도구 목록, 연결 절차. 한국어가 원본 |
-| `AGENTS.ko.md` / `AGENTS.md` | 에이전트용 구조와 작업 경계. 한국어가 원본 |
-| `GenDocs/verification.ko.md` / `GenDocs/verification.md` | 빌드·설치·실행 검증 절차와 문제 해결 표 |
-| `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | 변경 전·문서·빌드·설치·기능 범위 검증 체크리스트 |
-| `rider-mcp-bridge-Docs.slnx` | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
-| `build.gradle.kts` | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정 |
-| `gradle.properties` | 대상 Rider 버전, 빌드 번호 범위, `riderHome` |
-| `settings.gradle.kts` | 루트 프로젝트 이름 |
-| `src/main/resources/META-INF/plugin.xml` | 플러그인 ID, 의존성, 확장 등록 |
-| `src/main/kotlin/local/mcpbridge/` | 플러그인 소스 전체 |
-| `tools/wait_build_notify.py` | 옛 빌드 알림 파일 대기 스크립트. 아래 주의 참조 |
+| 경로                                                                         | 역할                                                   |
+|------------------------------------------------------------------------------|--------------------------------------------------------|
+| `README.ko.md` / `README.md`                                                 | 사용자용 설명, 도구 목록, 연결 절차. 한국어가 원본     |
+| `AGENTS.ko.md` / `AGENTS.md`                                                 | 에이전트용 구조와 작업 경계. 한국어가 원본             |
+| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | 빌드·설치·실행 검증 절차와 문제 해결 표                |
+| `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | 변경 전·문서·빌드·설치·기능 범위 검증 체크리스트       |
+| `rider-mcp-bridge-Docs.slnx`                                                 | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
+| `build.gradle.kts`                                                           | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정      |
+| `gradle.properties`                                                          | 대상 Rider 버전, 빌드 번호 범위, `riderHome`           |
+| `settings.gradle.kts`                                                        | 루트 프로젝트 이름                                     |
+| `src/main/resources/META-INF/plugin.xml`                                     | 플러그인 ID, 의존성, 확장 등록                         |
+| `src/main/kotlin/local/mcpbridge/`                                           | 플러그인 소스 전체                                     |
+| `tools/wait_build_notify.py`                                                 | 옛 빌드 알림 파일 대기 스크립트. 아래 주의 참조        |
 
 소스 파일별 역할은 다음과 같습니다.
 
-| 파일 | 역할 |
-| --- | --- |
-| `McpCallLog.kt` | MCP 호출 로그 버스. Windows-MCP 콘솔 로그와 같은 형식·색감(magenta 묶음 경계선과 `[batch #번호]` 라벨, cyan `[tool]` 라벨, dim 시각, 굵은 `>>`/`OK`/`FAIL`/`WARN` 마커). 인스턴스 전체에서 하나이며 최근 500줄만 메모리에 보관하고, 인자는 `key="value"`를 ` \| `로 구분해 표시. 단독 호출은 `McpProxy`가 `tools/call`을 보고 남기므로 내장 도구 포함, 내부 포트 직접 접속은 제외 |
-| `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시. 세션 도구 목록 같은 내부 객체는 구현 클래스가 비공개일 수 있어(예: `StateFlowImpl`) 공개 인터페이스/상위 타입에 선언된 메서드로 반사 호출해야 하며, 구현 클래스의 public 메서드를 직접 부르면 `IllegalAccessException`이 난다 |
-| `BridgeInstance.kt` | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자 |
-| `BridgeSettings.kt` | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장 |
-| `BuildDiagnosticsStore.kt` | 프로젝트별 최신 빌드 진단 JSON 보관 |
-| `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
-| `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
-| `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
-| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 포트 연결 탭과 분리된 큰 `MCP Log` 탭(단독 호출과 `batch_call` 단계, Clear 버튼) |
-| `EditorToolset.kt` | `open_at_line`, 북마크, 브레이크포인트 도구 |
-| `McpProxy.kt` | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달하고, `tools/call` 단독 호출(내장 도구 포함)의 시작/완료/실패를 `McpCallLog`에 기록 |
-| `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |
-| `ProxySignalWatcher.kt` | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록 |
-| `RunConfigurationToolset.kt` | `list_run_configurations`, `select_run_configuration` 도구. `RunManager`로 선택된 실행 구성 조회·전환(실행은 하지 않음) |
-| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환 |
+| 파일                              | 역할                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `McpCallLog.kt`                   | MCP 호출 로그 버스. Windows-MCP 콘솔 로그와 같은 형식·색감(magenta 묶음 경계선과 `[batch #번호]` 라벨, cyan `[tool]` 라벨, dim 시각, 굵은 `>>`/`OK`/`FAIL`/`WARN` 마커). 프로젝트별로 분리되며 프로젝트마다 최근 500줄만 메모리에 보관하고, 인자는 `key="value"`를 ` \| `로 구분해 표시. 단독 호출은 `McpProxy`가 `tools/call`을 보고 남기므로 내장 도구 포함, 내부 포트 직접 접속은 제외                                                                                                                                                                                                                                                |
+| `BatchToolset.kt`                 | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시. 세션 도구 목록 같은 내부 객체는 구현 클래스가 비공개일 수 있어(예: `StateFlowImpl`) 공개 인터페이스/상위 타입에 선언된 메서드로 반사 호출해야 하며, 구현 클래스의 public 메서드를 직접 부르면 `IllegalAccessException`이 난다 |
+| `BridgeInstance.kt`               | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `BridgeSettings.kt`               | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `BuildDiagnosticsStore.kt`        | 프로젝트별 최신 빌드 진단 JSON 보관                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `BuildDiagnosticsToolset.kt`      | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `BuildNotifyListener.kt`          | Rider 빌드 세션을 구독해 진단 이벤트를 수집                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `BuildNotifyStartup.kt`           | 프로젝트가 열릴 때 신호 감시자를 시작                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `BuildNotifyToolWindow.kt`        | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 포트 연결 탭과 분리된 큰 `MCP Log` 탭(단독 호출과 `batch_call` 단계, 그 프로젝트만 지우는 Clear 버튼)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `EditorToolset.kt`                | `open_at_line`, 북마크, 브레이크포인트 도구                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `McpProxy.kt`                     | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달하고, `tools/call` 단독 호출(내장 도구 포함)의 시작/완료/실패를 `McpCallLog`에 기록                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `NotifyWriter.kt`                 | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `ProxySignalWatcher.kt`           | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `RunConfigurationToolset.kt`      | `list_run_configurations`, `select_run_configuration` 도구. `RunManager`로 선택된 실행 구성 조회·전환(실행은 하지 않음)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## 구분해야 할 개념
 
@@ -171,7 +173,7 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   그래서 소스 `plugin.xml` 버전만 보고 설치 버전을 판단하지 않습니다.
 - push는 사용자가 확인한 뒤 직접 합니다.
   에이전트는 커밋까지만 하고, push하지 않습니다.
-- 제한 계정에는 git 신원(`user.name`, `user.email`)이 설정되어 있지 않을 수 있습니다.
+- 제한 계정에는 git 신원 (`user.name`, `user.email`)이 설정되어 있지 않을 수 있습니다.
   커밋 전에 `git var GIT_AUTHOR_IDENT`로 확인합니다.
   기존 커밋의 작성자는 `Muse <Muse@local>`입니다.
 - 재귀 삭제 전에는 대상 경로를 먼저 목록으로 확인합니다.
@@ -200,8 +202,7 @@ gradle buildPlugin
 
 결과물은 `build/distributions/rider-mcp-bridge-<version>.zip`입니다.
 설치는 대상 계정의 Rider에서 *Settings | Plugins | Install Plugin from Disk*로 합니다.
-설치 뒤 Rider를 재시작합니다.
-*Settings | AI | MCP Server*에서 MCP Server를 활성화합니다.
+설치 뒤 Rider를 재시작합니다. *Settings | AI | MCP Server*에서 MCP Server를 활성화합니다.
 프로젝트를 열어야 플러그인이 활성화됩니다.
 자세한 절차는 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
 

@@ -345,7 +345,8 @@ class BatchToolset : McpToolset {
             "In-process work that ignores cancellation cannot be forced to stop: then the step reports " +
             "cancelled=false and stillRunning=true. " +
             "Progress (batch start, each step with its arguments, completion and failures) is shown in the " +
-            "MCP Bridge tool window MCP Log tab, in the same format as the Windows-MCP console log. " +
+            "MCP Log tab of that project's MCP Bridge tool window (logs are separated per project), " +
+            "in the same format as the Windows-MCP console log. " +
             "Returns JSON: {stopOnError, timeoutSeconds, timedOut, elapsedSeconds, stoppedAt (step index or null), " +
             "results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?," +
             "killedProcesses?,survivingProcesses?,content,structuredContent?}], notExecuted:[indices]}."
@@ -359,13 +360,18 @@ class BatchToolset : McpToolset {
         // 경계선, 시작, 단계, 완료/실패를 남긴다. 단계 수를 아는 뒤에
         // 시작 줄을 찍으므로, 그 전 실패는 경계선과 함께 바로 남긴다.
         val batchId = McpCallLog.nextBatchId()
+        // 로그는 프로젝트별로 분리된다. 부모 호출의 프로젝트가 정해지기 전
+        // 실패는 단계 인자의 rootFolder/projectPath로 프로젝트를 추정한다.
+        var batchProjectKey: String? = McpCallLog.projectKeyFromArguments(
+            buildJsonObject { put("calls", JsonPrimitive(calls)) }
+        )
         var logOpened = false
         fun logBatchStart(stepsText: String) {
-            McpCallLog.border()
+            McpCallLog.border(batchProjectKey)
             logOpened = true
             McpCallLog.log(
                 McpCallLog.Category.BATCH, "[batch #$batchId]", McpCallLog.Level.START,
-                "batch_call start | $stepsText", bar = true,
+                "batch_call start | $stepsText", bar = true, projectKey = batchProjectKey,
             )
         }
         fun logBatchFailure(message: String) {
@@ -379,9 +385,9 @@ class BatchToolset : McpToolset {
                 McpCallLog.Category.BATCH, "[batch #$batchId]", McpCallLog.Level.FAIL,
                 "failed: batch_call | error=${McpCallLog.quoted(message)}" +
                     " | ${startMark.elapsedNow().inWholeMilliseconds}ms",
-                bar = true,
+                bar = true, projectKey = batchProjectKey,
             )
-            McpCallLog.border()
+            McpCallLog.border(batchProjectKey)
             logOpened = false
         }
 
@@ -416,6 +422,8 @@ class BatchToolset : McpToolset {
                 logBatchFailure("no MCP call context; batch_call must be called through the MCP server")
                 return errorJson(stop, timeoutSeconds, null, "no MCP call context; batch_call must be called through the MCP server", emptyList(), steps.indices.toList(), elapsedSeconds())
             }
+        batchProjectKey = McpCallLog.normalizeProjectKey(parent.project?.basePath ?: parent.project?.name)
+            ?: batchProjectKey
         val tools = try {
             sessionTools(parent)
         } catch (e: Exception) {
@@ -464,7 +472,7 @@ class BatchToolset : McpToolset {
                 "run: ${toolName ?: "(missing tool)"}" +
                     (if (argumentsText.isEmpty()) " | args=<none>" else " | $argumentsText") +
                     (if (expectText == null) "" else " | $expectText"),
-                bar = true, indent = true,
+                bar = true, indent = true, projectKey = batchProjectKey,
             )
             var failure: String? = null
             var content: List<String> = emptyList()
@@ -581,7 +589,7 @@ class BatchToolset : McpToolset {
                             McpCallLog.Level.FAIL,
                             "failed: $toolName | error=${McpCallLog.quoted("cancelled")}" +
                                 " | ${stepMark.elapsedNow().inWholeMilliseconds}ms",
-                            bar = true, indent = true,
+                            bar = true, indent = true, projectKey = batchProjectKey,
                         )
                         logBatchFailure("cancelled at step ${index + 1}")
                         throw e
@@ -601,7 +609,7 @@ class BatchToolset : McpToolset {
                     McpCallLog.Category.BATCH, "[batch #$batchId ${index + 1}/${steps.size}]",
                     McpCallLog.Level.OK,
                     "done: ${toolName ?: "(missing tool)"} (${stepMillis}ms)",
-                    bar = true, indent = true,
+                    bar = true, indent = true, projectKey = batchProjectKey,
                 )
             } else {
                 McpCallLog.log(
@@ -609,7 +617,7 @@ class BatchToolset : McpToolset {
                     McpCallLog.Level.FAIL,
                     "failed: ${toolName ?: "(missing tool)"}" +
                         " | error=${McpCallLog.quoted(failure)} | ${stepMillis}ms",
-                    bar = true, indent = true,
+                    bar = true, indent = true, projectKey = batchProjectKey,
                 )
             }
 
@@ -648,7 +656,7 @@ class BatchToolset : McpToolset {
                 McpCallLog.Category.BATCH, "[batch #$batchId]", McpCallLog.Level.WARN,
                 "${skippedIndex + 1}/${steps.size} skipped | tool=$skippedTool" +
                     (stoppedAt?.let { " | stopped_at_step=${it + 1}" } ?: ""),
-                bar = true,
+                bar = true, projectKey = batchProjectKey,
             )
         }
         val failedCount = executed - okCount
@@ -665,9 +673,9 @@ class BatchToolset : McpToolset {
                 (stoppedAt?.let { " | stopped_at_step=${it + 1}" } ?: "") +
                 (if (timedOut) " | timed_out=true" else "") +
                 " (${startMark.elapsedNow().inWholeMilliseconds}ms)",
-            bar = true,
+            bar = true, projectKey = batchProjectKey,
         )
-        McpCallLog.border()
+        McpCallLog.border(batchProjectKey)
         logOpened = false
         return buildJsonObject {
             put("stopOnError", stop)

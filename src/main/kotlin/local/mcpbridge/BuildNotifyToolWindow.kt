@@ -90,6 +90,8 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         fun appendLog(entry: McpCallLog.Entry) {
             if (entry.clear) {
                 logPane.text = ""
+                // 이 프로젝트 로그만 지운다. 프로젝트를 정할 수 없는 호출은 남긴다.
+                entry.replay.forEach { appendLog(it) }
                 return
             }
             val bar = logScroll.verticalScrollBar
@@ -118,12 +120,14 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         val logListener: (McpCallLog.Entry) -> Unit = { entry ->
             SwingUtilities.invokeLater { appendLog(entry) }
         }
-        McpCallLog.addListener(logListener).forEach { appendLog(it) }
+        // 로그는 프로젝트별로 분리된다. 이 창은 자기 프로젝트 호출만 본다.
+        val logProjectKey = McpCallLog.normalizeProjectKey(project.basePath ?: project.name)
+        McpCallLog.addListener(logProjectKey, logListener).forEach { appendLog(it) }
 
         val clearLogBtn = JButton("Clear")
-        clearLogBtn.addActionListener { McpCallLog.clear() }
+        clearLogBtn.addActionListener { McpCallLog.clear(logProjectKey) }
         val logHeader = JPanel(FlowLayout(FlowLayout.LEFT))
-        logHeader.add(JBLabel("MCP log — single tool calls and batch_call steps"))
+        logHeader.add(JBLabel("MCP log — ${project.name} — single tool calls and batch_call steps"))
         logHeader.add(clearLogBtn)
         val logPanel = JPanel(BorderLayout())
         logPanel.add(logHeader, BorderLayout.NORTH)

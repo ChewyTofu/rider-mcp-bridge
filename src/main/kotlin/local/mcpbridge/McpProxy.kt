@@ -69,7 +69,12 @@ object McpProxy {
 
 
     /** 로그에 남길 단독 호출 하나. JSON-RPC `tools/call` 요청에서 뽑는다. */
-    private data class PendingCall(val id: String?, val name: String, val startedAt: Long)
+    private data class PendingCall(
+        val id: String?,
+        val name: String,
+        val startedAt: Long,
+        val projectKey: String?,
+    )
 
     /**
      * 요청 본문에서 `tools/call`을 찾아 시작 로그를 남긴다.
@@ -77,7 +82,7 @@ object McpProxy {
      * 내부 MCP 포트에 직접 접속한 호출은 여기를 거치지 않아 남지 않는다.
      * 로그 실패가 중계를 막지 않도록 전부 감싼다.
      */
-    private fun logToolCallsStart(body: ByteArray): List<PendingCall> {
+    private fun logToolCallsStart(body: ByteArray, headerProject: String?): List<PendingCall> {
         if (body.isEmpty()) return emptyList()
         return runCatching {
             val root = Json.parseToJsonElement(body.decodeToString())
@@ -95,8 +100,12 @@ object McpProxy {
                 val name = (params["name"] as? JsonPrimitive)?.contentOrNull
                     ?: return@mapNotNull null
                 val arguments = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
-                McpCallLog.toolRun(name, arguments)
-                PendingCall(obj["id"]?.toString(), name, System.nanoTime())
+                // 프로젝트별 로그 분리: 인자의 rootFolder/projectPath를 먼저 보고,
+                // 없으면 IJ_MCP_SERVER_PROJECT_PATH 헤더를 본다.
+                val projectKey = McpCallLog.projectKeyFromArguments(arguments)
+                    ?: McpCallLog.normalizeProjectKey(headerProject)
+                McpCallLog.toolRun(name, arguments, projectKey)
+                PendingCall(obj["id"]?.toString(), name, System.nanoTime(), projectKey)
             }
         }.getOrDefault(emptyList())
     }
@@ -135,20 +144,21 @@ object McpProxy {
                 val isError = (result?.get("isError") as? JsonPrimitive)?.booleanOrNull == true
                 when {
                     status !in 200..299 ->
-                        McpCallLog.toolFail(call.name, "HTTP $status", millis)
+                        McpCallLog.toolFail(call.name, "HTTP $status", millis, call.projectKey)
                     rpcError != null -> McpCallLog.toolFail(
                         call.name,
                         (rpcError["message"] as? JsonPrimitive)?.contentOrNull ?: "JSON-RPC error",
                         millis,
+                        call.projectKey,
                     )
                     isError -> {
                         val content = result.get("content") as? JsonArray
                         val errorText = content?.firstNotNullOfOrNull { item ->
                             ((item as? JsonObject)?.get("text") as? JsonPrimitive)?.contentOrNull
                         } ?: "tool returned error"
-                        McpCallLog.toolFail(call.name, errorText, millis)
+                        McpCallLog.toolFail(call.name, errorText, millis, call.projectKey)
                     }
-                    else -> McpCallLog.toolDone(call.name, millis)
+                    else -> McpCallLog.toolDone(call.name, millis, call.projectKey)
                 }
             }
         }
@@ -157,7 +167,10 @@ object McpProxy {
     private fun logToolCallsFailed(pending: List<PendingCall>, error: String) {
         pending.forEach { call ->
             runCatching {
-                McpCallLog.toolFail(call.name, error, (System.nanoTime() - call.startedAt) / 1_000_000)
+                McpCallLog.toolFail(
+                    call.name, error,
+                    (System.nanoTime() - call.startedAt) / 1_000_000, call.projectKey,
+                )
             }
         }
     }
@@ -170,7 +183,10 @@ object McpProxy {
             var pendingCalls: List<PendingCall> = emptyList()
             try {
                 val body = exchange.requestBody.readBytes()
-                pendingCalls = logToolCallsStart(body)
+                pendingCalls = logToolCallsStart(
+                    body,
+                    exchange.requestHeaders.getFirst("IJ_MCP_SERVER_PROJECT_PATH"),
+                )
                 val base = resolveTargetBase()
                 if (base == null) {
                     logToolCallsFailed(pendingCalls, "MCP Server endpoint not readable (HTTP 502)")

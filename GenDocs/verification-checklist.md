@@ -75,7 +75,9 @@ Feature scope:
       does not run through `batch_call`.
 - [ ] Checked that the separate `MCP Log` tab of the tool window matches the
       Windows-MCP console format and colours, including single calls
-      (built-in tools included), batch steps, argument delimiting, and Clear.
+      (built-in tools included), batch steps, and argument delimiting.
+- [ ] Checked that logs are separated per project and that one project's
+      Clear does not empty another project's log.
 - [ ] Removed bookmark and breakpoint test traces.
 - [ ] Reported the verified scope and the unverified scope separately.
 - [ ] For a document commit, I added only document files, explicitly, without `git add -A`.

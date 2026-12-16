@@ -38,9 +38,12 @@ import kotlinx.serialization.json.contentOrNull
  * 내부 MCP 포트에 직접 접속한 호출은 프록시를 거치지 않아 남지 않는다.
  * `batch_call` 안의 단계는 [BatchToolset]이 묶음 라벨로 남긴다.
  *
- * 로그는 Rider 인스턴스 전체에서 하나이며, 그 인스턴스의 모든 프로젝트
- * tool window가 같은 로그를 본다. 최근 [MAX_HISTORY]줄만 메모리에 남기고,
- * tool window를 새로 열면 그만큼 다시 표시한다. 파일에는 쓰지 않는다.
+ * 로그는 프로젝트별로 분리된다. 각 프로젝트의 tool window는 자기 프로젝트
+ * 호출만 보고, `Clear`도 그 프로젝트 로그만 지운다. 프로젝트를 정할 수 없는
+ * 호출은 어느 프로젝트에도 속하지 않는 별도 묶음으로 남아 모든 프로젝트
+ * tool window에 표시되지만, 한 프로젝트의 `Clear`로는 지워지지 않는다.
+ * 프로젝트마다 최근 [MAX_HISTORY]줄만 메모리에 남기고, tool window를 새로
+ * 열면 그만큼 다시 표시한다. 파일에는 쓰지 않는다.
  */
 object McpCallLog {
 
@@ -49,7 +52,14 @@ object McpCallLog {
 
     data class Segment(val text: String, val color: SegColor, val bold: Boolean = false)
 
-    data class Entry(val segments: List<Segment>, val clear: Boolean = false)
+    data class Entry(
+        val segments: List<Segment>,
+        val clear: Boolean = false,
+        val projectKey: String? = null,
+        val seq: Long = 0,
+        /** Clear 뒤에도 남는, 프로젝트를 정할 수 없는 호출 로그. */
+        val replay: List<Entry> = emptyList(),
+    )
 
     enum class Category(val color: SegColor) {
         BATCH(SegColor.MAGENTA),
@@ -71,19 +81,55 @@ object McpCallLog {
     private val bearer = Regex("(?i)\\b(bearer)\\s+\\S+")
 
     private val lock = Any()
-    private val history = ArrayDeque<Entry>()
-    private val listeners = mutableSetOf<(Entry) -> Unit>()
+    /** 프로젝트 키별 로그. 키가 null이면 프로젝트를 정할 수 없는 호출이다. */
+    private val historyByProject = mutableMapOf<String?, ArrayDeque<Entry>>()
+    private val listeners = mutableMapOf<(Entry) -> Unit, String?>()
     private val batchIds = AtomicLong(0)
+    private val entrySeq = AtomicLong(0)
+
+    /**
+     * 프로젝트 경로를 로그 분리 키로 정규화한다.
+     * Windows 경로는 대소문자와 슬래시 방향이 달라도 같은 프로젝트다.
+     */
+    fun normalizeProjectKey(path: String?): String? {
+        val normalized = path?.trim()?.replace('\\', '/')?.trimEnd('/')?.lowercase()
+        return normalized?.takeIf { it.isNotEmpty() }
+    }
+
+    /** 인자 객체에서 대상 프로젝트 키를 뽑는다. 없으면 null이다. */
+    fun projectKeyFromArguments(arguments: JsonObject): String? {
+        for (key in listOf("rootFolder", "projectPath")) {
+            val value = (arguments[key] as? JsonPrimitive)?.contentOrNull
+            normalizeProjectKey(value)?.let { return it }
+        }
+        // batch_call은 바깥 인자에 프로젝트가 없고 단계 인자에만 있을 수 있다.
+        val callsText = (arguments["calls"] as? JsonPrimitive)?.contentOrNull
+        val calls = callsText?.let {
+            runCatching { Json.parseToJsonElement(it) as? JsonArray }.getOrNull()
+        }
+        if (calls != null) {
+            for (call in calls) {
+                val args = ((call as? JsonObject)?.get("arguments") as? JsonObject)
+                    ?: ((call as? JsonObject)?.get("args") as? JsonObject)
+                if (args != null) projectKeyFromArguments(args)?.let { return it }
+            }
+        }
+        return null
+    }
 
     fun nextBatchId(): Long = batchIds.incrementAndGet()
 
     private fun publish(entry: Entry) {
+        val stored = entry.copy(seq = entrySeq.incrementAndGet())
         val targets = synchronized(lock) {
-            history.addLast(entry)
+            val history = historyByProject.getOrPut(stored.projectKey) { ArrayDeque() }
+            history.addLast(stored)
             while (history.size > MAX_HISTORY) history.removeFirst()
-            listeners.toList()
+            // 자기 프로젝트 로그와, 프로젝트를 정할 수 없는 호출만 받는다.
+            listeners.filterValues { it == stored.projectKey || stored.projectKey == null }
+                .keys.toList()
         }
-        targets.forEach { listener -> runCatching { listener(entry) } }
+        targets.forEach { listener -> runCatching { listener(stored) } }
     }
 
     /**
@@ -97,6 +143,7 @@ object McpCallLog {
         message: String,
         bar: Boolean = false,
         indent: Boolean = false,
+        projectKey: String? = null,
     ) {
         publish(
             Entry(
@@ -108,45 +155,73 @@ object McpCallLog {
                     Segment(" ", SegColor.DEFAULT),
                     Segment(level.marker, level.color, bold = true),
                     Segment(" $message", SegColor.DEFAULT),
-                )
+                ),
+                projectKey = projectKey,
             )
         )
     }
 
     /** 묶음 경계선. Windows-MCP 콘솔과 같은 `+` + `=` 76개 + `+`, magenta. */
-    fun border() {
-        publish(Entry(listOf(Segment("+" + "=".repeat(76) + "+", SegColor.MAGENTA))))
+    fun border(projectKey: String? = null) {
+        publish(
+            Entry(
+                listOf(Segment("+" + "=".repeat(76) + "+", SegColor.MAGENTA)),
+                projectKey = projectKey,
+            )
+        )
     }
 
     /** 단독 호출 시작. 릴레이 프록시가 내장 도구까지 포함해 남긴다. */
-    fun toolRun(name: String, arguments: JsonObject) {
-        log(Category.TOOL, "[tool]", Level.START, "run: ${describeToolCall(name, arguments)}")
+    fun toolRun(name: String, arguments: JsonObject, projectKey: String? = null) {
+        log(
+            Category.TOOL, "[tool]", Level.START,
+            "run: ${describeToolCall(name, arguments)}", projectKey = projectKey,
+        )
     }
 
-    fun toolDone(name: String, millis: Long) {
-        log(Category.TOOL, "[tool]", Level.OK, "done: $name (${millis}ms)")
+    fun toolDone(name: String, millis: Long, projectKey: String? = null) {
+        log(Category.TOOL, "[tool]", Level.OK, "done: $name (${millis}ms)", projectKey = projectKey)
     }
 
-    fun toolFail(name: String, error: String, millis: Long) {
-        log(Category.TOOL, "[tool]", Level.FAIL, "failed: $name | error=${quoted(error)} | ${millis}ms")
+    fun toolFail(name: String, error: String, millis: Long, projectKey: String? = null) {
+        log(
+            Category.TOOL, "[tool]", Level.FAIL,
+            "failed: $name | error=${quoted(error)} | ${millis}ms", projectKey = projectKey,
+        )
     }
 
-    /** 리스너를 등록하고, 지금까지 쌓인 로그를 돌려준다. */
-    fun addListener(listener: (Entry) -> Unit): List<Entry> = synchronized(lock) {
-        listeners += listener
-        history.toList()
-    }
+    /**
+     * [projectKey] 프로젝트 리스너를 등록하고, 그 프로젝트에 쌓인 로그와
+     * 프로젝트를 정할 수 없는 호출 로그를 시간 순서로 돌려준다.
+     */
+    fun addListener(projectKey: String?, listener: (Entry) -> Unit): List<Entry> =
+        synchronized(lock) {
+            listeners[listener] = projectKey
+            val own = historyByProject[projectKey].orEmpty()
+            val unknown = if (projectKey == null) emptyList()
+                else historyByProject[null].orEmpty()
+            (own + unknown).sortedBy { it.seq }
+        }
 
     fun removeListener(listener: (Entry) -> Unit) {
         synchronized(lock) { listeners -= listener }
     }
 
-    fun clear() {
-        val targets = synchronized(lock) {
-            history.clear()
-            listeners.toList()
+    /** [projectKey] 프로젝트 로그만 지운다. 다른 프로젝트 로그는 남는다. */
+    fun clear(projectKey: String?) {
+        val (targets, replay) = synchronized(lock) {
+            historyByProject.remove(projectKey)
+            val replay = if (projectKey == null) emptyList()
+                else historyByProject[null].orEmpty().toList()
+            listeners.filterValues { it == projectKey }.keys.toList() to replay
         }
-        targets.forEach { listener -> runCatching { listener(Entry(emptyList(), clear = true)) } }
+        targets.forEach { listener ->
+            runCatching {
+                listener(
+                    Entry(emptyList(), clear = true, projectKey = projectKey, replay = replay)
+                )
+            }
+        }
     }
 
     /** Windows-MCP `_short`: 줄바꿈을 한 줄로 펴고 긴 값은 100자에서 자른다. */
