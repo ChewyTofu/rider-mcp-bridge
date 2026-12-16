@@ -173,7 +173,10 @@ For configuration switching and batch calls, check the following.
     shows batch borders, start, each step, completion, and failures
     in the same format and colours as the Windows-MCP console,
     and that step arguments are delimited as `key="value"` joined by ` | `.
-    Also check failed and not-executed steps (`WARN`) and the `Clear` button.
+    Also check failed and not-executed steps (`WARN`).
+    With two projects open, check that one project's calls do not appear
+    in the other project's `MCP Log`, and that one project's `Clear`
+    does not empty the other project's log.
 20. Check that single calls through the relay, built-in tools included,
     are logged with the `[tool]` label for start/completion/failure,
     and that direct internal-port calls are not logged.
@@ -201,23 +204,23 @@ The local path is `../../../muse-local-setup-log/GenDocs/troubleshooting/rider-t
 
 ## Troubleshooting
 
-| Symptom | Check first |
-| --- | --- |
-| The `gradle` command is not found | This repository has no wrapper. Check the Gradle executable path and PATH |
-| Internal API classes are not found | Check `riderHome` in `gradle.properties`, the Rider version, and the build-number range |
-| Installed, but no tool window | Check that the account that installed it matches the running Rider's account, and that a project is open |
-| No state file appears | Check that a project is open and that the signal folder is writable |
-| `port=stopped` stays after creating the start signal | Check the instance identifier in the signal file name, the signal folder, and whether Rider is running |
-| Connecting returns `502` | Check that MCP Server is on under *Settings \| AI \| MCP Server*. If the internal endpoint cannot be read, the proxy returns `502` instead of guessing |
-| A tool touches the wrong project | Check that the header value and the `projectPath` argument are the target project's base path |
-| Build diagnostics are empty | Check that the project was built in this Rider and that `projectPath` is correct |
-| An old state file remains | Check whether `pid=` is alive. A dead pid means a force-killed Rider leftover |
-| The connection drops after `proxy_stop()` | That is expected. Start it again with the start signal file |
-| No solution configurations are found | Check whether the solution is still loading and whether the target project is a solution project |
-| A run configuration name is ambiguous | Compare the `type` values in `list_run_configurations`. With several entries of the same name, nothing is selected |
-| A tool is not found in `batch_call` | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either |
-| A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains` |
-| Work keeps running after a timeout | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop |
+| Symptom                                                                    | Check first                                                                                                                                            |
+|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The `gradle` command is not found                                          | This repository has no wrapper. Check the Gradle executable path and PATH                                                                              |
+| Internal API classes are not found                                         | Check `riderHome` in `gradle.properties`, the Rider version, and the build-number range                                                                |
+| Installed, but no tool window                                              | Check that the account that installed it matches the running Rider's account, and that a project is open                                               |
+| No state file appears                                                      | Check that a project is open and that the signal folder is writable                                                                                    |
+| `port=stopped` stays after creating the start signal                       | Check the instance identifier in the signal file name, the signal folder, and whether Rider is running                                                 |
+| Connecting returns `502`                                                   | Check that MCP Server is on under *Settings \| AI \| MCP Server*. If the internal endpoint cannot be read, the proxy returns `502` instead of guessing |
+| A tool touches the wrong project                                           | Check that the header value and the `projectPath` argument are the target project's base path                                                          |
+| Build diagnostics are empty                                                | Check that the project was built in this Rider and that `projectPath` is correct                                                                       |
+| An old state file remains                                                  | Check whether `pid=` is alive. A dead pid means a force-killed Rider leftover                                                                          |
+| The connection drops after `proxy_stop()`                                  | That is expected. Start it again with the start signal file                                                                                            |
+| No solution configurations are found                                       | Check whether the solution is still loading and whether the target project is a solution project                                                       |
+| A run configuration name is ambiguous                                      | Compare the `type` values in `list_run_configurations`. With several entries of the same name, nothing is selected                                     |
+| A tool is not found in `batch_call`                                        | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either                        |
+| A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains`                              |
+| Work keeps running after a timeout                                         | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop                            |
 
 ## Report format
 
