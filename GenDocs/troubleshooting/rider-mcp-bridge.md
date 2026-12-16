@@ -1,0 +1,27 @@
+# Troubleshooting
+
+[한국어](rider-mcp-bridge.ko.md)
+
+> This project was built 100% by AI.
+
+This document contains only causes and workarounds for verified symptoms.
+The build, install, and runtime-check procedure is in the [verification procedure](../verification.md).
+For Rider's own Markdown inspection and window-capture problems, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
+
+| Symptom                                                                    | Check first                                                                                                                                            |
+|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The `gradle` command is not found                                          | This repository has no wrapper. Check the Gradle executable path and PATH                                                                              |
+| Internal API classes are not found                                         | Check `riderHome` in `gradle.properties`, the Rider version, and the build-number range                                                                |
+| Installed, but no tool window                                              | Check that the account that installed it matches the running Rider's account, and that a project is open                                               |
+| No state file appears                                                      | Check that a project is open and that the signal folder is writable                                                                                    |
+| `port=stopped` stays after creating the start signal                       | Check the instance identifier in the signal file name, the signal folder, and whether Rider is running                                                 |
+| Connecting returns `502`                                                   | Check that MCP Server is on under *Settings \| AI \| MCP Server*. If the internal endpoint cannot be read, the proxy returns `502` instead of guessing |
+| A tool touches the wrong project                                           | Check that the header value and the `projectPath` argument are the target project's base path                                                          |
+| Build diagnostics are empty                                                | Check that the project was built in this Rider and that `projectPath` is correct                                                                       |
+| An old state file remains                                                  | Check whether `pid=` is alive. A dead pid means a force-killed Rider leftover                                                                          |
+| The connection drops after `proxy_stop()`                                  | That is expected. Start it again with the start signal file                                                                                            |
+| No solution configurations are found                                       | Check whether the solution is still loading and whether the target project is a solution project                                                       |
+| A run configuration name is ambiguous                                      | Compare the `type` values in `list_run_configurations`. With several entries of the same name, nothing is selected                                     |
+| A tool is not found in `batch_call`                                        | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either                        |
+| A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains`                              |
+| Work keeps running after a timeout                                         | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop                            |

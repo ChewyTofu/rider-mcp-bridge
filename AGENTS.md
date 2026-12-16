@@ -35,8 +35,9 @@ Do not copy the common rules into this document.
 |------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 | `README.ko.md` / `README.md`                                                 | User-facing explanation, tool list, connection procedure. Korean is the source |
 | `AGENTS.ko.md` / `AGENTS.md`                                                 | Agent-facing structure and working boundary. Korean is the source              |
-| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | Verification procedure, result interpretation, and troubleshooting table       |
+| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | Verification procedure and result interpretation                               |
 | `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | Pre-commit check items only                                                    |
+| `GenDocs/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | Causes and workarounds for verified symptoms                                   |
 | `rider-mcp-bridge-Docs.slnx`                                                 | Empty documentation solution. Markdown files are registered explicitly         |
 | `build.gradle.kts`                                                           | Plugin version, Kotlin and IntelliJ Platform build settings                    |
 | `gradle.properties`                                                          | Target Rider version, build-number range, `riderHome`                          |
@@ -210,7 +211,8 @@ Follow [GenDocs/verification.md](GenDocs/verification.md) for the detailed proce
 ## Verification checklist
 
 Follow the [verification checklist](GenDocs/verification-checklist.md) for the detailed items.
-Follow [GenDocs/verification.md](GenDocs/verification.md) for the build, install, and runtime procedure and troubleshooting.
+Follow [GenDocs/verification.md](GenDocs/verification.md) for the build, install, and runtime procedure.
+Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rider-mcp-bridge.md) for troubleshooting.
 
 ## Known stale items and cautions
 

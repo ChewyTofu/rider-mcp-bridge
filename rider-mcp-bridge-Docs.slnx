@@ -11,4 +11,8 @@
     <File Path="GenDocs/verification-checklist.ko.md" />
     <File Path="GenDocs/verification-checklist.md" />
   </Folder>
+  <Folder Name="/GenDocs/troubleshooting/">
+    <File Path="GenDocs/troubleshooting/rider-mcp-bridge.ko.md" />
+    <File Path="GenDocs/troubleshooting/rider-mcp-bridge.md" />
+  </Folder>
 </Solution>

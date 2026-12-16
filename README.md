@@ -283,5 +283,6 @@ It also shows the signal and state file names, the watched folders, and the rela
 ## Documentation
 
 - Agent-facing structure and working boundary: [AGENTS.md](AGENTS.md)
-- Build, install, and runtime verification procedure and troubleshooting: [GenDocs/verification.md](GenDocs/verification.md)
+- Build, install, and runtime verification procedure: [GenDocs/verification.md](GenDocs/verification.md)
 - Verification checklist: [GenDocs/verification-checklist.md](GenDocs/verification-checklist.md)
+- Troubleshooting: [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rider-mcp-bridge.md)

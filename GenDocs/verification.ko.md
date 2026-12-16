@@ -1,4 +1,4 @@
-# 검증 절차와 문제 해결
+# 검증 절차
 
 [English](verification.md)
 
@@ -153,8 +153,8 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 여기에는 Rider Problems 검사 절차만 적습니다.
 
 1. 제한 계정 `Muse`의 Rider에서 `rider-mcp-bridge-Docs.slnx` 프로젝트를 엽니다.
-2. 관리 문서 8개를 하나씩 엽니다.
-   `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, `GenDocs/verification-checklist.md`입니다.
+2. 관리 문서 10개를 하나씩 엽니다.
+   `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, `GenDocs/verification-checklist.md`, `GenDocs/troubleshooting/rider-mcp-bridge.ko.md`, `GenDocs/troubleshooting/rider-mcp-bridge.md`입니다.
 3. 파일을 열 때마다 Problems 창의 File 탭이 그 파일을 가리키는지 확인합니다.
    분석이 끝날 때까지 기다린 뒤 경고 목록을 읽습니다.
 4. 표 서식 경고는 셀 너비를 맞춰 파이프를 수동으로 정렬해 고칩니다.
@@ -163,26 +163,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
    고치지 않은 경고와 검사하지 못한 파일은 숨기지 않고 남은 항목으로 적습니다.
 
 확인된 Rider 문제의 원인과 우회는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.
-
-## 문제 해결
-
-| 증상                                                         | 먼저 확인할 것                                                                                                                                     |
-|--------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `gradle` 명령을 찾을 수 없음                                 | 이 저장소에는 wrapper가 없습니다. Gradle 실행 파일 경로와 PATH를 확인합니다                                                                        |
-| 내부 API 클래스를 찾지 못함                                  | `gradle.properties`의 `riderHome`과 Rider 버전, 빌드 번호 범위를 확인합니다                                                                        |
-| 설치했는데 tool window가 없음                                | 설치한 계정과 실행 중인 Rider의 계정이 같은지, 프로젝트를 열었는지 확인합니다                                                                      |
-| 상태 파일이 생기지 않음                                      | 프로젝트가 열려 있는지, 신호 폴더에 쓰기 권한이 있는지 확인합니다                                                                                  |
-| 시작 신호를 만들어도 `port=stopped` 그대로임                 | 신호 파일 이름의 인스턴스 식별자, 신호 폴더, Rider 실행 여부를 확인합니다                                                                          |
-| 연결하면 `502`가 옴                                          | *Settings \| AI \| MCP Server*에서 MCP Server가 켜져 있는지 확인합니다. 내부 엔드포인트를 읽을 수 없으면 프록시는 추측하지 않고 `502`를 반환합니다 |
-| 도구가 엉뚱한 프로젝트를 건드림                              | 헤더 값과 `projectPath` 인자가 대상 프로젝트의 베이스 경로인지 확인합니다                                                                          |
-| 빌드 진단이 비어 있음                                        | 그 프로젝트를 이 Rider에서 빌드했는지, `projectPath`가 맞는지 확인합니다                                                                           |
-| 옛 상태 파일이 남아 있음                                     | `pid=`가 살아 있는지 확인합니다. 죽은 pid면 강제 종료로 남은 파일입니다                                                                            |
-| `proxy_stop()` 뒤 연결이 끊김                                | 정상입니다. 시작 신호 파일로 다시 시작합니다                                                                                                       |
-| 솔루션 구성을 찾을 수 없음                                   | 솔루션이 아직 로딩 중인지, 대상 프로젝트가 솔루션 프로젝트인지 확인합니다                                                                          |
-| 실행 구성 이름이 모호함                                      | `list_run_configurations`의 `type`까지 보고 이름을 구분합니다. 같은 이름이 여럿이면 선택되지 않습니다                                              |
-| `batch_call`에서 도구를 찾을 수 없음                         | 그 도구가 이 세션에 노출됐는지 확인합니다. Exposed Tools에서 꺼진 도구는 묶음 호출로도 실행되지 않습니다                                           |
-| `batch_call` 단계가 성공으로 표시됐는데 결과가 오류 문자열임 | 일부 편집 도구와 진단은 오류를 정상 반환합니다. `expect`의 `notContains` 등으로 직접 확인합니다                                                    |
-| 시간 초과 뒤에도 작업이 계속 돎                              | 단계의 `stillRunning`, `stillRunningPossible`, `survivingProcesses`를 확인합니다. 인프로세스 작업은 강제 종료할 수 없습니다                        |
+이 플러그인의 증상별 확인 항목은 [문제 해결](troubleshooting/rider-mcp-bridge.ko.md)에만 적습니다.
 
 ## 보고 형식
 

@@ -1,4 +1,4 @@
-# Verification procedure and troubleshooting
+# Verification procedure
 
 [한국어](verification.ko.md)
 
@@ -153,8 +153,8 @@ Pre-commit items live only in the [verification checklist](verification-checklis
 This section records only the Rider Problems inspection procedure.
 
 1. Open the `rider-mcp-bridge-Docs.slnx` project in Rider under the restricted account `Muse`.
-2. Open each of the 8 managed documents one at a time.
-   They are `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, and `GenDocs/verification-checklist.md`.
+2. Open each of the 10 managed documents one at a time.
+   They are `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, `GenDocs/verification-checklist.md`, `GenDocs/troubleshooting/rider-mcp-bridge.ko.md`, and `GenDocs/troubleshooting/rider-mcp-bridge.md`.
 3. Each time a file opens, check that the File tab of the Problems window points at that file.
    Wait for analysis to finish, then read the warning list.
 4. Fix table-format warnings by aligning the pipes manually to the cell widths.
@@ -163,26 +163,7 @@ This section records only the Rider Problems inspection procedure.
    Warnings not fixed and files not checked go in the remaining items, not hidden.
 
 For confirmed Rider problems, their causes, and workarounds, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
-
-## Troubleshooting
-
-| Symptom                                                                    | Check first                                                                                                                                            |
-|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| The `gradle` command is not found                                          | This repository has no wrapper. Check the Gradle executable path and PATH                                                                              |
-| Internal API classes are not found                                         | Check `riderHome` in `gradle.properties`, the Rider version, and the build-number range                                                                |
-| Installed, but no tool window                                              | Check that the account that installed it matches the running Rider's account, and that a project is open                                               |
-| No state file appears                                                      | Check that a project is open and that the signal folder is writable                                                                                    |
-| `port=stopped` stays after creating the start signal                       | Check the instance identifier in the signal file name, the signal folder, and whether Rider is running                                                 |
-| Connecting returns `502`                                                   | Check that MCP Server is on under *Settings \| AI \| MCP Server*. If the internal endpoint cannot be read, the proxy returns `502` instead of guessing |
-| A tool touches the wrong project                                           | Check that the header value and the `projectPath` argument are the target project's base path                                                          |
-| Build diagnostics are empty                                                | Check that the project was built in this Rider and that `projectPath` is correct                                                                       |
-| An old state file remains                                                  | Check whether `pid=` is alive. A dead pid means a force-killed Rider leftover                                                                          |
-| The connection drops after `proxy_stop()`                                  | That is expected. Start it again with the start signal file                                                                                            |
-| No solution configurations are found                                       | Check whether the solution is still loading and whether the target project is a solution project                                                       |
-| A run configuration name is ambiguous                                      | Compare the `type` values in `list_run_configurations`. With several entries of the same name, nothing is selected                                     |
-| A tool is not found in `batch_call`                                        | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either                        |
-| A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains`                              |
-| Work keeps running after a timeout                                         | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop                            |
+Symptom-by-symptom checks for this plugin live only in [Troubleshooting](troubleshooting/rider-mcp-bridge.md).
 
 ## Report format
 

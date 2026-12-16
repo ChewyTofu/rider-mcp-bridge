@@ -272,5 +272,6 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 ## 문서
 
 - 에이전트용 구조와 작업 경계: [AGENTS.ko.md](AGENTS.ko.md)
-- 빌드·설치·실행 검증 절차와 문제 해결: [GenDocs/verification.ko.md](GenDocs/verification.ko.md)
+- 빌드·설치·실행 검증 절차: [GenDocs/verification.ko.md](GenDocs/verification.ko.md)
 - 검증 체크리스트: [GenDocs/verification-checklist.ko.md](GenDocs/verification-checklist.ko.md)
+- 문제 해결: [GenDocs/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/troubleshooting/rider-mcp-bridge.ko.md)

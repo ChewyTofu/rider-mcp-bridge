@@ -35,8 +35,9 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 |------------------------------------------------------------------------------|--------------------------------------------------------|
 | `README.ko.md` / `README.md`                                                 | 사용자용 설명, 도구 목록, 연결 절차. 한국어가 원본     |
 | `AGENTS.ko.md` / `AGENTS.md`                                                 | 에이전트용 구조와 작업 경계. 한국어가 원본             |
-| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | 검증 절차와 결과 해석, 문제 해결 표                    |
+| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | 검증 절차와 결과 해석                                  |
 | `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | 커밋 전 확인 항목만                                    |
+| `GenDocs/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | 확인된 증상의 원인과 우회 방법                         |
 | `rider-mcp-bridge-Docs.slnx`                                                 | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
 | `build.gradle.kts`                                                           | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정      |
 | `gradle.properties`                                                          | 대상 Rider 버전, 빌드 번호 범위, `riderHome`           |
@@ -205,7 +206,8 @@ gradle buildPlugin
 ## 검증 체크리스트
 
 자세한 항목은 [검증 체크리스트](GenDocs/verification-checklist.ko.md)를 따릅니다.
-빌드·설치·실행 절차와 문제 해결은 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
+빌드·설치·실행 절차는 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
+문제 해결은 [GenDocs/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/troubleshooting/rider-mcp-bridge.ko.md)를 따릅니다.
 
 ## 알려진 낡은 것과 주의
 
