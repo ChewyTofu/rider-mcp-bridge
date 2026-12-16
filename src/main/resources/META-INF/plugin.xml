@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>local.rider-mcp-bridge</id>
     <name>Rider MCP Bridge</name>
-    <version>0.3.2</version>
+    <version>0.3.3</version>
     <vendor>local</vendor>
     <description><![CDATA[Exposes Rider build diagnostics as an MCP tool (get_build_diagnostics) and provides an MCP relay proxy with a tool window. Local use only; uses Rider internal APIs.]]></description>
     <depends>com.intellij.modules.platform</depends>
@@ -11,7 +11,7 @@
         <applicationService serviceImplementation="local.mcpbridge.BridgeSettings"/>
         <rd.solutionExtListener endpoint="IDE Frontend" listener="local.mcpbridge.BuildNotifyListener"/>
         <postStartupActivity implementation="local.mcpbridge.BuildNotifyStartup"/>
-        <mcpServer.mcpToolset implementation="local.mcpbridge.BuildDiagnosticsToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.EditorToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.SolutionConfigurationToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.BatchToolset"/>
+        <mcpServer.mcpToolset implementation="local.mcpbridge.BuildDiagnosticsToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.EditorToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.SolutionConfigurationToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.BatchToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.RunConfigurationToolset"/>
     <notificationGroup id="Rider MCP Bridge" displayType="BALLOON"/><toolWindow id="MCP Bridge" anchor="bottom" factoryClass="local.mcpbridge.BuildNotifyToolWindowFactory"/></extensions>
 </idea-plugin>
 

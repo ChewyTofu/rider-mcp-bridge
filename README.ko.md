@@ -41,6 +41,8 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 | `breakpoint_set_enabled(filePath, line, enabled, projectPath?)` | 제거하지 않고 브레이크포인트를 활성화/비활성화함 |
 | `list_solution_configurations(projectPath?)` | 솔루션 구성과 타깃 플랫폼 목록, 현재 활성 쌍을 JSON으로 반환 |
 | `set_solution_configuration(configuration, platform?, projectPath?)` | 활성 솔루션 구성 드롭다운을 지정한 구성으로 교체함.<br>`platform`을 생략하면 현재 플랫폼을 유지하고, 그 쌍이 없으면 해당 구성의 유일한 플랫폼을 씀.<br>없는 쌍이나 모호한 플랫폼이면 아무것도 바꾸지 않고 사용 가능한 목록을 오류로 반환 |
+| `list_run_configurations(projectPath?)` | 실행 구성 목록과 현재 선택된 구성을 JSON으로 반환 |
+| `select_run_configuration(name, projectPath?)` | 실행하지 않고 툴바 드롭다운의 선택된 실행 구성을 지정한 이름으로 교체함.<br>없는 이름이나 모호한 이름이면 아무것도 바꾸지 않고 사용 가능한 목록을 오류로 반환 |
 | `batch_call(calls, stopOnError?, timeoutSeconds?)` | 여러 MCP 도구 호출을 순서대로 한 번에 실행하고 결과 묶음을 JSON으로 반환.<br>`calls`는 `[{"tool":"이름","arguments":{...}}]` 형태의 JSON 배열 문자열이며, 이 세션에 노출된 도구(내장·확장·이 플러그인)만 부를 수 있음.<br>기본은 실패한 단계에서 중단하고 이후 호출을 실행하지 않으며, 계속 실행은 `stopOnError=false`를 명시했을 때만 함.<br>단계마다 `expect` 조건(`contains`, `notContains`, `jsonField`+`equals`)을 붙일 수 있고 불일치는 그 단계의 실패로 취급함.<br>결과에는 `stoppedAt`과 `notExecuted`가 포함됨.<br>`timeoutSeconds`를 주면 단계별이 아닌 묶음 전체에 시간 제한이 걸리고, 초과하면 실행 중인 단계를 취소하고 그 단계에서 새로 생긴 하위 프로세스(터미널 명령 등)를 종료한 뒤 결과를 반환함. 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시됨 |
 | `proxy_start(port?)` / `proxy_stop()` / `proxy_status()` | 중계 프록시를 시작/중지/보고함 |
 

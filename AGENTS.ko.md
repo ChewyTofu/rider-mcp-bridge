@@ -75,6 +75,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |
 | `ProxySignalWatcher.kt` | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록 |
 | `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환 |
+| `RunConfigurationToolset.kt` | `list_run_configurations`, `select_run_configuration` 도구. `RunManager`로 선택된 실행 구성 조회·전환(실행은 하지 않음) |
 
 ## 구분해야 할 개념
 

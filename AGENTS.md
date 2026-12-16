@@ -81,6 +81,7 @@ Each source file has this role.
 | `NotifyWriter.kt` | Builds the diagnostics JSON and puts it in `BuildDiagnosticsStore` |
 | `ProxySignalWatcher.kt` | Watches signal files every second and writes the instance state file |
 | `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` tools. Reads and switches the active configuration/platform through Rider's internal `SolutionConfigurationManager` |
+| `RunConfigurationToolset.kt` | `list_run_configurations`, `select_run_configuration` tools. Reads and switches the selected run configuration through `RunManager` (does not execute it) |
 
 ## Concepts to keep separate
 
