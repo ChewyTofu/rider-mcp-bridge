@@ -25,9 +25,7 @@ Number 3 implements features for personal needs that 1 and 2 did not satisfy.
 
 ## Connection
 Rider MCP tools run with the permissions of the account Rider itself runs under.
-Reference: see the local file `../../muse-local-setup-log/GenDocs/local-connection-log.md` first.
-Before a push, or while local is ahead, the GitHub document may be stale.
-After the push, or from another PC, open [local-connection-log.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md).
+Reference: see [local-connection-log.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md).
 
 ## Features
 | Tool | What it does |
