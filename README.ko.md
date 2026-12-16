@@ -8,7 +8,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 0.3.6입니다.
+현재 플러그인 버전은 0.3.7입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
 ## 도구 층
@@ -97,9 +97,15 @@ Exposed Tools에서 꺼진 도구는 세션에 노출된 도구 목록에 없습
 그런 단계는 `expect`의 `notContains` 등으로 실패를 직접 확인해야 합니다.
 `batch_call` 자체는 중첩할 수 없습니다.
 
-실행 과정은 **MCP Bridge** 플러그인의 tool window에서 포트 연결 탭과 분리된 `batch_call Log` 탭에 크게 표시됩니다.
-시작, 단계별 실행, 완료, 실패가 시각과 함께 한 줄씩 쌓이고, 단계 인자는 `key="value"` 형태를 ` | `로 구분해 보여줍니다.
-긴 인자 값은 잘라서 표시합니다.
+실행 과정은 **MCP Bridge** 플러그인의 tool window에서 포트 연결 탭과 분리된 `MCP Log` 탭에 크게 표시됩니다.
+형식과 색감은 Windows-MCP 서버 콘솔 로그와 같습니다.
+묶음은 magenta 경계선과 `[batch #번호]` 라벨로 감싸고, 단계 줄은 들여쓰며,
+시각은 흐리게, 시작 `>>`는 cyan, 완료 `OK`는 green, 실패 `FAIL`은 red,
+건너뜀 `WARN`은 yellow로 굵게 표시합니다.
+인자는 `key="value"` 형태를 ` | `로 구분해 보여주고, 긴 값은 잘라서 표시합니다.
+단독 호출도 같은 탭에 `[tool]` 라벨(cyan)로 남습니다.
+릴레이 프록시가 `tools/call` 요청을 보고 기록하므로 Rider 내장 도구와 이 플러그인 도구가 모두 포함됩니다.
+다만 내부 MCP 포트에 직접 접속한 호출은 프록시를 거치지 않아 남지 않습니다.
 로그는 Rider 인스턴스 전체에서 하나이며 최근 500줄만 메모리에 남고, 파일에는 쓰지 않습니다.
 `Clear` 버튼으로 지울 수 있습니다.
 

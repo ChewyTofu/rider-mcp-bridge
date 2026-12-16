@@ -63,62 +63,67 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
             override fun focusLost(e: FocusEvent) = applyDir()
         })
 
-        // batch_call 로그. 터미널처럼 어두운 배경에 단계별 색으로 표시한다.
+        // MCP 호출 로그. Windows-MCP 서버 콘솔과 같은 형식·색감으로 표시한다.
+        // 단독 호출은 릴레이 프록시가, batch_call 단계는 BatchToolset이 남긴다.
         val logPane = JTextPane()
         logPane.isEditable = false
-        logPane.background = Color(30, 30, 30)
-        logPane.foreground = Color(220, 220, 220)
+        logPane.background = Color(0, 0, 0)
+        logPane.foreground = Color(204, 204, 204)
         logPane.font = Font(Font.MONOSPACED, Font.PLAIN, 14)
         logPane.margin = java.awt.Insets(10, 14, 10, 14)
         val logScroll = JScrollPane(logPane)
         logScroll.preferredSize = Dimension(900, 480)
         logScroll.border = javax.swing.BorderFactory.createEmptyBorder()
 
-        fun logColor(kind: BatchCallLog.Kind): Color = when (kind) {
-            BatchCallLog.Kind.START -> Color(0, 200, 220)
-            BatchCallLog.Kind.STEP -> Color(220, 220, 220)
-            BatchCallLog.Kind.OK -> Color(90, 205, 130)
-            BatchCallLog.Kind.FAIL -> Color(255, 100, 100)
-            BatchCallLog.Kind.INFO -> Color(165, 165, 165)
-            BatchCallLog.Kind.CLEAR -> Color(220, 220, 220)
+        // Windows-MCP 콘솔 ANSI 색(dimension/magenta/cyan/green/red/yellow)의
+        // xterm 표준 팔레트 값. 마커는 콘솔처럼 굵게 표시한다.
+        fun segColor(color: McpCallLog.SegColor): Color = when (color) {
+            McpCallLog.SegColor.DIM -> Color(128, 128, 128)
+            McpCallLog.SegColor.MAGENTA -> Color(205, 0, 205)
+            McpCallLog.SegColor.CYAN -> Color(0, 205, 205)
+            McpCallLog.SegColor.GREEN -> Color(0, 205, 0)
+            McpCallLog.SegColor.RED -> Color(205, 0, 0)
+            McpCallLog.SegColor.YELLOW -> Color(205, 205, 0)
+            McpCallLog.SegColor.DEFAULT -> Color(204, 204, 204)
         }
 
-        fun appendLog(entry: BatchCallLog.Entry) {
-            if (entry.kind == BatchCallLog.Kind.CLEAR) {
+        fun appendLog(entry: McpCallLog.Entry) {
+            if (entry.clear) {
                 logPane.text = ""
                 return
             }
             val bar = logScroll.verticalScrollBar
             val atBottom = bar.value + bar.visibleAmount >= bar.maximum - 24
-            val attrs = SimpleAttributeSet()
-            StyleConstants.setForeground(attrs, logColor(entry.kind))
-            StyleConstants.setFontFamily(attrs, Font.MONOSPACED)
-            StyleConstants.setFontSize(attrs, 14)
-            StyleConstants.setLineSpacing(attrs, 0.35f)
-            StyleConstants.setSpaceBelow(attrs, 4f)
-            if (entry.kind == BatchCallLog.Kind.START || entry.kind == BatchCallLog.Kind.FAIL) {
-                StyleConstants.setBold(attrs, true)
-            }
-            if (entry.kind == BatchCallLog.Kind.START) {
-                StyleConstants.setSpaceAbove(attrs, 10f)
-                StyleConstants.setBackground(attrs, Color(18, 42, 52))
-            }
             val doc = logPane.styledDocument
-            doc.insertString(doc.length, entry.text + "\n", attrs)
+            for (segment in entry.segments) {
+                if (segment.text.isEmpty()) continue
+                val attrs = SimpleAttributeSet()
+                StyleConstants.setForeground(attrs, segColor(segment.color))
+                StyleConstants.setFontFamily(attrs, Font.MONOSPACED)
+                StyleConstants.setFontSize(attrs, 14)
+                StyleConstants.setLineSpacing(attrs, 0.2f)
+                StyleConstants.setBold(attrs, segment.bold)
+                doc.insertString(doc.length, segment.text, attrs)
+            }
+            val newlineAttrs = SimpleAttributeSet()
+            StyleConstants.setFontFamily(newlineAttrs, Font.MONOSPACED)
+            StyleConstants.setFontSize(newlineAttrs, 14)
+            StyleConstants.setLineSpacing(newlineAttrs, 0.2f)
+            doc.insertString(doc.length, "\n", newlineAttrs)
             if (atBottom) {
                 logPane.caretPosition = doc.length
             }
         }
 
-        val logListener: (BatchCallLog.Entry) -> Unit = { entry ->
+        val logListener: (McpCallLog.Entry) -> Unit = { entry ->
             SwingUtilities.invokeLater { appendLog(entry) }
         }
-        BatchCallLog.addListener(logListener).forEach { appendLog(it) }
+        McpCallLog.addListener(logListener).forEach { appendLog(it) }
 
         val clearLogBtn = JButton("Clear")
-        clearLogBtn.addActionListener { BatchCallLog.clear() }
+        clearLogBtn.addActionListener { McpCallLog.clear() }
         val logHeader = JPanel(FlowLayout(FlowLayout.LEFT))
-        logHeader.add(JBLabel("batch_call log — start / steps / completion / failure"))
+        logHeader.add(JBLabel("MCP log — single tool calls and batch_call steps"))
         logHeader.add(clearLogBtn)
         val logPanel = JPanel(BorderLayout())
         logPanel.add(logHeader, BorderLayout.NORTH)
@@ -180,8 +185,8 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         val proxyContent = ContentFactory.getInstance().createContent(panel, "MCP Proxy", false)
         proxyContent.setDisposer { timer.stop() }
         toolWindow.contentManager.addContent(proxyContent)
-        val logContent = ContentFactory.getInstance().createContent(logPanel, "batch_call Log", false)
-        logContent.setDisposer { BatchCallLog.removeListener(logListener) }
+        val logContent = ContentFactory.getInstance().createContent(logPanel, "MCP Log", false)
+        logContent.setDisposer { McpCallLog.removeListener(logListener) }
         toolWindow.contentManager.addContent(logContent)
     }
 }

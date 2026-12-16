@@ -73,8 +73,9 @@ Feature scope:
       `killedProcesses`, and `survivingProcesses`.
 - [ ] Checked that a tool turned off in Exposed Tools
       does not run through `batch_call`.
-- [ ] Checked start/step/completion/failure, argument delimiting,
-      and Clear in the separate `batch_call Log` tab of the tool window.
+- [ ] Checked that the separate `MCP Log` tab of the tool window matches the
+      Windows-MCP console format and colours, including single calls
+      (built-in tools included), batch steps, argument delimiting, and Clear.
 - [ ] Removed bookmark and breakpoint test traces.
 - [ ] Reported the verified scope and the unverified scope separately.
 - [ ] For a document commit, I added only document files, explicitly, without `git add -A`.

@@ -345,7 +345,7 @@ class BatchToolset : McpToolset {
             "In-process work that ignores cancellation cannot be forced to stop: then the step reports " +
             "cancelled=false and stillRunning=true. " +
             "Progress (batch start, each step with its arguments, completion and failures) is shown in the " +
-            "MCP Bridge tool window log. " +
+            "MCP Bridge tool window MCP Log tab, in the same format as the Windows-MCP console log. " +
             "Returns JSON: {stopOnError, timeoutSeconds, timedOut, elapsedSeconds, stoppedAt (step index or null), " +
             "results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?," +
             "killedProcesses?,survivingProcesses?,content,structuredContent?}], notExecuted:[indices]}."
@@ -355,19 +355,34 @@ class BatchToolset : McpToolset {
         val stop = stopOnError ?: true
         fun elapsedSeconds(): Double = startMark.elapsedNow().inWholeMilliseconds / 1000.0
 
-        // MCP Bridge tool window 로그. 시작/단계/완료/실패를 터미널처럼 남긴다.
-        val batchId = BatchCallLog.nextBatchId()
-        BatchCallLog.append(
-            BatchCallLog.Kind.START,
-            "[batch #$batchId] >> batch_call start | stopOnError=${BatchCallLog.quoted(stop.toString())}" +
-                " | timeoutSeconds=${BatchCallLog.quoted(timeoutSeconds?.toString() ?: "none")}",
-        )
-        fun logBatchFailure(message: String) {
-            BatchCallLog.append(
-                BatchCallLog.Kind.FAIL,
-                "[batch #$batchId] !! failed: batch_call | error=${BatchCallLog.quoted(message)}" +
-                    " | elapsed=${BatchCallLog.quoted("%.2fs".format(java.util.Locale.US, elapsedSeconds()))}",
+        // MCP Bridge tool window 로그. Windows-MCP 콘솔과 같은 형식으로
+        // 경계선, 시작, 단계, 완료/실패를 남긴다. 단계 수를 아는 뒤에
+        // 시작 줄을 찍으므로, 그 전 실패는 경계선과 함께 바로 남긴다.
+        val batchId = McpCallLog.nextBatchId()
+        var logOpened = false
+        fun logBatchStart(stepsText: String) {
+            McpCallLog.border()
+            logOpened = true
+            McpCallLog.log(
+                McpCallLog.Category.BATCH, "[batch #$batchId]", McpCallLog.Level.START,
+                "batch_call start | $stepsText", bar = true,
             )
+        }
+        fun logBatchFailure(message: String) {
+            if (!logOpened) {
+                logBatchStart(
+                    "batch_call | stopOnError=$stop" +
+                        (timeoutSeconds?.let { " | timeoutSeconds=$it" } ?: "")
+                )
+            }
+            McpCallLog.log(
+                McpCallLog.Category.BATCH, "[batch #$batchId]", McpCallLog.Level.FAIL,
+                "failed: batch_call | error=${McpCallLog.quoted(message)}" +
+                    " | ${startMark.elapsedNow().inWholeMilliseconds}ms",
+                bar = true,
+            )
+            McpCallLog.border()
+            logOpened = false
         }
 
         val parsed = try {
@@ -408,9 +423,15 @@ class BatchToolset : McpToolset {
             return errorJson(stop, timeoutSeconds, null, "cannot list session tools: ${e.message}", emptyList(), steps.indices.toList(), elapsedSeconds())
         }
 
-        BatchCallLog.append(
-            BatchCallLog.Kind.INFO,
-            "[batch #$batchId] -- steps=${BatchCallLog.quoted(steps.size.toString())}",
+        logBatchStart(
+            McpCallLog.describeToolCall(
+                "batch_call",
+                buildJsonObject {
+                    put("calls", JsonPrimitive(calls))
+                    put("stopOnError", JsonPrimitive(stop))
+                    if (timeoutSeconds != null) put("timeoutSeconds", JsonPrimitive(timeoutSeconds))
+                },
+            )
         )
 
         val results = mutableListOf<JsonObject>()
@@ -423,10 +444,6 @@ class BatchToolset : McpToolset {
             if (deadline != null && startMark.elapsedNow() >= deadline) {
                 timedOut = true
                 stoppedAt = index
-                BatchCallLog.append(
-                    BatchCallLog.Kind.INFO,
-                    "[batch #$batchId ${index + 1}/${steps.size}] -- timeout: step not started",
-                )
                 break
             }
             val stepMark = TimeSource.Monotonic.markNow()
@@ -438,14 +455,16 @@ class BatchToolset : McpToolset {
             val logArguments = (step?.get("arguments") as? JsonObject)
                 ?: (step?.get("args") as? JsonObject)
                 ?: JsonObject(emptyMap())
-            val argumentsText = BatchCallLog.formatArguments(logArguments)
+            val argumentsText = McpCallLog.formatArguments(logArguments)
             val expectText = (step?.get("expect") as? JsonObject)
-                ?.let { "expect=${BatchCallLog.quoted(it.toString())}" }
-            BatchCallLog.append(
-                BatchCallLog.Kind.STEP,
-                "[batch #$batchId ${index + 1}/${steps.size}] >> run: ${toolName ?: "(missing tool)"}" +
-                    (if (argumentsText.isEmpty()) "" else " | $argumentsText") +
+                ?.let { "expect=${McpCallLog.quoted(it.toString())}" }
+            McpCallLog.log(
+                McpCallLog.Category.BATCH, "[batch #$batchId ${index + 1}/${steps.size}]",
+                McpCallLog.Level.START,
+                "run: ${toolName ?: "(missing tool)"}" +
+                    (if (argumentsText.isEmpty()) " | args=<none>" else " | $argumentsText") +
                     (if (expectText == null) "" else " | $expectText"),
+                bar = true, indent = true,
             )
             var failure: String? = null
             var content: List<String> = emptyList()
@@ -481,10 +500,6 @@ class BatchToolset : McpToolset {
                             // 단계 준비 중에 제한을 넘겼다. 이 단계는 시작하지 않는다.
                             timedOut = true
                             stoppedAt = index
-                            BatchCallLog.append(
-                                BatchCallLog.Kind.INFO,
-                                "[batch #$batchId ${index + 1}/${steps.size}] -- timeout: step not started",
-                            )
                             break@stepLoop
                         }
                         val result: McpToolCallResult? = if (remaining == null) {
@@ -561,11 +576,12 @@ class BatchToolset : McpToolset {
                             }
                         }
                     } catch (e: CancellationException) {
-                        BatchCallLog.append(
-                            BatchCallLog.Kind.FAIL,
-                            "[batch #$batchId ${index + 1}/${steps.size}] !! failed: $toolName" +
-                                " (${stepMark.elapsedNow().inWholeMilliseconds}ms)" +
-                                " | error=${BatchCallLog.quoted("cancelled")}",
+                        McpCallLog.log(
+                            McpCallLog.Category.BATCH, "[batch #$batchId ${index + 1}/${steps.size}]",
+                            McpCallLog.Level.FAIL,
+                            "failed: $toolName | error=${McpCallLog.quoted("cancelled")}" +
+                                " | ${stepMark.elapsedNow().inWholeMilliseconds}ms",
+                            bar = true, indent = true,
                         )
                         logBatchFailure("cancelled at step ${index + 1}")
                         throw e
@@ -581,15 +597,19 @@ class BatchToolset : McpToolset {
             val stepMillis = stepMark.elapsedNow().inWholeMilliseconds
             if (failure == null) {
                 okCount++
-                BatchCallLog.append(
-                    BatchCallLog.Kind.OK,
-                    "[batch #$batchId ${index + 1}/${steps.size}] OK done: ${toolName ?: "(missing tool)"} (${stepMillis}ms)",
+                McpCallLog.log(
+                    McpCallLog.Category.BATCH, "[batch #$batchId ${index + 1}/${steps.size}]",
+                    McpCallLog.Level.OK,
+                    "done: ${toolName ?: "(missing tool)"} (${stepMillis}ms)",
+                    bar = true, indent = true,
                 )
             } else {
-                BatchCallLog.append(
-                    BatchCallLog.Kind.FAIL,
-                    "[batch #$batchId ${index + 1}/${steps.size}] !! failed: ${toolName ?: "(missing tool)"}" +
-                        " (${stepMillis}ms) | error=${BatchCallLog.quoted(failure)}",
+                McpCallLog.log(
+                    McpCallLog.Category.BATCH, "[batch #$batchId ${index + 1}/${steps.size}]",
+                    McpCallLog.Level.FAIL,
+                    "failed: ${toolName ?: "(missing tool)"}" +
+                        " | error=${McpCallLog.quoted(failure)} | ${stepMillis}ms",
+                    bar = true, indent = true,
                 )
             }
 
@@ -619,32 +639,36 @@ class BatchToolset : McpToolset {
 
         val executed = results.size
         val notExecuted = if (stoppedAt != null) (executed until steps.size).toList() else emptyList()
-        if (notExecuted.isNotEmpty()) {
-            BatchCallLog.append(
-                BatchCallLog.Kind.INFO,
-                "[batch #$batchId] -- skipped: steps=" +
-                    BatchCallLog.quoted(notExecuted.joinToString(",") { (it + 1).toString() }) +
-                    " | reason=${BatchCallLog.quoted("not executed")}",
+        // Windows-MCP와 같이 건너뛴 단계를 하나씩 WARN으로 남긴다.
+        for (skippedIndex in notExecuted) {
+            val skippedStep = steps[skippedIndex] as? JsonObject
+            val skippedTool = (skippedStep?.get("tool") as? JsonPrimitive)?.contentOrNull
+                ?: (skippedStep?.get("name") as? JsonPrimitive)?.contentOrNull ?: "?"
+            McpCallLog.log(
+                McpCallLog.Category.BATCH, "[batch #$batchId]", McpCallLog.Level.WARN,
+                "${skippedIndex + 1}/${steps.size} skipped | tool=$skippedTool" +
+                    (stoppedAt?.let { " | stopped_at_step=${it + 1}" } ?: ""),
+                bar = true,
             )
         }
-        val elapsedText = "%.2fs".format(java.util.Locale.US, elapsedSeconds())
-        if (okCount == steps.size && !timedOut) {
-            BatchCallLog.append(
-                BatchCallLog.Kind.OK,
-                "[batch #$batchId] OK batch_call done" +
-                    " | completed=${BatchCallLog.quoted("$okCount/${steps.size}")}" +
-                    " | elapsed=${BatchCallLog.quoted(elapsedText)}",
-            )
+        val failedCount = executed - okCount
+        // Windows-MCP 콘솔의 수준 판정과 같다: 시간 초과나 건너뜀이 있으면 WARN,
+        // 그 외에는 실패가 있어도 완료 줄은 OK다.
+        val doneLevel = if (timedOut || notExecuted.isNotEmpty()) {
+            McpCallLog.Level.WARN
         } else {
-            BatchCallLog.append(
-                BatchCallLog.Kind.FAIL,
-                "[batch #$batchId] !! batch_call finished with failures" +
-                    " | completed=${BatchCallLog.quoted("$okCount/${steps.size}")}" +
-                    " | stoppedAtStep=${BatchCallLog.quoted(stoppedAt?.let { (it + 1).toString() } ?: "none")}" +
-                    " | timedOut=${BatchCallLog.quoted(timedOut.toString())}" +
-                    " | elapsed=${BatchCallLog.quoted(elapsedText)}",
-            )
+            McpCallLog.Level.OK
         }
+        McpCallLog.log(
+            McpCallLog.Category.BATCH, "[batch #$batchId]", doneLevel,
+            "batch_call done | ok=$okCount | failed=$failedCount | skipped=${notExecuted.size}" +
+                (stoppedAt?.let { " | stopped_at_step=${it + 1}" } ?: "") +
+                (if (timedOut) " | timed_out=true" else "") +
+                " (${startMark.elapsedNow().inWholeMilliseconds}ms)",
+            bar = true,
+        )
+        McpCallLog.border()
+        logOpened = false
         return buildJsonObject {
             put("stopOnError", stop)
             put("timeoutSeconds", timeoutSecondsJson(timeoutSeconds))

@@ -15,6 +15,12 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.concurrent.Executors
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 
 object McpProxy {
     private val LOG = Logger.getInstance(McpProxy::class.java)
@@ -61,15 +67,113 @@ object McpProxy {
     private fun formatHost(host: String): String =
         if (host.contains(':') && !host.startsWith("[")) "[$host]" else host
 
+
+    /** 로그에 남길 단독 호출 하나. JSON-RPC `tools/call` 요청에서 뽑는다. */
+    private data class PendingCall(val id: String?, val name: String, val startedAt: Long)
+
+    /**
+     * 요청 본문에서 `tools/call`을 찾아 시작 로그를 남긴다.
+     * 릴레이를 거치는 호출은 Rider 내장 도구와 이 플러그인 도구를 모두 포함한다.
+     * 내부 MCP 포트에 직접 접속한 호출은 여기를 거치지 않아 남지 않는다.
+     * 로그 실패가 중계를 막지 않도록 전부 감싼다.
+     */
+    private fun logToolCallsStart(body: ByteArray): List<PendingCall> {
+        if (body.isEmpty()) return emptyList()
+        return runCatching {
+            val root = Json.parseToJsonElement(body.decodeToString())
+            val requests = when (root) {
+                is JsonArray -> root
+                is JsonObject -> listOf(root)
+                else -> emptyList()
+            }
+            requests.mapNotNull { request ->
+                val obj = request as? JsonObject ?: return@mapNotNull null
+                if ((obj["method"] as? JsonPrimitive)?.contentOrNull != "tools/call") {
+                    return@mapNotNull null
+                }
+                val params = obj["params"] as? JsonObject ?: return@mapNotNull null
+                val name = (params["name"] as? JsonPrimitive)?.contentOrNull
+                    ?: return@mapNotNull null
+                val arguments = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
+                McpCallLog.toolRun(name, arguments)
+                PendingCall(obj["id"]?.toString(), name, System.nanoTime())
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    /** 응답 본문(JSON 또는 SSE)에서 호출 결과를 찾아 완료/실패 로그를 남긴다. */
+    private fun logToolCallsDone(pending: List<PendingCall>, status: Int, responseBody: ByteArray) {
+        if (pending.isEmpty()) return
+        runCatching {
+            val text = responseBody.decodeToString()
+            val messages = mutableListOf<JsonObject>()
+            runCatching { Json.parseToJsonElement(text) }.getOrNull()?.let { root ->
+                when (root) {
+                    is JsonArray -> root.forEach { (it as? JsonObject)?.let(messages::add) }
+                    is JsonObject -> messages += root
+                    else -> {}
+                }
+            }
+            if (messages.isEmpty()) {
+                // Streamable HTTP SSE: `data: {...}` 줄마다 JSON-RPC 메시지다.
+                text.lineSequence()
+                    .filter { it.startsWith("data:") }
+                    .forEach { line ->
+                        val data = line.removePrefix("data:").trim()
+                        if (data.isNotEmpty() && data != "[DONE]") {
+                            runCatching { Json.parseToJsonElement(data) as? JsonObject }
+                                .getOrNull()?.let(messages::add)
+                        }
+                    }
+            }
+            for (call in pending) {
+                val millis = (System.nanoTime() - call.startedAt) / 1_000_000
+                val message = messages.firstOrNull { it["id"]?.toString() == call.id }
+                    ?: messages.firstOrNull { it.containsKey("result") || it.containsKey("error") }
+                val rpcError = message?.get("error") as? JsonObject
+                val result = message?.get("result") as? JsonObject
+                val isError = (result?.get("isError") as? JsonPrimitive)?.booleanOrNull == true
+                when {
+                    status !in 200..299 ->
+                        McpCallLog.toolFail(call.name, "HTTP $status", millis)
+                    rpcError != null -> McpCallLog.toolFail(
+                        call.name,
+                        (rpcError["message"] as? JsonPrimitive)?.contentOrNull ?: "JSON-RPC error",
+                        millis,
+                    )
+                    isError -> {
+                        val content = result.get("content") as? JsonArray
+                        val errorText = content?.firstNotNullOfOrNull { item ->
+                            ((item as? JsonObject)?.get("text") as? JsonPrimitive)?.contentOrNull
+                        } ?: "tool returned error"
+                        McpCallLog.toolFail(call.name, errorText, millis)
+                    }
+                    else -> McpCallLog.toolDone(call.name, millis)
+                }
+            }
+        }
+    }
+
+    private fun logToolCallsFailed(pending: List<PendingCall>, error: String) {
+        pending.forEach { call ->
+            runCatching {
+                McpCallLog.toolFail(call.name, error, (System.nanoTime() - call.startedAt) / 1_000_000)
+            }
+        }
+    }
+
     @Synchronized
     fun start(requestedPort: Int = 0): Int {
         if (server != null) { ProxySignalWatcher.writeStateFile(); return port }
         val s = HttpServer.create(InetSocketAddress("0.0.0.0", requestedPort), 0)
         s.createContext("/") { exchange ->
+            var pendingCalls: List<PendingCall> = emptyList()
             try {
                 val body = exchange.requestBody.readBytes()
+                pendingCalls = logToolCallsStart(body)
                 val base = resolveTargetBase()
                 if (base == null) {
+                    logToolCallsFailed(pendingCalls, "MCP Server endpoint not readable (HTTP 502)")
                     exchange.sendResponseHeaders(502, -1)
                     return@createContext
                 }
@@ -99,9 +203,11 @@ object McpProxy {
                         exchange.responseHeaders[k] = v
                     }
                 }
+                logToolCallsDone(pendingCalls, resp.statusCode(), resp.body())
                 exchange.sendResponseHeaders(resp.statusCode(), resp.body().size.toLong())
                 exchange.responseBody.use { it.write(resp.body()) }
             } catch (e: Exception) {
+                logToolCallsFailed(pendingCalls, "${e.javaClass.simpleName}: ${e.message}")
                 LOG.warn("proxy failed", e)
                 try { exchange.sendResponseHeaders(502, -1) } catch (_: Exception) {}
             }

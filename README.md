@@ -8,7 +8,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 0.3.6.
+The current plugin version is 0.3.7.
 The source of the version is `version` in `build.gradle.kts`.
 
 ## Tool layers
@@ -105,10 +105,15 @@ Some editor tools and `get_build_diagnostics` return errors as a string or as `e
 For such steps, check the failure directly with an `expect` such as `notContains`.
 `batch_call` itself cannot be nested.
 
-Progress is shown large in the `batch_call Log` tab of the **MCP Bridge** plugin's tool window, separate from the proxy connection tab.
-Start, each step, completion, and failures accumulate one line at a time with a timestamp,
-and step arguments are delimited as `key="value"` joined by ` | `.
-Long argument values are truncated for display.
+Progress is shown large in the `MCP Log` tab of the **MCP Bridge** plugin's tool window, separate from the proxy connection tab.
+The format and colours match the Windows-MCP server console log.
+A batch is wrapped in magenta border lines with a `[batch #id]` label, step lines are indented,
+the timestamp is dim, start `>>` is cyan, completion `OK` is green, failure `FAIL` is red,
+and skipped `WARN` is yellow, with markers in bold.
+Arguments are delimited as `key="value"` joined by ` | `, and long values are truncated for display.
+Single calls are logged in the same tab with a cyan `[tool]` label.
+The relay proxy records each `tools/call` request, so Rider built-in tools and this plugin's tools are both included.
+Calls made directly to the internal MCP port bypass the proxy and are not logged.
 The log is one per Rider instance, keeps only the latest 500 lines in memory, and is not written to a file.
 The `Clear` button empties it.
 
