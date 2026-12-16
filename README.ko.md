@@ -8,7 +8,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 0.3.3입니다.
+현재 플러그인 버전은 0.3.4입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
 ## 도구 층

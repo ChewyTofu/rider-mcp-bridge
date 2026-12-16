@@ -8,7 +8,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 0.3.3.
+The current plugin version is 0.3.4.
 The source of the version is `version` in `build.gradle.kts`.
 
 ## Tool layers

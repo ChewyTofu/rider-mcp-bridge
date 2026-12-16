@@ -65,11 +65,11 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
             stopBtn.isEnabled = running
             portField.isEnabled = !running
             val dirs = try { ProxySignalWatcher.watchDirs().joinToString(", ") { it.path } } catch (_: Exception) { "" }
-            dirsLabel.text = "<html>Signal/port folder(s): $dirs<br/>" +
+            dirsLabel.text = "<html>Signal/state folder(s): $dirs<br/>" +
                 "This instance's files: ${ProxySignalWatcher.startSignalName()}, " +
                 "${ProxySignalWatcher.stopSignalName()}, ${ProxySignalWatcher.stateFileName()}</html>"
             val target = try { McpProxy.targetDescription() } catch (_: Exception) { "unknown" }
-            descLabel.text = "<html>Relays external MCP requests to Rider ($target).<br/>Leave relay port empty for auto. The internal MCP port is read from Rider automatically.<br/>Leave signal folder empty (auto) to use the open project folders; changes apply immediately.<br/>Build diagnostics via get_build_diagnostics tool.</html>"
+            descLabel.text = "<html>Relays external MCP requests to Rider ($target).<br/>Leave relay port empty for auto. The internal MCP port is read from Rider automatically.<br/>Leave signal folder empty (auto) to use the open project folders; changes apply immediately.<br/>MCP tools include build diagnostics, editor tools, solution and run configuration tools, and batch_call.</html>"
         }
         startBtn.addActionListener {
             Thread {
