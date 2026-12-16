@@ -25,7 +25,9 @@
 
 ## 연결
 Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행됩니다.
-참고: [local-connection-log.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.ko.md)
+참고: 로컬 파일 `../../muse-local-setup-log/GenDocs/local-connection-log.ko.md`를 먼저 봅니다.
+아직 push하지 않았거나 로컬이 앞서 있으면 GitHub 문서가 낡았을 수 있습니다.
+push 뒤나 다른 PC에서는 [local-connection-log.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.ko.md)를 엽니다.
 
 ## 기능
 | 도구 | 하는 일 |

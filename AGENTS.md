@@ -24,30 +24,10 @@ The GitHub repository is [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTo
 On another PC, check the actual local path again.
 Do not hardcode paths in code or configuration.
 
-Follow the common documentation rules in
-[muse-local-setup-log AGENTS.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.md).
-Locally, the same document is at `../../muse-local-setup-log/AGENTS.md`.
-The minimum rules below cover the case where the common document is unreachable.
-If the common document and these minimum rules differ, follow the common document.
-
-- The Korean document is the source.
-  Tidy the Korean first, then match the English document to the same content.
-- Korean and English documents link to each other at the top.
-- Related Markdown documents carry the line `> This project was built 100% by AI.`
-- Wrap lines after a sentence ends.
-- Do not break a long sentence in the middle.
-  Split it into separate sentences instead.
-- Do not hardcode values such as paths, ports, and addresses.
-- Fetch the real value, or use a default the user can change.
-- Generated and topic documents go in `GenDocs/`.
-  Troubleshooting documents go in `GenDocs/troubleshooting/`.
-- Register each new Markdown document in the README links and in `rider-mcp-bridge-Docs.slnx`.
-- In the `.slnx`, register a document under the folder matching its real path.
-- Repository-root documents may go under `/Solution Items/`.
-- `GenDocs/` documents go under `/GenDocs/`.
-- Never put secret values in documents, chat, or logs.
-- The user pushes after checking.
-  The agent does not push.
+Refer to the local file `../../muse-local-setup-log/AGENTS.md` first for the common documentation rules.
+Before a push, or while local is ahead, the GitHub document may be stale and is not the basis for decisions.
+After the push, or from another PC, open [muse-local-setup-log AGENTS.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.md).
+Do not copy the common rules into this document.
 
 ## Structure
 
@@ -264,27 +244,11 @@ for the build, install, and runtime procedure and troubleshooting.
   The old file-writing code remains uncalled.
   Do not wait for build completion with this script alone.
   Check build diagnostics with the `get_build_diagnostics` tool.
-- The in-code descriptions of the proxy tools are stale.
-  `proxy_start` says it writes the port file.
-  `proxy_stop` says it deletes the port file.
-  The actual behavior rewrites `port=` in the state file.
-  The `proxy_status` description mentions only whether it is running and its port,
-  but the actual result also holds `instance`, `account`, `pid`, and `target`.
-  Fixing those description strings goes together with a version bump,
-  a rebuild, and a reinstall.
-- The description in the source `plugin.xml` mentions only build diagnostics
-  and the relay proxy.
-  The editor tools, the solution and run configuration tools, and `batch_call`
-  are not in that description.
-  Fixing it goes together with a version bump, a rebuild, and a reinstall.
 - Errors from the editor tools and `get_build_diagnostics` are not error responses.
   The editor tools return an error string.
   Diagnostics return `error` JSON as a normal result.
   So in `batch_call`, such a step can be marked as successful.
   Check the failure directly with an `expect` such as `notContains`.
-- The tool window's folder label uses the old wording `Signal/port folder(s)`.
-  The actual files are signal files and a state file.
-  There is no separate port file.
 - `StartMcpProxyAction` and `StopMcpProxyAction` in `McpProxy.kt`
   are not registered in `plugin.xml`.
   Do not assume they work as menu actions.

@@ -23,25 +23,10 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 다른 PC에서는 로컬 경로를 실제 위치로 다시 확인합니다.
 경로를 코드나 설정에 하드코딩하지 않습니다.
 
-공통 문서 규칙은 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 따릅니다.
-로컬에서는 `../../muse-local-setup-log/AGENTS.ko.md`에서 같은 문서를 확인할 수 있습니다.
-공통 문서에 닿을 수 없을 때를 위한 최소 규칙은 다음과 같습니다.
-공통 문서와 이 최소 규칙이 다르면 공통 문서를 따릅니다.
-
-- 한국어 문서가 원본이고, 한국어를 다듬은 뒤 영어 문서를 같은 내용으로 맞춥니다.
-- 한국어 문서와 영어 문서는 맨 위에 서로 링크합니다.
-- 관련 Markdown 문서에는 `> 이 프로젝트는 100% AI가 만들었습니다.` 문구를 넣습니다.
-- 줄바꿈은 문장이 끝난 뒤 합니다.
-- 긴 문장은 문장 중간에서 끊지 말고 별도 문장으로 나눕니다.
-- 경로, 포트, 주소 같은 값은 하드코딩하지 않습니다.
-- 실제 값을 가져오거나 사용자가 바꿀 수 있는 기본값으로 둡니다.
-- 생성·주제 문서는 `GenDocs/`에 두고, 문제 해결 문서는 `GenDocs/troubleshooting/`에 둡니다.
-- 새 Markdown 문서는 README 링크와 `rider-mcp-bridge-Docs.slnx` 등록을 함께 추가합니다.
-- `.slnx`에서는 문서를 실제 경로와 같은 폴더 아래에 등록합니다.
-- 저장소 루트 문서는 `/Solution Items/` 아래에 둘 수 있습니다.
-- `GenDocs/` 문서는 `/GenDocs/` 아래에 등록합니다.
-- 비밀값을 문서, 채팅, 로그에 넣지 않습니다.
-- push는 사용자가 확인한 뒤 직접 합니다.
+공통 문서 규칙은 로컬 파일 `../../muse-local-setup-log/AGENTS.ko.md`를 먼저 참조합니다.
+아직 push하지 않았거나 로컬이 앞서 있으면 GitHub 문서가 낡았을 수 있어 판단 기준으로 쓰지 않습니다.
+push 뒤나 다른 PC에서는 [muse-local-setup-log AGENTS.ko.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md)를 엽니다.
+공통 규칙을 이 문서에 복사하지 않습니다.
 
 ## 구조
 
@@ -232,21 +217,10 @@ gradle buildPlugin
   파일을 쓰는 옛 코드는 호출되지 않는 상태로 남아 있습니다.
   그래서 이 스크립트만으로 빌드 완료를 기다리면 안 됩니다.
   빌드 진단은 `get_build_diagnostics` 도구로 확인합니다.
-- 프록시 도구의 코드 안 설명은 낡았습니다.
-  `proxy_start`는 포트 파일을 쓴다고, `proxy_stop`은 포트 파일을 지운다고 적혀 있습니다.
-  실제 동작은 상태 파일의 `port=`를 다시 쓰는 것입니다.
-  `proxy_status` 설명은 실행 여부와 포트만 적혀 있지만,
-  실제 반환에는 `instance`, `account`, `pid`, `target`도 들어갑니다.
-  설명 문자열을 고칠 때는 버전 올리기와 재빌드, 재설치를 함께 합니다.
-- 소스의 `plugin.xml` 설명은 빌드 진단과 중계 프록시만 적혀 있습니다.
-  편집 도구와 솔루션·실행 구성 도구, `batch_call`은 설명에 없습니다.
-  고칠 때는 버전 올리기와 재빌드, 재설치를 함께 합니다.
 - 편집 도구와 `get_build_diagnostics`의 오류는 오류 응답이 아닙니다.
   편집 도구는 오류 문자열을, 진단은 `error` JSON을 정상 반환합니다.
   그래서 `batch_call`에서는 그 단계가 성공으로 표시될 수 있습니다.
   실패를 잡으려면 `expect`의 `notContains` 등으로 직접 확인합니다.
-- tool window의 폴더 표시는 옛 표현인 `Signal/port folder(s)`입니다.
-  실제 파일은 신호 파일과 상태 파일이며, 포트 파일은 따로 없습니다.
 - `McpProxy.kt`의 `StartMcpProxyAction`과 `StopMcpProxyAction`은
   `plugin.xml`에 등록되어 있지 않습니다.
   메뉴 액션으로 동작한다고 가정하지 않습니다.
