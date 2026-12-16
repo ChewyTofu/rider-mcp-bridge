@@ -1,5 +1,6 @@
 package local.mcpbridge
 
+import com.intellij.mcpserver.McpExpectedError
 import com.intellij.mcpserver.McpToolset
 import com.intellij.mcpserver.annotations.McpDescription
 import com.intellij.mcpserver.annotations.McpTool
@@ -13,6 +14,8 @@ import com.jetbrains.rider.projectView.SolutionConfigurationManager
  * 솔루션 구성 드롭다운(구성 + 타깃 플랫폼)을 MCP로 조회/전환한다.
  * Rider 내부 API인 SolutionConfigurationManager를 쓴다.
  * 내장 build_solution_start에는 구성 인자가 없어서, 빌드 전에 이 도구로 활성 구성을 바꾼다.
+ * 실패는 오류 문자열 반환이 아니라 McpExpectedError로 던진다.
+ * 그래야 직접 호출의 isError와 batch_call의 단계 실패 판정이 모두 맞는다.
  */
 class SolutionConfigurationToolset : McpToolset {
 
@@ -67,9 +70,9 @@ class SolutionConfigurationToolset : McpToolset {
     @McpDescription("Lists the solution configurations and target platforms of the open solution and which pair is active (the configuration/platform dropdown). Returns JSON: project, active {configuration, platform}, available [{configuration, platform}]. projectPath selects the target project when several are open.")
     fun list_solution_configurations(projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: "")
-        if (project == null) return@onEdt err
+        if (project == null) throw McpExpectedError(err)
         val manager = SolutionConfigurationManager.tryGetInstance(project)
-            ?: return@onEdt "no solution configuration manager for project: ${project.basePath ?: project.name} (not a solution project?)"
+            ?: throw McpExpectedError("no solution configuration manager for project: ${project.basePath ?: project.name} (not a solution project?)")
         describe(project, manager)
     }
 
@@ -77,12 +80,12 @@ class SolutionConfigurationToolset : McpToolset {
     @McpDescription("Switches the active solution configuration (the configuration dropdown) to the given configuration, e.g. 'Debug Editor' or 'Development Editor'. platform is the target platform, e.g. 'Win64'; if omitted, the current platform is kept when that pair exists, otherwise the only platform for the configuration is used. Names match case-insensitively and must exist in list_solution_configurations; an unknown or ambiguous pair returns an error listing the available pairs and changes nothing. projectPath selects the target project when several are open. Call this before build_solution_start to build with a specific configuration. Returns JSON with the active pair after the switch.")
     fun set_solution_configuration(configuration: String, platform: String? = null, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: "")
-        if (project == null) return@onEdt err
+        if (project == null) throw McpExpectedError(err)
         val manager = SolutionConfigurationManager.tryGetInstance(project)
-            ?: return@onEdt "no solution configuration manager for project: ${project.basePath ?: project.name} (not a solution project?)"
+            ?: throw McpExpectedError("no solution configuration manager for project: ${project.basePath ?: project.name} (not a solution project?)")
         val available = manager.solutionConfigurationsAndPlatforms
         if (available.isEmpty()) {
-            return@onEdt "no solution configurations available yet for ${project.basePath ?: project.name} (solution may still be loading)"
+            throw McpExpectedError("no solution configurations available yet for ${project.basePath ?: project.name} (solution may still be loading)")
         }
         val byConfiguration = available.filter { it.configuration.equals(configuration, ignoreCase = true) }
         val candidates = if (platform.isNullOrBlank()) byConfiguration
@@ -90,17 +93,17 @@ class SolutionConfigurationToolset : McpToolset {
         val target: RdConfigurationAndPlatform = when {
             candidates.size == 1 -> candidates[0]
             candidates.isEmpty() ->
-                return@onEdt "configuration not available: $configuration" +
+                throw McpExpectedError("configuration not available: $configuration" +
                     (if (platform.isNullOrBlank()) "" else " / $platform") +
                     "\navailable:\n" + available
                         .sortedWith(compareBy({ it.configuration.lowercase() }, { it.platform.lowercase() }))
-                        .joinToString("\n") { "${it.configuration} / ${it.platform}" }
+                        .joinToString("\n") { "${it.configuration} / ${it.platform}" })
             else -> {
                 // 플랫폼 생략 + 같은 구성에 플랫폼이 여럿이면 현재 플랫폼을 유지한다.
                 val currentPlatform = manager.activeConfigurationAndPlatform?.platform
                 candidates.firstOrNull { it.platform.equals(currentPlatform, ignoreCase = true) }
-                    ?: return@onEdt "ambiguous platform for configuration $configuration; specify platform:\n" +
-                        candidates.joinToString("\n") { "${it.configuration} / ${it.platform}" }
+                    ?: throw McpExpectedError("ambiguous platform for configuration $configuration; specify platform:\n" +
+                        candidates.joinToString("\n") { "${it.configuration} / ${it.platform}" })
             }
         }
         manager.activeConfigurationAndPlatform = target

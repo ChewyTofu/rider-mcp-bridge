@@ -121,6 +121,26 @@ With two or more Rider instances running, check the following.
 3. Each proxy returns its own Rider's tool list.
 4. Stopping one side leaves the other side's state file `port=` unchanged.
 
+For configuration switching and batch calls, check the following.
+
+1. Check the active pair and the available pairs
+   with `list_solution_configurations`.
+2. Switch to another configuration, list again,
+   and restore the original configuration.
+3. Give an unknown configuration and check that an error comes back
+   and the active pair does not change.
+4. Check that `batch_call` returns two or more tools
+   in order in one response.
+5. Check that `stoppedAt` and `notExecuted` are right at a failed step,
+   and that later steps run with `stopOnError=false`.
+6. Check that `expect` mismatches in `contains`, `notContains`,
+   and `jsonField` stop the batch as a step failure.
+7. Check that exceeding `timeoutSeconds` gives `timedOut=true`,
+   later steps do not run, and the cancellation and `stillRunning`
+   reporting matches the actual state.
+8. Check that nested `batch_call`, an unknown tool, and a tool
+   turned off in Exposed Tools do not run through a batch call.
+
 ## Documentation checks
 
 1. Edit the Korean source first and match the English document

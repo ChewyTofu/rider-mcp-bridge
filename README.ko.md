@@ -68,6 +68,7 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 실패한 단계에서 멈추는 것이 기본입니다.
 어느 단계에서 멈췄는지는 결과의 `stoppedAt`, 실행되지 않은 단계는 `notExecuted`에 표시됩니다.
 실패해도 계속 실행하려면 `stopOnError=false`를 명시합니다.
+없는 구성을 `set_solution_configuration`에 주는 것처럼 도구가 오류를 반환한 단계도 실패로 표시됩니다.
 단계별 예상 결과는 `expect`로 지정합니다.
 예를 들어 `{"tool": "proxy_status", "arguments": {}, "expect": {"contains": "running"}}`처럼 쓰면,
 결과에 `running`이 없을 때 그 단계가 실패한 것으로 취급합니다.

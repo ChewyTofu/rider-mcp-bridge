@@ -68,6 +68,7 @@ For example, switching the configuration and starting a build can be sent togeth
 Stopping at the failed step is the default.
 The result shows where it stopped in `stoppedAt` and which steps never ran in `notExecuted`.
 Pass `stopOnError=false` explicitly to continue after failures.
+A step whose tool returns an error, such as giving `set_solution_configuration` an unknown configuration, is also marked as failed.
 Expected results per step go in `expect`.
 For example, `{"tool": "proxy_status", "arguments": {}, "expect": {"contains": "running"}}`
 fails that step when the result does not contain `running`.
