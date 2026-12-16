@@ -48,6 +48,7 @@ push 뒤나 다른 PC에서는 [muse-local-setup-log AGENTS.ko.md](https://githu
 
 | 파일 | 역할 |
 | --- | --- |
+| `BatchCallLog.kt` | `batch_call` 진행 로그 버스. 인스턴스 전체에서 하나이며 최근 500줄만 메모리에 보관하고, 인자는 `key="value"`를 ` \| `로 구분해 표시 |
 | `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시. 세션 도구 목록 같은 내부 객체는 구현 클래스가 비공개일 수 있어(예: `StateFlowImpl`) 공개 인터페이스/상위 타입에 선언된 메서드로 반사 호출해야 하며, 구현 클래스의 public 메서드를 직접 부르면 `IllegalAccessException`이 난다 |
 | `BridgeInstance.kt` | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자 |
 | `BridgeSettings.kt` | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장 |
@@ -55,7 +56,7 @@ push 뒤나 다른 PC에서는 [muse-local-setup-log AGENTS.ko.md](https://githu
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
 | `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
 | `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
-| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port와 Signal folder 입력 |
+| `BuildNotifyToolWindow.kt` | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 아래쪽에 터미널식 `batch_call log`(시작/단계/완료/실패, Clear 버튼) |
 | `EditorToolset.kt` | `open_at_line`, 북마크, 브레이크포인트 도구 |
 | `McpProxy.kt` | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달 |
 | `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |

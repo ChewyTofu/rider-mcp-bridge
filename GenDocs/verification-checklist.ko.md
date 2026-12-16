@@ -51,6 +51,7 @@
 - [ ] `batch_call`의 순서, 실패 중단, `stopOnError=false`, `expect` 불일치를 확인했다.
 - [ ] `batch_call` 시간 초과의 `timedOut`, `stillRunning`, `killedProcesses`, `survivingProcesses`를 확인했다.
 - [ ] Exposed Tools에서 꺼진 도구가 `batch_call`로 실행되지 않는지 확인했다.
+- [ ] tool window `batch_call log`의 시작/단계/완료/실패와 인자 구분, Clear를 확인했다.
 - [ ] 북마크와 브레이크포인트 시험 흔적을 지웠다.
 - [ ] 확인한 범위와 확인하지 않은 범위를 나눠 보고했다.
 - [ ] 문서 커밋에는 문서 파일만 명시적으로 add했고 `git add -A`를 쓰지 않았다.

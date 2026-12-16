@@ -8,8 +8,14 @@ import com.intellij.ui.components.JBTextField
 import com.intellij.ui.content.ContentFactory
 import java.awt.BorderLayout
 import java.awt.Color
+import java.awt.Dimension
 import java.awt.FlowLayout
+import java.awt.Font
 import javax.swing.JButton
+import javax.swing.JScrollPane
+import javax.swing.JTextPane
+import javax.swing.text.SimpleAttributeSet
+import javax.swing.text.StyleConstants
 import javax.swing.event.DocumentEvent
 import javax.swing.event.DocumentListener
 import java.awt.event.FocusAdapter
@@ -57,6 +63,58 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
             override fun focusLost(e: FocusEvent) = applyDir()
         })
 
+        // batch_call 로그. 터미널처럼 어두운 배경에 단계별 색으로 표시한다.
+        val logPane = JTextPane()
+        logPane.isEditable = false
+        logPane.background = Color(30, 30, 30)
+        logPane.foreground = Color(220, 220, 220)
+        logPane.font = Font(Font.MONOSPACED, Font.PLAIN, 12)
+        logPane.margin = java.awt.Insets(4, 6, 4, 6)
+        val logScroll = JScrollPane(logPane)
+        logScroll.preferredSize = Dimension(640, 220)
+        logScroll.border = javax.swing.BorderFactory.createEmptyBorder()
+
+        fun logColor(kind: BatchCallLog.Kind): Color = when (kind) {
+            BatchCallLog.Kind.START -> Color(0, 200, 220)
+            BatchCallLog.Kind.STEP -> Color(220, 220, 220)
+            BatchCallLog.Kind.OK -> Color(90, 205, 130)
+            BatchCallLog.Kind.FAIL -> Color(255, 100, 100)
+            BatchCallLog.Kind.INFO -> Color(165, 165, 165)
+            BatchCallLog.Kind.CLEAR -> Color(220, 220, 220)
+        }
+
+        fun appendLog(entry: BatchCallLog.Entry) {
+            if (entry.kind == BatchCallLog.Kind.CLEAR) {
+                logPane.text = ""
+                return
+            }
+            val bar = logScroll.verticalScrollBar
+            val atBottom = bar.value + bar.visibleAmount >= bar.maximum - 24
+            val attrs = SimpleAttributeSet()
+            StyleConstants.setForeground(attrs, logColor(entry.kind))
+            StyleConstants.setFontFamily(attrs, Font.MONOSPACED)
+            StyleConstants.setFontSize(attrs, 12)
+            val doc = logPane.styledDocument
+            doc.insertString(doc.length, entry.text + "\n", attrs)
+            if (atBottom) {
+                logPane.caretPosition = doc.length
+            }
+        }
+
+        val logListener: (BatchCallLog.Entry) -> Unit = { entry ->
+            SwingUtilities.invokeLater { appendLog(entry) }
+        }
+        BatchCallLog.addListener(logListener).forEach { appendLog(it) }
+
+        val clearLogBtn = JButton("Clear")
+        clearLogBtn.addActionListener { BatchCallLog.clear() }
+        val logHeader = JPanel(FlowLayout(FlowLayout.LEFT))
+        logHeader.add(JBLabel("batch_call log"))
+        logHeader.add(clearLogBtn)
+        val logPanel = JPanel(BorderLayout())
+        logPanel.add(logHeader, BorderLayout.NORTH)
+        logPanel.add(logScroll, BorderLayout.CENTER)
+
         fun refresh() {
             val running = McpProxy.port > 0
             status.text = if (running) "● Running on port ${McpProxy.port}" else "● Stopped"
@@ -100,14 +158,22 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
         middle.add(controls, BorderLayout.NORTH)
         middle.add(dirsLabel, BorderLayout.SOUTH)
         center.add(middle, BorderLayout.CENTER)
+        val controlsPanel = JPanel(BorderLayout())
+        controlsPanel.add(top, BorderLayout.NORTH)
+        controlsPanel.add(center, BorderLayout.CENTER)
         val panel = JPanel(BorderLayout())
-        panel.add(top, BorderLayout.NORTH)
-        panel.add(center, BorderLayout.CENTER)
+        panel.add(controlsPanel, BorderLayout.NORTH)
+        panel.add(logPanel, BorderLayout.CENTER)
         panel.add(descLabel, BorderLayout.SOUTH)
 
-        Timer(1000) { refresh() }.start()
+        val timer = Timer(1000) { refresh() }
+        timer.start()
         refresh()
         val content = ContentFactory.getInstance().createContent(panel, "MCP Proxy", false)
+        content.setDisposer {
+            timer.stop()
+            BatchCallLog.removeListener(logListener)
+        }
         toolWindow.contentManager.addContent(content)
     }
 }
