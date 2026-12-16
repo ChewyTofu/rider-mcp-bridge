@@ -204,7 +204,9 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   그래서 `batch_call`에서는 그 단계가 성공으로 표시될 수 있습니다.
   실패를 잡으려면 `expect`의 `notContains` 등으로 직접 확인합니다.
 - `McpProxy.kt`의 `StartMcpProxyAction`과 `StopMcpProxyAction`은 `plugin.xml`에 등록되어 있지 않습니다.
-  메뉴 액션으로 동작한다고 가정하지 않습니다.
+  `plugin.xml`에는 `<actions>` 항목 자체가 없어 메뉴에서 실행할 수 없습니다.
+  실제 시작과 정지는 MCP Bridge tool window의 버튼, `proxy_start`와 `proxy_stop` 도구, 시작·정지 신호 파일로 합니다.
+  두 액션 클래스는 현재 호출되지 않는 코드입니다.
 - 소스의 `plugin.xml` 버전은 `build.gradle.kts` 버전과 다를 수 있습니다.
   설치 버전 판단은 빌드 결과물 안의 `plugin.xml`로 합니다.
 - `proxy_stop()`은 에이전트 자신의 MCP 연결을 끊습니다.

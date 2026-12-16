@@ -211,7 +211,9 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
   So in `batch_call`, such a step can be marked as successful.
   Check the failure directly with an `expect` such as `notContains`.
 - `StartMcpProxyAction` and `StopMcpProxyAction` in `McpProxy.kt` are not registered in `plugin.xml`.
-  Do not assume they work as menu actions.
+  `plugin.xml` has no `<actions>` entry at all, so they cannot be run from a menu.
+  The proxy is actually started and stopped from the MCP Bridge tool window buttons, the `proxy_start` and `proxy_stop` tools, and the start and stop signal files.
+  The two action classes are currently uncalled code.
 - The source `plugin.xml` version can differ from the `build.gradle.kts` version.
   Judge the installed version from the `plugin.xml` inside the build artifact.
 - `proxy_stop()` disconnects the agent's own MCP connection.
