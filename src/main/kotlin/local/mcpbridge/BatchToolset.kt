@@ -194,15 +194,54 @@ class BatchToolset : McpToolset {
         )
     }
 
+
+    /**
+     * 공개 타입(인터페이스/공개 상위 클래스)에 선언된 메서드로 호출한다.
+     * 구현 클래스가 비공개면(예: StateFlowImpl) 그 클래스의 public 메서드라도
+     * IllegalAccessException이 나므로, 선언 타입이 공개인 메서드를 찾아 쓴다.
+     * 못 찾으면 setAccessible로 연다.
+     */
+    private fun invokePublic(target: Any, name: String, vararg args: Any?): Any? {
+        val argTypes = args.map { it?.javaClass }.toTypedArray()
+        fun matches(m: java.lang.reflect.Method): Boolean =
+            m.name == name && m.parameterCount == args.size &&
+                m.parameterTypes.indices.all { i ->
+                    val want = argTypes[i]
+                    want == null || m.parameterTypes[i].isAssignableFrom(want) ||
+                        (m.parameterTypes[i].isPrimitive && want == m.parameterTypes[i])
+                }
+        val seen = mutableSetOf<Class<*>>()
+        val queue = ArrayDeque<Class<*>>()
+        queue.add(target.javaClass)
+        var fallback: java.lang.reflect.Method? = null
+        while (queue.isNotEmpty()) {
+            val cls = queue.removeFirst()
+            if (!seen.add(cls)) continue
+            for (m in cls.declaredMethods) {
+                if (!matches(m)) continue
+                if (java.lang.reflect.Modifier.isPublic(cls.modifiers) &&
+                    java.lang.reflect.Modifier.isPublic(m.modifiers)
+                ) {
+                    return m.invoke(target, *args)
+                }
+                if (fallback == null) fallback = m
+            }
+            cls.superclass?.let { queue.add(it) }
+            queue.addAll(cls.interfaces)
+        }
+        val m = fallback ?: throw NoSuchMethodException("$name on ${target.javaClass.name}")
+        m.isAccessible = true
+        return m.invoke(target, *args)
+    }
+
     /** 현재 세션에 노출된 도구 목록. 세션 핸들러가 없으면 필터를 우회하지 않고 오류로 돌린다. */
     private fun sessionTools(info: McpCallInfo): List<McpTool> {
-        val handler = info.javaClass
-            .getMethod("getSessionHandler\$intellij_mcpserver")
-            .invoke(info)
+        val handler = invokePublic(info, "getSessionHandler\$intellij_mcpserver")
             ?: throw IllegalStateException("no MCP session handler in call context; batch_call needs a live session")
-        val flow = handler.javaClass.getMethod("getMcpTools").invoke(handler)
+        val flow = invokePublic(handler, "getMcpTools")
             ?: throw IllegalStateException("session tool list unavailable")
-        val value = flow.javaClass.getMethod("getValue").invoke(flow)
+        // flow의 구현 클래스는 비공개 StateFlowImpl이라 인터페이스 경유로 읽는다.
+        val value = invokePublic(flow, "getValue")
         @Suppress("UNCHECKED_CAST")
         return value as? List<McpTool>
             ?: throw IllegalStateException("session tool list has unexpected type")
@@ -235,13 +274,9 @@ class BatchToolset : McpToolset {
             parent.sessionId,
         )
         // 세션 핸들러(노출 도구 목록, elicitation 등)를 부모와 공유한다.
-        val handler = parent.javaClass
-            .getMethod("getSessionHandler\$intellij_mcpserver")
-            .invoke(parent)
+        val handler = invokePublic(parent, "getSessionHandler\$intellij_mcpserver")
         if (handler != null) {
-            child.javaClass.methods
-                .firstOrNull { it.name == "setSessionHandler\$intellij_mcpserver" }
-                ?.invoke(child, handler)
+            runCatching { invokePublic(child, "setSessionHandler\$intellij_mcpserver", handler) }
         }
         return child
     }

@@ -65,7 +65,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `BridgeInstance.kt` | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자 |
 | `BridgeSettings.kt` | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장 |
 | `BuildDiagnosticsStore.kt` | 프로젝트별 최신 빌드 진단 JSON 보관 |
-| `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시 |
+| `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시. 세션 도구 목록 같은 내부 객체는 구현 클래스가 비공개일 수 있어(예: `StateFlowImpl`) 공개 인터페이스/상위 타입에 선언된 메서드로 반사 호출해야 하며, 구현 클래스의 public 메서드를 직접 부르면 `IllegalAccessException`이 난다 |
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
 | `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
 | `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
