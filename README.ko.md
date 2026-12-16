@@ -39,6 +39,9 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 | `breakpoint_remove(filePath, line, projectPath?)` | 그 위치의 줄 브레이크포인트를 제거함 |
 | `breakpoint_list(projectPath?)` | 파일, 줄, 활성화 상태, 종류와 함께 브레이크포인트를 나열함 |
 | `breakpoint_set_enabled(filePath, line, enabled, projectPath?)` | 제거하지 않고 브레이크포인트를 활성화/비활성화함 |
+| `list_solution_configurations(projectPath?)` | 솔루션 구성과 타깃 플랫폼 목록, 현재 활성 쌍을 JSON으로 반환 |
+| `set_solution_configuration(configuration, platform?, projectPath?)` | 활성 솔루션 구성 드롭다운을 지정한 구성으로 교체함.<br>`platform`을 생략하면 현재 플랫폼을 유지하고, 그 쌍이 없으면 해당 구성의 유일한 플랫폼을 씀.<br>없는 쌍이나 모호한 플랫폼이면 아무것도 바꾸지 않고 사용 가능한 목록을 오류로 반환 |
+| `batch_call(calls, stopOnError?, timeoutSeconds?)` | 여러 MCP 도구 호출을 순서대로 한 번에 실행하고 결과 묶음을 JSON으로 반환.<br>`calls`는 `[{"tool":"이름","arguments":{...}}]` 형태의 JSON 배열 문자열이며, 이 세션에 노출된 도구(내장·확장·이 플러그인)만 부를 수 있음.<br>기본은 실패한 단계에서 중단하고 이후 호출을 실행하지 않으며, 계속 실행은 `stopOnError=false`를 명시했을 때만 함.<br>단계마다 `expect` 조건(`contains`, `notContains`, `jsonField`+`equals`)을 붙일 수 있고 불일치는 그 단계의 실패로 취급함.<br>결과에는 `stoppedAt`과 `notExecuted`가 포함됨.<br>`timeoutSeconds`를 주면 단계별이 아닌 묶음 전체에 시간 제한이 걸리고, 초과하면 실행 중인 단계를 취소하고 그 단계에서 새로 생긴 하위 프로세스(터미널 명령 등)를 종료한 뒤 결과를 반환함. 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시됨 |
 | `proxy_start(port?)` / `proxy_stop()` / `proxy_status()` | 중계 프록시를 시작/중지/보고함 |
 
 
@@ -47,6 +50,47 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 맞추는 기준은 슬래시 방향/대소문자/끝 슬래시를 무시한 베이스 경로, 또는 프로젝트 이름입니다.
 
 생략했는데 여러 프로젝트가 열려 있으면, 도구는 추측하는 대신 열려 있는 프로젝트 목록을 오류로 반환합니다.
+
+내장 `build_solution_start`에는 구성 인자가 없습니다.
+특정 구성으로 빌드하려면 빌드 전에 `set_solution_configuration`으로 활성 구성을 먼저 교체합니다.
+예를 들어 `set_solution_configuration("Debug Editor", "Win64")` 뒤에 빌드를 시작하면 그 구성으로 빌드됩니다.
+
+묶음 호출은 배열 순서대로 하나씩 실행됩니다.
+예를 들어 구성 교체와 빌드 시작을 한 번에 보내려면 다음과 같이 씁니다.
+
+```json
+[
+  {"tool": "set_solution_configuration", "arguments": {"configuration": "Debug Editor", "platform": "Win64"}},
+  {"tool": "build_solution_start", "arguments": {}}
+]
+```
+
+실패한 단계에서 멈추는 것이 기본입니다.
+어느 단계에서 멈췄는지는 결과의 `stoppedAt`, 실행되지 않은 단계는 `notExecuted`에 표시됩니다.
+실패해도 계속 실행하려면 `stopOnError=false`를 명시합니다.
+단계별 예상 결과는 `expect`로 지정합니다.
+예를 들어 `{"tool": "proxy_status", "arguments": {}, "expect": {"contains": "running"}}`처럼 쓰면,
+결과에 `running`이 없을 때 그 단계가 실패한 것으로 취급합니다.
+`batch_call` 자체는 중첩할 수 없습니다.
+
+묶음 전체 시간 제한은 `timeoutSeconds`로 줍니다.
+단계마다 따로 재는 제한이 아니라, 묶음이 시작된 뒤 지난 시간으로 판단합니다.
+예를 들어 `batch_call(calls, timeoutSeconds=120)`이면 전체가 120초를 넘길 수 없습니다.
+값은 0보다 크고 86400 이하여야 하며, 소수도 쓸 수 있습니다.
+생략하면 시간 제한 없이 기존처럼 실행됩니다.
+
+제한을 넘기면 실행 중인 단계에 취소를 요청합니다.
+터미널 명령처럼 하위 프로세스로 도는 작업은, 그 단계에서 새로 생긴 Rider 하위 프로세스를 실제로 종료한 뒤 결과를 반환합니다.
+종료 확인까지 기다리므로 결과는 제한보다 몇 초 늦게 돌아올 수 있습니다.
+죽인 프로세스는 그 단계 결과의 `killedProcesses`에 pid와 실행 파일 경로로 표시됩니다.
+이후 단계는 `stopOnError=false`여도 실행되지 않고 `notExecuted`에 들어갑니다.
+결과 전체에는 `timedOut=true`와 멈춘 단계 `stoppedAt`, 실제 경과 시간 `elapsedSeconds`가 표시됩니다.
+
+취소에 응하지 않는 인프로세스 작업은 강제 종료할 수 없습니다.
+그 경우 그 단계에 `cancelled=false`, `stillRunning=true`를 표시하고 결과를 반환하며, 작업은 뒤에서 계속 돌 수 있습니다.
+하위 프로세스를 확인할 수 없었던 경우도 `stillRunningPossible=true`로 표시합니다.
+Rider 프로세스 트리에서 스스로 분리한 프로세스는 찾을 수 없어 종료 대상에서 빠질 수 있습니다.
+반대로 단계와 무관하게 그 사이 Rider가 새로 띄운 도우미 프로세스가 종료 후보에 들어갈 수도 있어, 죽인 목록을 결과에 그대로 남깁니다.
 
 ## 사용법
 

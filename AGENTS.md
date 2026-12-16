@@ -71,6 +71,7 @@ Each source file has this role.
 | `BridgeInstance.kt` | Instance identifier. Windows account name plus an 8-character Rider profile path hash |
 | `BridgeSettings.kt` | Application-level settings. Stores only the signal folder `signalDir` |
 | `BuildDiagnosticsStore.kt` | Latest build diagnostics JSON per project |
+| `BatchToolset.kt` | `batch_call` tool. Runs only tools exposed in the session, in order, and returns all results together. Stops at the failed step by default; continuing requires explicitly passing `stopOnError=false`. A per-step `expect` mismatch also counts as failure. `timeoutSeconds` limits the whole batch, not each step; on expiry the step is cancelled and descendant processes of Rider started during that step are killed before the result is returned, and in-process work that ignores cancellation is reported with `stillRunning=true` |
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` tools |
 | `BuildNotifyListener.kt` | Subscribes to Rider build sessions and collects diagnostic events |
 | `BuildNotifyStartup.kt` | Starts the signal watcher when a project opens |
@@ -79,6 +80,7 @@ Each source file has this role.
 | `McpProxy.kt` | Relay proxy. Reads the internal MCP endpoint from Rider and forwards requests |
 | `NotifyWriter.kt` | Builds the diagnostics JSON and puts it in `BuildDiagnosticsStore` |
 | `ProxySignalWatcher.kt` | Watches signal files every second and writes the instance state file |
+| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` tools. Reads and switches the active configuration/platform through Rider's internal `SolutionConfigurationManager` |
 
 ## Concepts to keep separate
 

@@ -65,6 +65,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `BridgeInstance.kt` | 인스턴스 식별자. Windows 계정 이름과 Rider 프로필 경로 해시 8자 |
 | `BridgeSettings.kt` | 앱 수준 설정. 신호 폴더 `signalDir` 하나만 저장 |
 | `BuildDiagnosticsStore.kt` | 프로젝트별 최신 빌드 진단 JSON 보관 |
+| `BatchToolset.kt` | `batch_call` 도구. 세션에 노출된 도구만 순서대로 실행하고 결과 묶음 반환. 기본은 실패 단계에서 중단, 계속 실행은 `stopOnError=false` 명시 시에만. 단계별 `expect` 조건 불일치도 실패. `timeoutSeconds`는 단계별이 아닌 묶음 전체 제한이며, 초과 시 단계 취소와 그 단계에서 새로 생긴 Rider 하위 프로세스 종료 뒤 결과를 반환하고, 취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시 |
 | `BuildDiagnosticsToolset.kt` | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구 |
 | `BuildNotifyListener.kt` | Rider 빌드 세션을 구독해 진단 이벤트를 수집 |
 | `BuildNotifyStartup.kt` | 프로젝트가 열릴 때 신호 감시자를 시작 |
@@ -73,6 +74,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `McpProxy.kt` | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달 |
 | `NotifyWriter.kt` | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음 |
 | `ProxySignalWatcher.kt` | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록 |
+| `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환 |
 
 ## 구분해야 할 개념
 

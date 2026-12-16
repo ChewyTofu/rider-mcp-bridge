@@ -39,6 +39,9 @@ Reference: [local-connection-log.md](https://github.com/ChewyTofu/muse-local-set
 | `breakpoint_remove(filePath, line, projectPath?)` | Removes the line breakpoint at that position |
 | `breakpoint_list(projectPath?)` | Lists breakpoints with file, line, enabled state, type |
 | `breakpoint_set_enabled(filePath, line, enabled, projectPath?)` | Enables/disables a breakpoint without removing it |
+| `list_solution_configurations(projectPath?)` | Lists the solution configurations and target platforms and the active pair as JSON |
+| `set_solution_configuration(configuration, platform?, projectPath?)` | Switches the active solution configuration dropdown to the given configuration.<br>Omitting `platform` keeps the current platform, or uses the only platform for that configuration when that pair does not exist.<br>An unknown pair or ambiguous platform changes nothing and returns the available list as an error |
+| `batch_call(calls, stopOnError?, timeoutSeconds?)` | Runs several MCP tool calls in order in one request and returns all results together as JSON.<br>`calls` is a JSON array string like `[{"tool":"name","arguments":{...}}]`; only tools exposed in this session (built-in, extension, and this plugin) can be called.<br>By default the batch stops at the first failed step and later calls are not executed; continuing requires explicitly passing `stopOnError=false`.<br>Each step may carry an `expect` condition (`contains`, `notContains`, or `jsonField` with `equals`); a mismatch counts as that step failing.<br>The result includes `stoppedAt` and `notExecuted`.<br>Passing `timeoutSeconds` limits the whole batch rather than each step; on expiry the running step is cancelled, descendant processes started during that step (such as a terminal command) are killed, and only then is the result returned. In-process work that ignores cancellation is reported with `stillRunning=true` |
 | `proxy_start(port?)` / `proxy_stop()` / `proxy_status()` | Starts/stops/reports the relay proxy |
 
 
@@ -47,6 +50,48 @@ All line numbers are 1-based. `filePath` may be absolute or relative to the proj
 Matching uses the base path, ignoring slash direction/case/trailing slash, or the project name.
 
 If omitted while several projects are open, the tool returns the open project list as an error instead of guessing.
+
+The built-in `build_solution_start` has no configuration argument.
+To build with a specific configuration, switch the active configuration first with `set_solution_configuration`, then start the build.
+For example, after `set_solution_configuration("Debug Editor", "Win64")`, the next build uses that configuration.
+
+Batch calls run one at a time in array order.
+For example, switching the configuration and starting a build can be sent together:
+
+```json
+[
+  {"tool": "set_solution_configuration", "arguments": {"configuration": "Debug Editor", "platform": "Win64"}},
+  {"tool": "build_solution_start", "arguments": {}}
+]
+```
+
+Stopping at the failed step is the default.
+The result shows where it stopped in `stoppedAt` and which steps never ran in `notExecuted`.
+Pass `stopOnError=false` explicitly to continue after failures.
+Expected results per step go in `expect`.
+For example, `{"tool": "proxy_status", "arguments": {}, "expect": {"contains": "running"}}`
+fails that step when the result does not contain `running`.
+`batch_call` itself cannot be nested.
+
+The whole-batch time limit goes in `timeoutSeconds`.
+It is not measured per step; it is judged by the time elapsed since the batch started.
+For example, `batch_call(calls, timeoutSeconds=120)` keeps the whole batch within 120 seconds.
+The value must be greater than 0 and at most 86400, and may be fractional.
+Omitting it runs without a time limit, as before.
+
+When the limit expires, cancellation is requested for the running step.
+Work running as a subprocess, such as a terminal command, is actually killed:
+descendant processes of Rider that started during that step are terminated before the result is returned.
+Because the kill is confirmed first, the result can come back a few seconds after the limit.
+Killed processes are listed in that step's `killedProcesses` with pid and executable path.
+Later steps are not executed even with `stopOnError=false`, and appear in `notExecuted`.
+The overall result shows `timedOut=true`, the step it stopped at in `stoppedAt`, and the actual elapsed time in `elapsedSeconds`.
+
+In-process work that ignores cancellation cannot be forced to stop.
+In that case the step reports `cancelled=false` and `stillRunning=true`, the result is returned, and the work may keep running in the background.
+If descendant processes could not be checked, that is reported as `stillRunningPossible=true` as well.
+A process that detached itself from Rider's process tree cannot be found, so it can escape the kill.
+Conversely, a helper process Rider happened to start during the step can become a kill candidate, so the killed list is reported as-is in the result.
 
 ## Usage
 
