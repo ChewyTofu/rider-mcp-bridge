@@ -18,14 +18,13 @@ For Rider's own Markdown inspection problems, follow [Rider Troubleshooting](htt
 | No state file appears                                                      | Check that a project is open and that the signal folder is writable                                                                                    |
 | `port=stopped` stays after creating the start signal                       | Check the instance identifier in the signal file name, the signal folder, and whether Rider is running                                                 |
 | Connecting returns `502`                                                   | Check that MCP Server is on under *Settings \| AI \| MCP Server*. If the internal endpoint cannot be read, the proxy returns `502` instead of guessing |
-| A tool touches the wrong project                                           | Check that the header value and the `projectPath` argument are the target project's base path                                                          |
-| Build diagnostics are empty                                                | Check that the project was built in this Rider and that `projectPath` is correct                                                                       |
+| A tool touches the wrong project                                           | Check that the header value and the `targetProjectPath` argument are the target project's base path                                                          |
+| Build diagnostics are empty                                                | Check that the project was built in this Rider and that `targetProjectPath` is correct                                                                       |
 | An old state file remains                                                  | Check whether `pid=` is alive. A dead pid means a force-killed Rider leftover                                                                          |
 | The connection drops after `proxy_stop()`                                  | That is expected. Start it again with the start signal file                                                                                            |
 | No solution configurations are found                                       | Check whether the solution is still loading and whether the target project is a solution project                                                       |
 | A run configuration name is ambiguous                                      | Compare the `type` values in `list_run_configurations`. With several entries of the same name, nothing is selected                                     |
 | A tool is not found in `batch_call`                                        | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either                        |
-| A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains`                              |
 | Work keeps running after a timeout                                         | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop                            |
 
 ## The `projectPath` argument is missing from a tool schema
@@ -40,3 +39,14 @@ Declaring an argument with that name in the plugin does not keep it in the schem
 Workaround: The visible argument name is `targetProjectPath`.
 To select a project, pass the target project's base path as `targetProjectPath`.
 The old name `projectPath` is still accepted as an alias, so existing callers using that name keep working.
+
+## Calls with an `Expect: 100-continue` header return `502`
+
+Symptom: Only calls carrying an `Expect: 100-continue` header are dropped by the relay proxy with `502`.
+Calls without the header work on the same instance and port.
+
+Cause: The proxy forwarded every received header to the internal MCP endpoint.
+Forwarding `Expect` after the body had already been read made the Java client reject it as a restricted header and killed the request.
+
+Resolution: The proxy does not forward the connection-level `Expect` and `Upgrade` headers.
+The 1.0.1 live check confirmed calls with an `Expect` header work without `502`.
