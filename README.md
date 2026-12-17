@@ -67,6 +67,40 @@ This plugin implements features for personal needs that 1 and 2 did not satisfy.
 Rider MCP tools run with the permissions of the account Rider itself runs under.
 For this PC's connection setup, see the [local connection log](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md).
 
+## Client
+
+`client/` holds `RiderMcpClient`, the agent client that calls the relay.
+It targets `net10.0`, is platform-independent, and builds separately from the plugin.
+Building the client does not install the plugin.
+
+```cmd
+dotnet build client\RiderMcpClient.csproj -c Release
+client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <host> --project <project path> list-tools
+```
+
+- The state file (`rider-mcp-bridge-<instance>.txt`) gives the relay port and the open projects.
+  If `--project` is not among the state file's `project=` lines, the client stops with an
+  error before calling.
+  Never hardcode the port; use the actual value from the state file.
+  `port=stopped` means the relay is off, so do not attempt a connection.
+- Give the host with `--host` or the `RIDER_MCP_HOST` environment variable.
+  On the same PC that is `127.0.0.1`; from another machine it is the actual host name of
+  the machine running Rider.
+  Instead of a state file, `--port <n>` or `--endpoint <url>` can name the relay directly.
+- The timeout defaults to 300 seconds per request; change it with `--timeout-seconds <seconds>`.
+- The relay opens without authentication, so keep it reachable only inside a trusted network.
+
+```cmd
+RiderMcpClient --state-file <state file> --host <host> --project <project path> call-tool --name <tool> --arguments-file <arguments.json>
+RiderMcpClient --state-file <state file> --host <host> --project <project path> batch-call --calls-file <calls.json>
+```
+
+`batch-call` calls the `batch_call` tool.
+The calls file is a calls array or a `batch_call` arguments object.
+The `--project` value fills in `targetProjectPath` when the arguments do not carry one.
+With several projects open, built-in tools may also require `rootFolder` in the arguments.
+The source for per-tool arguments is the tool descriptions and `inputSchema` from `list-tools`.
+
 ## Features
 
 The original source for tool usage, calling examples, and argument descriptions is the tool descriptions and `inputSchema` returned by MCP `tools/list`.

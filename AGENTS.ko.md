@@ -70,6 +70,11 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `RunConfigurationToolset.kt`      | `list_run_configurations`, `select_run_configuration` 도구. `RunManager`로 선택된 실행 구성 조회·전환(실행은 하지 않음)                                                                                                                                                                                                        |
 | `SolutionConfigurationToolset.kt` | `list_solution_configurations`, `set_solution_configuration` 도구. Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 조회·전환                                                                                                                                                                                      |
 
+`client/`는 릴레이를 호출하는 에이전트 클라이언트 `RiderMcpClient`입니다.
+플러그인 소스가 아니며 `net10.0` 플랫폼 무관 프로젝트로 따로 빌드합니다.
+상태 파일에서 릴레이 포트와 열린 프로젝트를 읽고, 호스트와 제한 시간은 인자로 받습니다.
+실행 예시의 원본은 [README 클라이언트 절](README.ko.md#클라이언트)입니다.
+
 ## 구분해야 할 개념
 
 - Windows 계정과 에이전트는 다릅니다.
@@ -177,6 +182,11 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 
 빌드·설치·실행 확인 절차의 원본은 [검증 절차](GenDocs/verification.ko.md)입니다.
 여기에 절차를 복사하지 않습니다.
+
+클라이언트는 `dotnet build client\RiderMcpClient.csproj -c Release`로 빌드합니다.
+라이브 확인은 상태 파일과 호스트를 준 `list-tools`로 하며, 제한 시간은 요청마다
+기본 300초이고 `--timeout-seconds`로 바꿉니다.
+클라이언트 빌드와 `list-tools` 성공은 플러그인 설치나 새 버전 반영의 증거가 아닙니다.
 
 ## 검증 체크리스트
 

@@ -5,6 +5,10 @@
         <File Path="README.ko.md"/>
         <File Path="README.md"/>
     </Folder>
+    <Folder Name="/client/">
+        <File Path="client/Program.cs"/>
+        <File Path="client/RiderMcpClient.csproj"/>
+    </Folder>
     <Folder Name="/GenDocs/">
         <File Path="GenDocs/verification.ko.md"/>
         <File Path="GenDocs/verification.md"/>

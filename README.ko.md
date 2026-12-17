@@ -67,6 +67,38 @@ flowchart LR
 Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행됩니다.
 이 PC의 연결 구성은 [로컬 연결 기록](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.ko.md)을 봅니다.
 
+## 클라이언트
+
+`client/`에는 릴레이를 호출하는 에이전트 클라이언트 `RiderMcpClient`가 있습니다.
+`net10.0`이라 플랫폼에 묶이지 않으며, 플러그인과 따로 빌드합니다.
+클라이언트를 빌드해도 플러그인이 설치되는 것은 아닙니다.
+
+```cmd
+dotnet build client\RiderMcpClient.csproj -c Release
+client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> list-tools
+```
+
+- 상태 파일(`rider-mcp-bridge-<instance>.txt`)에서 릴레이 포트와 열린 프로젝트 목록을 읽습니다.
+  `--project`가 상태 파일의 `project=` 줄에 없으면 호출 전에 오류로 멈춥니다.
+  포트를 하드코딩하지 않고 상태 파일의 실제 값을 씁니다.
+  `port=stopped`이면 중계가 꺼진 상태이므로 연결을 시도하지 않습니다.
+- 호스트는 `--host`나 환경 변수 `RIDER_MCP_HOST`로 줍니다.
+  같은 PC에서는 `127.0.0.1`, 다른 기기에서는 Rider가 있는 기기의 실제 호스트 이름입니다.
+  상태 파일 대신 `--port <n>`이나 `--endpoint <url>`로 릴레이를 직접 지정할 수도 있습니다.
+- 제한 시간은 요청마다 기본 300초이며 `--timeout-seconds <초>`로 바꿉니다.
+- 릴레이는 인증 없이 열리므로 신뢰할 수 있는 네트워크 안에서만 닿게 합니다.
+
+```cmd
+RiderMcpClient --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> call-tool --name <도구> --arguments-file <인자.json>
+RiderMcpClient --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> batch-call --calls-file <호출.json>
+```
+
+`batch-call`은 `batch_call` 도구를 호출합니다.
+호출 파일은 호출 배열이거나 `batch_call` 인자 객체입니다.
+`--project` 값은 인자에 `targetProjectPath`가 없을 때 그 값으로 채워집니다.
+프로젝트가 여러 개 열려 있으면 내장 도구는 인자의 `rootFolder`도 함께 요구할 수 있습니다.
+도구별 인자의 원본은 `list-tools`가 주는 도구 설명과 `inputSchema`입니다.
+
 ## 기능
 
 도구 사용법, 호출 예시, 인자 설명의 원본은 MCP `tools/list`가 주는 도구 설명과 `inputSchema`입니다.

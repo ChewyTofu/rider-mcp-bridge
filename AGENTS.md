@@ -70,6 +70,12 @@ Each source file has this role.
 | `RunConfigurationToolset.kt`        | `list_run_configurations`, `select_run_configuration` tools. Reads and switches the selected run configuration through `RunManager` (does not execute it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `SolutionConfigurationToolset.kt`   | `list_solution_configurations`, `set_solution_configuration` tools. Reads and switches the active configuration/platform through Rider's internal `SolutionConfigurationManager`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
+`client/` is `RiderMcpClient`, the agent client that calls the relay.
+It is not plugin source; it is a platform-independent `net10.0` project built separately.
+It reads the relay port and open projects from the state file and takes the host and
+timeout as arguments.
+Run examples live in the [README client section](README.md#client).
+
 ## Concepts to keep separate
 
 - A Windows account and the agent are different things.
@@ -179,6 +185,12 @@ One project's `Clear` does not remove those calls.
 
 The original build, install, and runtime-check procedure is [Verification](GenDocs/verification.md).
 Do not copy the procedure here.
+
+Build the client with `dotnet build client\RiderMcpClient.csproj -c Release`.
+Check it live with `list-tools`, giving the state file and host; the timeout defaults to
+300 seconds per request and changes with `--timeout-seconds`.
+A client build and a successful `list-tools` are not evidence that the plugin is
+installed or that a new version is in effect.
 
 ## Verification checklist
 
