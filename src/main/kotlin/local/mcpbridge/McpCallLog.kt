@@ -14,7 +14,7 @@ import kotlinx.serialization.json.contentOrNull
 /**
  * MCP 도구 호출 로그를 **MCP Bridge** tool window에 보여주기 위한 인스턴스 단위 로그 버스.
  *
- * 형식과 색감은 Windows-MCP 서버 콘솔 로그(`console_log.py`)를 그대로 따른다.
+ * 형식과 색감은 WindowsMcpCs 서버 콘솔 로그(`ConsoleLog.cs`)를 그대로 따른다.
  *
  * ```
  * +============================================================================+
