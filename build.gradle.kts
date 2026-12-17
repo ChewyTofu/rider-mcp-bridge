@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "local"
-version = "0.3.11"
+version = "1.0.0"
 
 repositories {
     mavenCentral()
