@@ -217,3 +217,13 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
   That line's project may be inferred from the first step's arguments, while the `[batch]` step lines stay with the parent call's project.
   If the two projects differ, one batch's log can appear split.
 - Keep Rider UI terms in English in Korean documents, such as tool window.
+
+## Open decisions
+
+- The relay proxy authentication structure is still undecided by the user.
+  The relay currently opens on all network interfaces without authentication, and anyone who can reach it on the tailnet can call tools with the Rider account's permissions.
+  Until token storage, the client header, and rotation are decided, do not add authentication or change the binding unilaterally.
+- Cleanup of the old tags `v0.1.9` and `v0.2.10` and old releases is still undecided by the user.
+  Both tags point to pre-squash history, and `v0.2.10` exists on the remote.
+  Until decided, do not delete tags or releases.
+- Whether to delete `StartMcpProxyAction` and `StopMcpProxyAction` is still undecided by the user.
