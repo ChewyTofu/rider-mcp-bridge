@@ -121,29 +121,14 @@ Relay 포트는 비어 있으면 자동으로 할당됩니다.
 내부 MCP 포트를 넣는 입력칸은 없습니다.
 
 빌드 진단은 프로젝트별로 보관합니다.
-`get_build_diagnostics(projectPath)`는 그 프로젝트의 최신 진단을 반환합니다.
-`projectPath`를 생략하면 가장 최근 진단을 반환합니다.
-편집 도구와 솔루션·실행 구성 도구는 `projectPath`가 없고 프로젝트가 여러 개 열려 있으면 추측하지 않고 열려 있는 프로젝트 목록을 오류로 반환합니다.
-프로젝트가 하나만 열려 있으면 그 프로젝트를 씁니다.
-모든 줄 번호는 1부터 시작합니다.
-
 솔루션 구성 도구는 Rider 내부 `SolutionConfigurationManager`로 활성 구성/플랫폼 쌍을 조회·전환합니다.
 내장 `build_solution_start`에는 구성 인자가 없으므로 빌드 전에 활성 구성을 교체합니다.
 실행 구성 도구는 `RunManager`로 선택된 실행 구성을 조회·전환하며, 실행은 하지 않습니다.
-이름은 대소문자를 가리지 않고 맞추고, 없는 이름이나 모호한 이름이면 아무것도 바꾸지 않습니다.
 이 두 도구군의 오류는 `McpExpectedError`로 던져 오류 응답이 됩니다.
 그래서 직접 호출과 `batch_call` 단계 실패 판정이 모두 맞습니다.
 
-`batch_call`은 현재 세션에 노출된 도구 목록에 있는 도구만 순서대로 실행합니다.
+`batch_call`은 현재 세션에 노출된 도구만 실행합니다.
 Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 우회할 수 없습니다.
-짧은 이름이 모호하면 전체 이름을 요구하는 오류를 반환하고, `batch_call` 중첩은 거부합니다.
-단계 `arguments`의 `projectPath`가 있으면 그 프로젝트를 그 단계의 프로젝트로 씁니다.
-없으면 부모 호출의 프로젝트를 이어받습니다.
-`expect`의 `contains`, `notContains`, `jsonField`와 선택적인 `equals` 불일치는 단계 실패입니다.
-`timeoutSeconds`는 유한한 값으로 묶음 전체를 제한합니다.
-초과하면 단계를 취소하고 그 단계에서 새로 생긴 Rider 하위 프로세스를 종료한 뒤 결과를 반환합니다.
-죽인 프로세스는 `killedProcesses`, 살아남은 프로세스는 `survivingProcesses`에 표시합니다.
-취소에 응하지 않는 인프로세스 작업은 `stillRunning=true`로 명시합니다.
 
 `MCP Log`의 프로젝트는 호출마다 정해집니다.
 단독 호출은 인자의 `rootFolder`나 `projectPath`를 먼저 보고, 없으면 `IJ_MCP_SERVER_PROJECT_PATH` 헤더를 봅니다.
@@ -165,8 +150,10 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 - 내부 API는 Rider 버전이 바뀌면 깨질 수 있습니다.
   특히 `McpServerConnectionAddressProvider` 리플렉션, `LineBookmarkProvider` 리플렉션, `loadBuildEvent`와 `prepareSerializers`, 빌드 이벤트 저장소의 `events.bin` 형식을 확인합니다.
   `SolutionConfigurationManager`와 `batch_call`이 세션 도구 목록을 읽는 `McpCallInfo`·세션 핸들러 리플렉션도 함께 확인합니다.
-- 도구 설명 문자열도 문서입니다.
-  동작을 바꾸면 코드 안의 `@McpDescription`과 README를 함께 고칩니다.
+- 도구 사용법, 호출 예시, 인자 설명의 원본은 MCP `tools/list`가 주는 도구 설명과 `inputSchema`입니다.
+  동작을 바꾸면 코드 안의 `@McpDescription`을 고칩니다.
+  README에는 도구 이름과 목적만 적고, 이름이나 목적이 바뀔 때만 함께 고칩니다.
+  도구 사용법을 문서에 복사하지 않습니다.
 - 빌드할 때마다 플러그인 버전을 올립니다.
   버전은 `build.gradle.kts`의 `version`을 바꿉니다.
   README ko/en에 적힌 현재 버전도 같은 변경에서 함께 맞춥니다.
@@ -221,4 +208,3 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   그 줄의 프로젝트는 첫 단계 인자로 추정될 수 있고, `[batch]` 단계 줄은 부모 호출 프로젝트에 남습니다.
   두 프로젝트가 다르면 같은 묶음의 로그가 갈라져 보일 수 있습니다.
 - Rider UI 용어는 한국어 문서에서도 tool window처럼 영어로 씁니다.
-- 호출 방법은 예시로 적습니다.

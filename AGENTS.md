@@ -123,32 +123,14 @@ An empty Relay port is assigned automatically.
 There is no input field for the internal MCP port.
 
 Build diagnostics are stored per project.
-`get_build_diagnostics(projectPath)` returns the latest diagnostics for that project.
-Omitting `projectPath` returns the most recent diagnostics.
-If `projectPath` is omitted while several projects are open, the editor tools and the solution and run configuration tools return the open project list as an error instead of guessing.
-With a single open project, they use that project.
-All line numbers are 1-based.
-
 The solution configuration tools read and switch the active configuration/platform pair through Rider's internal `SolutionConfigurationManager`.
 The built-in `build_solution_start` has no configuration argument, so the active configuration is switched before building.
 The run configuration tools read and switch the selected run configuration through `RunManager`, without executing it.
-Names match case-insensitively.
-An unknown or ambiguous name changes nothing.
 Errors from these two tool groups are thrown as `McpExpectedError`, so they come back as error responses.
 That keeps both direct calls and `batch_call` step-failure detection correct.
 
-`batch_call` runs only tools present in the current session's exposed tool list, in order.
+`batch_call` runs only tools exposed in the current session.
 A tool turned off in Exposed Tools is not in the session list, so a batch call cannot bypass that setting.
-An ambiguous short name returns an error asking for the fully qualified name.
-Nesting `batch_call` is rejected.
-If a step's `arguments` contain `projectPath`, that project is used for that step.
-Otherwise, the step inherits the parent call's project.
-An `expect` mismatch in `contains`, `notContains`, or `jsonField` with an optional `equals` counts as that step failing.
-`timeoutSeconds` must be finite and limits the whole batch.
-On expiry, the step is canceled and descendant processes of Rider started during that step are killed before the result is returned.
-Killed processes appear in `killedProcesses`.
-Surviving processes appear in `survivingProcesses`.
-In-process work that ignores cancellation is reported with `stillRunning=true`.
 
 The project for `MCP Log` is decided per call.
 For a single call, the `rootFolder` or `projectPath` argument is checked first, then the `IJ_MCP_SERVER_PROJECT_PATH` header.
@@ -170,8 +152,10 @@ One project's `Clear` does not remove those calls.
 - Internal APIs can break when the Rider version changes.
   Check in particular the `McpServerConnectionAddressProvider` reflection, the `LineBookmarkProvider` reflection, `loadBuildEvent` and `prepareSerializers`, and the `events.bin` format in the build event storage.
   Also check `SolutionConfigurationManager` and the `McpCallInfo` and session-handler reflection `batch_call` uses to read the session tool list.
-- Tool description strings are also documentation.
-  When behavior changes, update the `@McpDescription` strings in code and the README together.
+- The original source for tool usage, calling examples, and argument descriptions is the tool descriptions and `inputSchema` returned by MCP `tools/list`.
+  When behavior changes, update the `@McpDescription` strings in code.
+  The README lists only tool names and purposes, and changes with them only when a name or purpose changes.
+  Do not copy tool usage into the documents.
 - Bump the plugin version on every build.
   Change `version` in `build.gradle.kts`.
   Match the current version written in README ko/en in the same change.
@@ -228,4 +212,3 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
   That line's project may be inferred from the first step's arguments, while the `[batch]` step lines stay with the parent call's project.
   If the two projects differ, one batch's log can appear split.
 - Keep Rider UI terms in English in Korean documents, such as tool window.
-- Show calling conventions by example.

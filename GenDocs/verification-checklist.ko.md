@@ -32,7 +32,7 @@
 - [ ] `gradle buildPlugin`이 성공했다.
 - [ ] 결과 zip 안 jar의 `META-INF/plugin.xml` 버전이 새 버전인지 확인했다.
 - [ ] 하드코딩된 경로, 포트, 주소가 코드와 문서에 새로 생기지 않았는지 검색했다.
-- [ ] 도구 동작을 바꿨으면 코드 안의 `@McpDescription`과 README를 함께 고쳤다.
+- [ ] 도구 동작을 바꿨으면 코드 안의 `@McpDescription`을 고쳤고, 도구 이름이나 목적이 바뀌면 README도 맞췄다.
 
 설치와 실행:
 

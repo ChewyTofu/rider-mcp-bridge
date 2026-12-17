@@ -32,7 +32,7 @@ Code changes and build:
 - [ ] `gradle buildPlugin` succeeded.
 - [ ] Checked that `META-INF/plugin.xml` inside the jar in the artifact zip shows the new version.
 - [ ] Searched code and documents for newly introduced hardcoded paths, ports, and addresses.
-- [ ] If tool behavior changed, updated the `@McpDescription` strings in code and the README together.
+- [ ] If tool behavior changed, updated the `@McpDescription` strings in code, and matched the README when a tool name or purpose changed.
 
 Install and runtime:
 

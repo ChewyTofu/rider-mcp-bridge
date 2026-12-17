@@ -45,7 +45,7 @@ In short:
 
 - There is one relay proxy per Rider instance, and its actual port comes from that instance's state file.
 - Projects are not separated by port, so built-in tools pick the target with `rootFolder` or a header and this plugin's tools pick it with `projectPath`.
-- `batch_call` runs only the tools exposed in the session, in order, and stops at the first failure by default.
+- `batch_call` runs only the tools exposed in the session, in order.
 - `MCP Log` is separated per project and shows single calls and `batch_call` steps in that project's tool window.
 - Tool execution permissions follow the Windows account Rider runs under.
 
@@ -68,127 +68,41 @@ For this PC's connection setup, see the [local connection log](https://github.co
 
 ## Features
 
-| Tool                                                                              | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `get_build_diagnostics(projectPath?)`                                             | Latest build result per project as JSON.<br>Includes status, kind, operation, log file, events (message, code, file, line, column), and output.<br>Omitting `projectPath` returns the most recent diagnostics                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `open_at_line(filePath, line, column?, projectPath?)`                             | Opens a file and moves the caret to the 1-based line/column.<br>Omitting `column` means column 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `bookmark_add(listName, filePath, line, description?, projectPath?)`              | Adds a line bookmark to a named bookmark list, creating the list if needed.<br>Visible in Rider's Bookmarks tool window                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `bookmark_remove(listName?, filePath, line, projectPath?)`                        | Removes a bookmark. Empty `listName` searches all lists                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `bookmark_update(listName, filePath, line, description?, newLine?, projectPath?)` | Changes a bookmark's description, optionally moves it to `newLine` (omitted or 0 = keep).<br>Omitting `description` clears the description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `bookmark_list(listName?, projectPath?)`                                          | Lists bookmark lists and their bookmarks (file, line, description). Empty `listName` lists all                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `bookmark_list_remove(listName, projectPath?)`                                    | Removes a whole bookmark list including its bookmarks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `breakpoint_add(filePath, line, projectPath?)`                                    | Adds a line breakpoint, choosing the breakpoint type that can be placed there                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `breakpoint_remove(filePath, line, projectPath?)`                                 | Removes the line breakpoint at that position                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `breakpoint_list(projectPath?)`                                                   | Lists breakpoints with file, line, enabled state, type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `breakpoint_set_enabled(filePath, line, enabled, projectPath?)`                   | Enables/disables a breakpoint without removing it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `list_solution_configurations(projectPath?)`                                      | Lists the solution configurations and target platforms and the active pair as JSON.<br>Returns `project`, `active` (`configuration`, `platform`), and the `available` list                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `set_solution_configuration(configuration, platform?, projectPath?)`              | Switches the active solution configuration dropdown to the given configuration and returns the active pair after the switch as JSON.<br>Configuration and platform names match case-insensitively.<br>Omitting `platform` uses the only platform for that configuration when there is one, and otherwise keeps the current platform.<br>An unknown pair or ambiguous platform changes nothing and returns the available list as an error                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `list_run_configurations(projectPath?)`                                           | Returns the run configurations and the currently selected one as JSON.<br>Returns `project`, `selected`, and the `available` list, whose entries hold `name`, `type`, and `selected`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `select_run_configuration(name, projectPath?)`                                    | Switches the selected run configuration in the toolbar dropdown to the given name without executing it, and returns the selection after the switch as JSON.<br>The name matches case-insensitively.<br>An unknown or ambiguous name changes nothing and returns the available list as an error                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `batch_call(calls, stopOnError?, timeoutSeconds?, maxTextCharsPerCall?, maxTotalTextChars?)`| Runs several MCP tool calls in order in one request and returns all results together as JSON.<br>`calls` is a JSON array string like `[{"tool":"name","arguments":{...}}]`; only tools exposed in this session (built-in, extension, and this plugin) can be called.<br>The tool name may be the short name or the fully qualified name, and an ambiguous short name returns an error.<br>A tool turned off in Exposed Tools is not in the session list, so it cannot run through a batch call either.<br>By default the batch stops at the first failed step and later calls are not executed; continuing requires explicitly passing `stopOnError=false`.<br>Each step may carry an `expect` condition (`contains`, `notContains`, or `jsonField` with an optional `equals`); a mismatch counts as that step failing.<br>The result includes `stoppedAt` and `notExecuted`.<br>Passing `timeoutSeconds` limits the whole batch rather than each step; on expiry the running step is canceled, descendant processes started during that step (such as a terminal command) are killed, and only then is the result returned.<br>In-process work that ignores cancellation is reported with `stillRunning=true`, and descendant processes that could not be killed appear in `survivingProcesses` |
-| `proxy_start(port?)` / `proxy_stop()` / `proxy_status()`                          | Starts/stops/reports the relay proxy.<br>`proxy_start` returns `port=<number>`, and omitting `port` assigns a free port automatically.<br>`proxy_status` returns whether it is running, its port, and `instance`, `account`, `pid`, and `target`.<br>`proxy_stop` also disconnects the agent's own MCP connection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+The original source for tool usage, calling examples, and argument descriptions is the tool descriptions and `inputSchema` returned by MCP `tools/list`.
+This document lists only tool names and purposes.
 
-All line numbers are 1-based.
-`filePath` may be absolute or relative to the project root.
-`projectPath` selects the target project when several are open.
-The built-in MCP routing `rootFolder` (or the `IJ_MCP_SERVER_PROJECT_PATH` header) must be given as well; passing only one returns an error asking to specify the project.
-Matching uses the base path, ignoring slash direction/case/trailing slash, or the project name.
-
-The editor tools and the solution and run configuration tools use the single open project when `projectPath` is omitted and only one project is open.
-With several projects open, they return the open project list as an error instead of guessing.
-`get_build_diagnostics` is the exception.
-Omitting it returns the most recent diagnostics across projects.
-If the named project has no diagnostics, it returns JSON with an `error` entry.
+| Tool                                          | What it does                                                  |
+|-----------------------------------------------|---------------------------------------------------------------|
+| `get_build_diagnostics`                       | Returns the latest build diagnostics per project.             |
+| `open_at_line`                                | Opens a file and moves the caret to the given position.       |
+| `bookmark_add`                                | Adds a line bookmark to a named list.                         |
+| `bookmark_remove`                             | Removes a bookmark.                                           |
+| `bookmark_update`                             | Changes a bookmark's description or position.                 |
+| `bookmark_list`                               | Lists bookmark lists and their bookmarks.                     |
+| `bookmark_list_remove`                        | Removes a whole bookmark list.                                |
+| `breakpoint_add`                              | Adds a line breakpoint.                                       |
+| `breakpoint_remove`                           | Removes a line breakpoint.                                    |
+| `breakpoint_list`                             | Lists breakpoints.                                            |
+| `breakpoint_set_enabled`                      | Enables or disables a breakpoint.                             |
+| `list_solution_configurations`                | Lists the solution configurations and the active pair.        |
+| `set_solution_configuration`                  | Switches the active solution configuration.                   |
+| `list_run_configurations`                     | Lists the run configurations and the current selection.       |
+| `select_run_configuration`                    | Switches the selected run configuration without executing it. |
+| `batch_call`                                  | Runs several MCP tool calls in order in one request.          |
+| `proxy_start` / `proxy_stop` / `proxy_status` | Starts or stops the relay proxy, or reports its status.       |
 
 The built-in `build_solution_start` has no configuration argument.
-To build with a specific configuration, switch the active configuration first.
-Use `set_solution_configuration`, then start the build.
-For example, after `set_solution_configuration("Debug Editor", "Win64")`, the next build uses that configuration.
+Building with a specific configuration requires switching the active configuration first, which is why the solution configuration tools exist.
+Some editor tools and `get_build_diagnostics` return errors as normal results rather than error responses.
+A `batch_call` step can therefore be marked successful, so check the result directly.
 
-Batch calls run one at a time in array order.
-For example, switching the configuration and starting a build can be sent together:
-
-```json
-[
-  {"tool": "set_solution_configuration", "arguments": {"configuration": "Debug Editor", "platform": "Win64"}},
-  {"tool": "build_solution_start", "arguments": {}}
-]
-```
-
-If a step's `arguments` contain `projectPath`, that project is used for that step.
-Otherwise the step inherits the project set by the `IJ_MCP_SERVER_PROJECT_PATH` header on the `batch_call` request.
-A tool turned off in Exposed Tools is not in the session's exposed tool list.
-So it cannot run through a batch call either.
-If a short tool name matches several tools, that is an ambiguity error, and the fully qualified name must be used.
-
-Stopping at the failed step is the default.
-The result shows where it stopped in `stoppedAt` and which steps never ran in `notExecuted`.
-Pass `stopOnError=false` explicitly to continue after failures.
-A step whose tool returns an error is also marked as failed.
-Giving `set_solution_configuration` an unknown configuration is one such case.
-Expected results per step go in `expect`.
-For example, `{"tool": "proxy_status", "arguments": {}, "expect": {"contains": "running"}}` fails that step when the result does not contain `running`.
-`jsonField` finds a value in the result JSON by a dotted path such as `a.b.0.c`.
-With `equals`, the value must equal it.
-Without `equals`, only the presence of the path is checked.
-For example, attach this `expect` to a step.
-
-```json
-{"jsonField": "active.configuration", "equals": "Debug Editor"}
-```
-Errors from the solution and run configuration tools, such as an unknown name, come back as error responses, so that step fails.
-Some editor tools and `get_build_diagnostics` return errors as a string or as `error` JSON.
-For such steps, check the failure directly with an `expect` such as `notContains`.
-`batch_call` itself cannot be nested.
-
-Progress is shown large in the `MCP Log` tab of the **MCP Bridge** plugin's tool window, separate from the proxy connection tab.
-The format and colors match the Windows-MCP server console log.
-A batch is wrapped in magenta border lines with a `[batch #id]` label, step lines are indented, the timestamp is dim, start `>>` is cyan, completion `OK` is green, failure `FAIL` is red, and skipped `WARN` is yellow, with markers in bold.
-Arguments are delimited as `key="value"` joined by ` | `, and long values are truncated for display.
-Single calls are logged in the same tab with a cyan `[tool]` label.
-A `batch_call` through the relay is also logged as a `[tool]` line, and its steps are logged as `[batch #id]` lines.
-The relay proxy records each `tools/call` request, so Rider built-in tools and this plugin's tools are both included.
-Calls made directly to the internal MCP port bypass the proxy and are not logged.
-Logs are separated per project.
-Each project's tool window shows only that project's calls.
-Only the latest 500 lines per project are kept in memory, and nothing is written to a file.
-The `Clear` button empties only that project's log and leaves other projects' logs intact.
-A single call's project is decided by its `rootFolder` or `projectPath` argument first, then by the request header.
-`batch_call` step logs stay with the parent call's project.
-Calls whose project cannot be determined are shown in every project's tool window.
-One project's `Clear` does not remove those calls.
+Progress is shown in the separate `MCP Log` tab of the **MCP Bridge** plugin's tool window.
+Single calls and `batch_call` steps are separated per project.
+Calls made directly to the internal MCP port, bypassing the relay, are not logged.
 
 Below is the MCP Log tab after a real `batch_call`.
-Single calls appear as `[tool]` lines, and batch steps appear as `[batch #id]` lines inside the magenta border.
 
 ![MCP Log tab of the MCP Bridge tool window](GenDocs/images/mcp-log.png)
-
-The whole-batch time limit goes in `timeoutSeconds`.
-It is not measured per step; it is judged by the time elapsed since the batch started.
-For example, `batch_call(calls, timeoutSeconds=120)` keeps the whole batch within 120 seconds.
-The value must be finite, greater than 0, and at most 86400, and may be fractional.
-Omitting it runs without a time limit, as before.
-
-Text results have no size cap by default.
-Passing `maxTextCharsPerCall` or `maxTotalTextChars` caps text per step or across the batch, and capped steps are marked `truncated=true`.
-A capped `structuredContent` is returned as `structuredText` instead.
-
-When the limit expires, cancellation is requested for the running step.
-Work running as a subprocess, such as a terminal command, is actually killed:
-descendant processes of Rider that started during that step are terminated before the result is returned.
-Because the kill is confirmed first, the result can come back a few seconds after the limit.
-Killed processes are listed in that step's `killedProcesses` with pid and executable path.
-Descendant processes that survived the kill appear in `survivingProcesses` in the same form.
-Later steps are not executed even with `stopOnError=false`, and appear in `notExecuted`.
-The overall result shows `timedOut=true`, the step it stopped at in `stoppedAt`, and the actual elapsed time in `elapsedSeconds`.
-
-In-process work that ignores cancellation cannot be forced to stop.
-In that case the step reports `cancelled=false` and `stillRunning=true`.
-The result is returned, and the work may keep running in the background.
-If descendant processes could not be checked, that is reported as `stillRunningPossible=true` as well.
-A process that detached itself from Rider's process tree cannot be found, so it can escape the kill.
-Conversely, a helper process Rider happened to start during the step can become a kill candidate.
-That is why the killed list is reported as-is in the result.
 
 ## Usage
 
@@ -304,25 +218,14 @@ It does not guess a port that might belong to another instance.
 The **MCP Bridge** plugin's tool window shows that instance's identifier, account, and pid.
 It also shows the signal and state file names, the watched folders, and the relay target.
 
-### Calling tools
+### Calling-tool cautions
 
-- Built-in Rider tools use the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header to select the project.
-  The `rootFolder` value must match an open project path.
-  This plugin's editor tools and solution and run configuration tools use `projectPath` for the same purpose.
-  Omitting it uses the single open project when only one is open.
-  With several open, the open project list comes back as an error.
-
-- `get_build_diagnostics(projectPath?)` returns diagnostics per project; omitting it returns the most recent diagnostics.
-  `proxy_start` / `proxy_stop` / `proxy_status` have no project argument.
-  The proxy is one per Rider instance.
-  The `batch_call` call's own project is set by its `rootFolder` argument or the request header.
-  A step uses its `arguments` `projectPath` when present and otherwise inherits the parent call's project.
-- After starting a build (`build_solution_start`), call `get_build_diagnostics(projectPath)` for the actual compiler errors.
-
-- `proxy_start(port)` / `proxy_stop()` / `proxy_status()` work only while already connected (i.e. the proxy is running).
-  They are for restart/status, not for initial connection.
-  `proxy_stop()` disconnects the agent's own MCP connection.
-  Restart via the start signal file.
+For tool usage, calling examples, and argument descriptions, see the tool descriptions and `inputSchema` from MCP `tools/list`.
+After starting a build, check the build diagnostics for the actual compiler errors.
+`proxy_start`, `proxy_stop`, and `proxy_status` work only while already connected.
+They are for restart and status, not for initial connection.
+`proxy_stop` disconnects the agent's own MCP connection.
+Restart via the start signal file.
 
 ## Documentation
 
