@@ -20,7 +20,10 @@
 - 설치할 플러그인 버전
 
 Rider 인스턴스와 프로젝트를 섞지 않습니다.
-프록시와 신호·상태 파일은 인스턴스마다 하나입니다.
+프록시는 인스턴스마다 하나입니다.
+상태 파일은 논리적으로 인스턴스당 하나입니다.
+신호 폴더가 `auto`이면 같은 파일명·같은 내용의 사본이 열린 프로젝트 폴더마다 놓이고, 폴더를 지정하면 그 폴더에만 놓입니다.
+프로젝트별 상태가 아니며, 전체 프로젝트 목록은 `project=` 줄에 들어갑니다.
 빌드 진단과 편집 도구는 프로젝트마다 구분합니다.
 빌드됨, 설치됨, 실행 중, 검증됨을 따로 보고합니다.
 
@@ -86,9 +89,11 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
    `/stream`이며 `/mcp`가 아닙니다.
 8. 헤더는 `IJ_MCP_SERVER_PROJECT_PATH: <project base path>` 형식입니다.
    값은 상태 파일의 `project=` 줄에서 가져옵니다.
-9. 도구 목록에 이 플러그인의 도구 19개가 전부 보이는지 확인합니다.
-   `get_build_diagnostics`, `open_at_line`, `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`, `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`, `breakpoint_list`, `breakpoint_set_enabled`, `list_solution_configurations`, `set_solution_configuration`, `list_run_configurations`, `select_run_configuration`, `batch_call`, `proxy_start`, `proxy_stop`, `proxy_status`입니다.
+9. 도구 목록에 README 도구 표의 도구가 전부 보이는지 표와 대조합니다.
+   도구 목록의 원본은 README 도구 표 하나입니다.
 10. `proxy_status()` 결과의 인스턴스, 계정, pid가 대상과 맞는지 확인합니다.
+    `Expect: 100-continue` 헤더를 붙인 호출이 `502` 없이 헤더 없는 호출과 같은 결과를 내는지도 확인합니다.
+    이것은 `batch_call`의 `expect` 인자와 다른 것입니다.
 11. 중계 포트가 신뢰할 수 있는 네트워크에서만 닿는지 확인합니다.
     중계는 인증이 없으므로 포트에 닿으면 누구나 Rider 계정 권한으로 도구를 호출할 수 있습니다.
 
@@ -119,7 +124,7 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 
 Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 
-1. 인스턴스마다 상태 파일이 따로 생기는지 확인합니다.
+1. 인스턴스마다 상태 파일이 따로 생기는지, 같은 인스턴스의 사본끼리 내용이 같은지 확인합니다.
 2. 한쪽 시작 신호가 다른 쪽 프록시를 켜지 않는지 확인합니다.
 3. 각 프록시가 자기 Rider의 도구 목록을 반환하는지 확인합니다.
 4. 한쪽을 중지해도 다른 쪽 상태 파일의 `port=`가 그대로인지 확인합니다.

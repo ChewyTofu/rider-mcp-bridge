@@ -32,7 +32,7 @@
 - [ ] `gradle buildPlugin`이 성공했다.
 - [ ] 결과 zip 안 jar의 `META-INF/plugin.xml` 버전이 새 버전인지 확인했다.
 - [ ] 하드코딩된 경로, 포트, 주소가 코드와 문서에 새로 생기지 않았는지 검색했다.
-- [ ] 도구 동작을 바꿨으면 코드 안의 `@McpDescription`을 고쳤고, 도구 이름이나 목적이 바뀌면 README도 맞췄다.
+- [ ] 도구 동작을 바꿨으면 코드 안의 `@McpDescription`을 고쳤고, 도구 이름이나 목적이 바뀌면 README 도구 표와 검증 절차의 참조도 맞췄다.
 
 설치와 실행:
 
@@ -40,7 +40,10 @@
 - [ ] 프로젝트를 열고 **MCP Bridge** tool window에서 인스턴스 식별자를 확인했다.
 - [ ] 상태 파일의 `account=`, `pid=`, `project=`가 대상 인스턴스와 맞는지 확인했다.
 - [ ] 시작 신호 파일로 프록시를 시작하고 상태 파일의 `port=`가 숫자가 됐는지 확인했다.
-- [ ] 도구 목록에 이 플러그인의 도구가 보이는지 확인했다.
+- [ ] **brave mode**가 꺼져 있는지 확인했다.
+- [ ] 도구 목록에 README 도구 표의 도구가 전부 보이는지 확인했다.
+- [ ] `proxy_status()` 결과의 인스턴스, 계정, pid가 대상과 맞는지 확인했다.
+- [ ] `Expect: 100-continue` 헤더를 붙인 호출이 `502` 없이 동작하는지 확인했다(`batch_call`의 `expect`와 다름).
 - [ ] 중지 신호 파일로 프록시를 멈추고 `port=stopped`가 됐는지 확인했다.
 - [ ] 인증 없는 중계 포트가 신뢰할 수 있는 네트워크에서만 닿는지 확인했다.
 
@@ -54,6 +57,8 @@
 - [ ] 실행 구성을 선택하고 원래 선택으로 복원했으며, 선택만으로 실행되지 않는지 확인했다.
 - [ ] 없는 실행 구성 이름이나 모호한 이름에서는 오류가 오고 선택이 바뀌지 않는지 확인했다.
 - [ ] `batch_call`의 순서, 실패 중단, `stopOnError=false`, `expect` 불일치를 확인했다.
+- [ ] `batch_call` 텍스트 제한과 `truncated` 표시, 잘못된 `timeoutSeconds` 거부, 중첩과 모호한 짧은 이름 거부를 확인했다.
+- [ ] 식별자 없는 옛 신호 파일은 한 인스턴스만 가져가고, `instance=<id>` 줄이 있으면 그 인스턴스만 가져가는지 확인했다.
 - [ ] `batch_call` 시간 초과의 `timedOut`, `stillRunning`, `killedProcesses`, `survivingProcesses`를 확인했다.
 - [ ] Exposed Tools에서 꺼진 도구가 `batch_call`로 실행되지 않는지 확인했다.
 - [ ] tool window 별도 `MCP Log` 탭이 WindowsMcpCs 서버 콘솔과 같은 형식·색감인지, 단독 호출(내장 도구 포함)과 묶음 단계, 인자 구분을 확인했다.

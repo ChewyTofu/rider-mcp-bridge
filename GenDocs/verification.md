@@ -20,7 +20,10 @@ Before verification, write down the following by name.
 - The plugin version to install
 
 Do not mix up a Rider instance and a project.
-The proxy and the signal and state files are one per instance.
+The proxy is one per instance.
+The state file is logically one per instance.
+With the signal folder set to `auto`, copies with the same file name and content are placed in each open project folder; with a folder specified, it is placed only there.
+It is not per-project state, and the full project list is in the `project=` lines.
 Build diagnostics and editor tools are separated per project.
 Report built, installed, running, and verified separately.
 
@@ -86,9 +89,11 @@ If a path is set, it appears in that folder.
    It is `/stream`, not `/mcp`.
 8. The header has the form `IJ_MCP_SERVER_PROJECT_PATH: <project base path>`.
    Take the value from a `project=` line in the state file.
-9. Check that the tool list shows all 19 of this plugin's tools.
-   They are `get_build_diagnostics`, `open_at_line`, `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`, `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`, `breakpoint_list`, `breakpoint_set_enabled`, `list_solution_configurations`, `set_solution_configuration`, `list_run_configurations`, `select_run_configuration`, `batch_call`, `proxy_start`, `proxy_stop`, and `proxy_status`.
+9. Compare the tool list against the README tool table and check that every tool in the table appears.
+   The README tool table is the single source for the tool list.
 10. Check that the instance, account, and pid in the `proxy_status()` result match the target.
+    Also check that a call carrying an `Expect: 100-continue` header returns the same result as one without it, with no `502`.
+    This is different from the `batch_call` `expect` argument.
 11. Check that the relay port is reachable only from a trusted network.
     The relay has no authentication, so anyone who can reach the port can call tools with the Rider account's permissions.
 
@@ -119,7 +124,7 @@ For editor tools, check the following.
 
 With two or more Rider instances running, check the following.
 
-1. A separate state file appears per instance.
+1. A separate state file appears per instance, and copies of the same instance have identical content.
 2. One side's start signal does not turn on the other side's proxy.
 3. Each proxy returns its own Rider's tool list.
 4. Stopping one side leaves the other side's state file `port=` unchanged.

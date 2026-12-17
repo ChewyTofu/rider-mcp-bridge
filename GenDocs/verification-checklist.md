@@ -32,7 +32,7 @@ Code changes and build:
 - [ ] `gradle buildPlugin` succeeded.
 - [ ] Checked that `META-INF/plugin.xml` inside the jar in the artifact zip shows the new version.
 - [ ] Searched code and documents for newly introduced hardcoded paths, ports, and addresses.
-- [ ] If tool behavior changed, updated the `@McpDescription` strings in code, and matched the README when a tool name or purpose changed.
+- [ ] If tool behavior changed, updated the `@McpDescription` strings in code, and matched the README tool table and the verification procedure references when a tool name or purpose changed.
 
 Install and runtime:
 
@@ -40,7 +40,10 @@ Install and runtime:
 - [ ] Opened a project and checked the instance identifier in the **MCP Bridge** tool window.
 - [ ] Checked that the state file's `account=`, `pid=`, and `project=` match the target instance.
 - [ ] Started the proxy with the start signal file and checked that the state file's `port=` became a number.
-- [ ] Checked that this plugin's tools appear in the tool list.
+- [ ] Checked that **brave mode** is off.
+- [ ] Checked that every tool in the README tool table appears in the tool list.
+- [ ] Checked that the instance, account, and pid in the `proxy_status()` result match the target.
+- [ ] Checked that a call carrying an `Expect: 100-continue` header works with no `502` (different from the `batch_call` `expect`).
 - [ ] Stopped the proxy with the stop signal file and checked that the state file became `port=stopped`.
 - [ ] Checked that the unauthenticated relay port is reachable only from a trusted network.
 
@@ -54,6 +57,8 @@ Feature scope:
 - [ ] Selected a run configuration and restored the original selection, and checked that selecting alone does not execute it.
 - [ ] Checked that an unknown or ambiguous run configuration name returns an error and leaves the selection unchanged.
 - [ ] Checked `batch_call` ordering, stopping on failure, `stopOnError=false`, and `expect` mismatches.
+- [ ] Checked `batch_call` text limits and the `truncated` marker, rejection of invalid `timeoutSeconds`, and rejection of nesting and ambiguous short names.
+- [ ] Checked that only one instance claims a legacy signal file without an identifier, and that one with an `instance=<id>` line is claimed only by that instance.
 - [ ] Checked `batch_call` timeout reporting: `timedOut`, `stillRunning`, `killedProcesses`, and `survivingProcesses`.
 - [ ] Checked that a tool turned off in Exposed Tools does not run through `batch_call`.
 - [ ] Checked that the separate `MCP Log` tab of the tool window matches the WindowsMcpCs server console format and colors, including single calls (built-in tools included), batch steps, and argument delimiting.

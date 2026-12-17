@@ -61,7 +61,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `BuildDiagnosticsToolset.kt`      | `get_build_diagnostics`, `proxy_start`, `proxy_stop`, `proxy_status` 도구                                                                                                                                                                                                                                                      |
 | `BuildNotifyListener.kt`          | Rider 빌드 세션을 구독해 진단 이벤트를 수집                                                                                                                                                                                                                                                                                    |
 | `BuildNotifyStartup.kt`           | 프로젝트가 열릴 때 신호 감시자를 시작                                                                                                                                                                                                                                                                                          |
-| `LinkedSolutionsStartup.kt`         | 프로젝트 루트 `linked-solutions.txt` 목록의 다른 솔루션을 별도 창으로 함께 연다. 목록이 없으면 아무것도 하지 않는다 |
+| `LinkedSolutionsStartup.kt`         | 프로젝트 루트 `linked-solutions.txt` 목록의 다른 솔루션을 별도 창으로 함께 연다. 목록이 없으면 아무것도 하지 않는다                                                                                                                                                                                                          |
 | `BuildNotifyToolWindow.kt`        | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 분리된 큰 `MCP Log` 탭(단독 호출과 `batch_call` 단계, 그 프로젝트만 지우는 Clear)                                                                                                                                                                                 |
 | `EditorToolset.kt`                | `open_at_line`, 북마크, 브레이크포인트 도구                                                                                                                                                                                                                                                                                    |
 | `McpProxy.kt`                     | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달하고, `tools/call` 단독 호출(내장 도구 포함)의 시작/완료/실패를 `McpCallLog`에 기록                                                                                                                                                                               |
@@ -75,7 +75,10 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 - Windows 계정과 에이전트는 다릅니다.
   Rider MCP 도구는 Rider를 실행한 Windows 계정의 권한으로 실행됩니다.
 - Rider 인스턴스와 그 안의 프로젝트는 다릅니다.
-  프록시와 신호·상태 파일은 인스턴스마다 하나입니다.
+  프록시는 인스턴스마다 하나입니다.
+  상태 파일은 논리적으로 인스턴스당 하나입니다.
+  신호 폴더가 `auto`이면 같은 파일명·같은 내용의 사본이 열린 프로젝트 폴더마다 놓이고, 폴더를 지정하면 그 폴더에만 놓입니다.
+  프로젝트별 상태가 아니며, 전체 프로젝트 목록은 `project=` 줄에 들어갑니다.
   빌드 진단과 편집 도구는 프로젝트마다 구분합니다.
 - 신호 파일과 상태 파일은 다릅니다.
   신호 파일은 시작·중지 명령이고, 상태 파일은 발견 정보와 현재 포트입니다.

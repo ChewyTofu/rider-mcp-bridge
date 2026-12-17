@@ -149,7 +149,7 @@ Copy that configuration with the **Copy HTTP Stream Config** button under *Setti
 For every request that arrives on its own port, the relay proxy asks Rider's MCP Server plugin for the current endpoint.
 Then it forwards the request.
 
-The agent can create signal files through Windows-MCP and check the port in the state file to connect.
+The agent can create signal files through a file-writing means (in this PC setup, the Windows-MCP server provided by WindowsMcpCs) and check the port in the state file to connect.
 
 `<instance> = <windows-account>-<profile hash>` (the profile hash is 8 characters)
 
@@ -198,8 +198,8 @@ Agent procedure
    Consider the `account=`, `pid=`, and `project=` information in the file.
 
 2. Create that instance's start signal file (its name is in the state file's `startSignal=` line).
-   Create it through Windows-MCP.
-   The account Windows-MCP runs under needs write access to that folder.
+   Create it through a file-writing means (in this PC setup, the WindowsMcpCs server).
+   The account that server runs under needs write access to that folder.
 
 3. Wait about 2 seconds (the watcher polls every 1 second).
    Then read the same state file again and check that `port=` is now a number.
@@ -217,7 +217,10 @@ The legacy signal names without an identifier are also consumed, for compatibili
 A legacy signal with an `instance=<id>` line in its content is claimed only by that instance.
 Without that line, the first instance to claim it consumes it.
 Use the identifier-bearing signal names for new work.
-Each instance writes only its own single state file, so instances do not overwrite each other's state files.
+The state file is logically one per instance.
+With the signal folder set to `auto`, copies with the same file name and content are placed in each open project folder; with a folder specified, it is placed only there.
+It is not per-project state, and the full project list is in the `project=` lines.
+Instances do not overwrite each other's state files.
 Each instance's relay forwards to its own Rider's MCP endpoint, read from that Rider at request time.
 If that endpoint cannot be read, the relay returns `502`.
 It does not guess a port that might belong to another instance.
