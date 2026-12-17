@@ -40,7 +40,7 @@ Workaround: The visible argument name is `targetProjectPath`.
 To select a project, pass the target project's base path as `targetProjectPath`.
 The old name `projectPath` is still accepted as an alias, so existing callers using that name keep working.
 
-## Calls with an `Expect: 100-continue` header return `502`
+## Calls with an `Expect: 100-continue` header used to return `502`
 
 Symptom: Only calls carrying an `Expect: 100-continue` header are dropped by the relay proxy with `502`.
 Calls without the header work on the same instance and port.

@@ -40,7 +40,7 @@ Rider 자체의 Markdown 검사 문제는 muse-local-setup-log의 [Rider 문제 
 프로젝트를 지정할 때는 `targetProjectPath`에 대상 프로젝트의 베이스 경로를 넣습니다.
 옛 이름 `projectPath`도 별칭으로 계속 받으므로, 이미 그 이름으로 호출하는 쪽은 그대로 동작합니다.
 
-## `Expect: 100-continue` 헤더를 붙이면 `502`가 옴
+## `Expect: 100-continue` 헤더에서 `502`가 오던 문제
 
 증상: `Expect: 100-continue` 헤더를 붙인 호출만 중계 프록시에서 `502`로 끊깁니다.
 헤더 없는 호출은 같은 인스턴스와 포트에서 정상 동작합니다.
