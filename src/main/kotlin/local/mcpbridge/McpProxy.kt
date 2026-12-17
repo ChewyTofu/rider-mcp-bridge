@@ -203,10 +203,13 @@ object McpProxy {
                 // Rider MCP Server는 localhost가 아닌 Host/Origin/Referer를 거부한다(실측 403).
                 // Host는 전달하지 않아 HttpClient가 대상 URI 기준으로 다시 붙이고,
                 // Origin/Referer는 대상 엔드포인트 기준으로 다시 쓴다.
+                // Expect와 Upgrade는 연결 단위 헤더라 본문을 이미 읽은 중계에서는
+                // 전달하면 내부 서버가 502로 끊으므로 빼고 보낸다.
                 exchange.requestHeaders.forEach { (k, v) ->
                     when {
                         k.equals("host", true) || k.equals("content-length", true) ||
-                            k.equals("connection", true) -> {}
+                            k.equals("connection", true) || k.equals("expect", true) ||
+                            k.equals("upgrade", true) -> {}
                         k.equals("origin", true) -> builder.header(k, base)
                         k.equals("referer", true) -> builder.header(k, "$base/")
                         else -> v.forEach { builder.header(k, it) }

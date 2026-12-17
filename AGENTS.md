@@ -119,6 +119,8 @@ Use the identifier-bearing names for new work.
 For every incoming request, the relay proxy asks the Rider MCP Server plugin for the current internal endpoint.
 If that endpoint cannot be read, the proxy returns `502` instead of guessing a port that might belong to another instance.
 Because Rider rejects non-localhost values, the proxy does not forward Host, and it rewrites Origin and Referer to the target endpoint.
+It also does not forward the connection-level Expect and Upgrade headers.
+Forwarding Expect after the body has already been read makes the internal server drop the request with `502`.
 An empty Relay port is assigned automatically.
 There is no input field for the internal MCP port.
 

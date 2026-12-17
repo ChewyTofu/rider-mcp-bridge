@@ -10,7 +10,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 1.0.0입니다.
+현재 플러그인 버전은 1.0.1입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
 ## 전체 그림
@@ -139,6 +139,7 @@ Rider MCP Server는 localhost에서만 접근할 수 있습니다.
 신뢰할 수 있는 네트워크 안에서만 열고 방화벽으로 닿는 범위를 제한하십시오.
 Rider가 localhost가 아닌 값을 거부하므로 요청의 Host는 전달하지 않습니다.
 Origin과 Referer는 대상 엔드포인트 기준으로 다시 씁니다.
+연결 단위 헤더인 Expect와 Upgrade는 전달하지 않습니다.
 
 Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 수 있습니다.
 그 설정은 Rider의 *Settings | AI | MCP Server*의 **Copy HTTP Stream Config** 버튼으로 복사합니다.
