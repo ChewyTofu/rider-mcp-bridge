@@ -10,7 +10,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 0.3.9.
+The current plugin version is 0.3.10.
 The source of the version is `version` in `build.gradle.kts`.
 
 ## Overview
@@ -136,6 +136,8 @@ The state file is deleted when Rider exits.
 
 Rider's MCP Server is reachable only from localhost.
 The relay proxy forwards external MCP requests to Rider's local endpoint.
+The relay proxy listens on all network interfaces without authentication, so anyone who can reach the port can call tools with the Rider account's permissions.
+Expose it only on a trusted network and limit reachability with the firewall.
 Because Rider rejects non-localhost values, the request's Host is not forwarded.
 Origin and Referer are rewritten to the target endpoint.
 
@@ -180,8 +182,10 @@ If `pid=` is not alive, the file is an invalid leftover from a force-killed Ride
 ### Agent
 
 One endpoint serves every open project; projects are not distinguished by port.
-Built-in tools select the project per request with the `IJ_MCP_SERVER_PROJECT_PATH` header.
-This plugin's editing tools use the `projectPath` argument.
+Built-in tools select the project with the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header.
+This plugin's tools select the project with the `projectPath` argument.
+When several projects are open, pass both the routing `rootFolder` (or the header) and the selecting `projectPath`.
+`projectPath` does not appear in the tool schema, but passing it still works.
 
 Agent procedure
 

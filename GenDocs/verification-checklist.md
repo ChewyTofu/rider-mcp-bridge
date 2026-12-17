@@ -42,6 +42,7 @@ Install and runtime:
 - [ ] Started the proxy with the start signal file and checked that the state file's `port=` became a number.
 - [ ] Checked that this plugin's tools appear in the tool list.
 - [ ] Stopped the proxy with the stop signal file and checked that the state file became `port=stopped`.
+- [ ] Checked that the unauthenticated relay port is reachable only from a trusted network.
 
 Feature scope:
 

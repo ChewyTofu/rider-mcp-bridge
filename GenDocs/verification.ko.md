@@ -89,6 +89,8 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 9. 도구 목록에 이 플러그인의 도구 19개가 전부 보이는지 확인합니다.
    `get_build_diagnostics`, `open_at_line`, `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`, `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`, `breakpoint_list`, `breakpoint_set_enabled`, `list_solution_configurations`, `set_solution_configuration`, `list_run_configurations`, `select_run_configuration`, `batch_call`, `proxy_start`, `proxy_stop`, `proxy_status`입니다.
 10. `proxy_status()` 결과의 인스턴스, 계정, pid가 대상과 맞는지 확인합니다.
+11. 중계 포트가 신뢰할 수 있는 네트워크에서만 닿는지 확인합니다.
+    중계는 인증이 없으므로 포트에 닿으면 누구나 Rider 계정 권한으로 도구를 호출할 수 있습니다.
 
 중지할 때는 `stopSignal=` 이름으로 중지 신호 파일을 만듭니다.
 약 2초 뒤 상태 파일이 `port=stopped`인지 확인합니다.
@@ -102,7 +104,8 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 1. 각 프로젝트를 빌드합니다.
 2. `get_build_diagnostics(projectPath)`를 프로젝트마다 호출합니다.
 3. 각 결과가 자기 프로젝트의 상태와 이벤트를 담는지 확인합니다.
-4. `projectPath`를 생략하면 가장 최근 진단이 오는지 확인합니다.
+4. `projectPath`를 생략하면 가장 최근 기록이 오는지 확인합니다.
+   프로젝트를 연 직후에는 빌드가 아닌 `plugin-loaded` 기록일 수 있습니다.
 5. 진단이 없는 프로젝트를 지정하면 `error` JSON이 오는지 확인합니다.
 
 편집 도구는 다음을 확인합니다.

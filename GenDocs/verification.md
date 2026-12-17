@@ -89,6 +89,8 @@ If a path is set, it appears in that folder.
 9. Check that the tool list shows all 19 of this plugin's tools.
    They are `get_build_diagnostics`, `open_at_line`, `bookmark_add`, `bookmark_remove`, `bookmark_update`, `bookmark_list`, `bookmark_list_remove`, `breakpoint_add`, `breakpoint_remove`, `breakpoint_list`, `breakpoint_set_enabled`, `list_solution_configurations`, `set_solution_configuration`, `list_run_configurations`, `select_run_configuration`, `batch_call`, `proxy_start`, `proxy_stop`, and `proxy_status`.
 10. Check that the instance, account, and pid in the `proxy_status()` result match the target.
+11. Check that the relay port is reachable only from a trusted network.
+    The relay has no authentication, so anyone who can reach the port can call tools with the Rider account's permissions.
 
 To stop, create the stop signal file with the `stopSignal=` name.
 After about 2 seconds, check that the state file says `port=stopped`.
@@ -102,7 +104,8 @@ With two projects open, check the following separately.
 1. Build each project.
 2. Call `get_build_diagnostics(projectPath)` for each project.
 3. Check that each result holds its own project's status and events.
-4. Check that omitting `projectPath` returns the most recent diagnostics.
+4. Check that omitting `projectPath` returns the most recent record.
+   Right after a project opens it can be a `plugin-loaded` record rather than a build.
 5. Check that naming a project with no diagnostics returns `error` JSON.
 
 For editor tools, check the following.

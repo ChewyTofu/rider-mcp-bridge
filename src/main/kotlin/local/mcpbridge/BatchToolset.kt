@@ -329,31 +329,25 @@ class BatchToolset : McpToolset {
 
     @McpToolAnnotation(name = "batch_call")
     @McpDescription(
-        "Runs several MCP tool calls in order in one request and returns all results together as JSON. " +
-            "calls is a JSON array string: [{\"tool\":\"tool_name\",\"arguments\":{...}}, ...]. " +
-            "Any tool exposed in this session can be called (built-in, extension, and this plugin's tools); " +
-            "tool may be the short name or the fully qualified name. batch_call itself cannot be nested. " +
-            "Calls run sequentially in array order. By default the batch stops at the first failed step " +
-            "and later calls are not executed; pass stopOnError=false explicitly to continue after failures. " +
-            "Each step may carry an expect object checked against its result; a mismatch counts as that step failing: " +
-            "{\"contains\":\"substring\"}, {\"notContains\":\"substring\"}, or {\"jsonField\":\"a.b.0.c\",\"equals\":<value>}. " +
-            "timeoutSeconds optionally limits the whole batch (not per step), measured from the start; " +
-            "it must be finite, greater than 0, and at most 86400, and may be fractional. " +
-            "When it expires, the running step is cancelled and descendant processes started during that step " +
-            "(for example a terminal command) are killed before the result is returned, " +
-            "which can take a few seconds past the limit; later steps are not executed even with stopOnError=false. " +
-            "In-process work that ignores cancellation cannot be forced to stop: then the step reports " +
-            "cancelled=false and stillRunning=true. " +
-            "Text results have no size cap by default. Optional maxTextCharsPerCall and " +
-            "maxTotalTextChars (positive integers) cap text per step and across the batch; " +
-            "omitted means unlimited, and capped steps are marked truncated=true (a capped " +
-            "structuredContent is returned as structuredText instead). " +
-            "Progress (batch start, each step with its arguments, completion and failures) is shown in the " +
-            "MCP Log tab of that project's MCP Bridge tool window (logs are separated per project), " +
-            "in the same format as the Windows-MCP console log. " +
-            "Returns JSON: {stopOnError, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, timedOut, elapsedSeconds, stoppedAt (step index or null), " +
-            "results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?," +
-            "killedProcesses?,survivingProcesses?,truncated?,content,structuredContent?,structuredText?}], notExecuted:[indices]}."
+        "Runs several MCP tool calls in order in one request and returns all results together as a JSON string. " +
+        "calls is a JSON array string; each step is {\"tool\":\"tool_name\",\"arguments\":{...},\"expect\":{...}} with arguments and expect optional (aliases \"name\" for tool and \"args\" for arguments are also accepted). " +
+        "Example: batch_call(calls='[{\"tool\":\"list_solution_configurations\",\"arguments\":{}},{\"tool\":\"proxy_status\",\"arguments\":{},\"expect\":{\"contains\":\"running\"}}]'). " +
+        "Any tool exposed in this session can be called (built-in, extension, and this plugin's tools); a tool turned off in Exposed Tools cannot be revived here. " +
+        "tool may be the short name or the fully qualified name; an ambiguous short name fails that step and lists the fully qualified names. batch_call itself cannot be nested. " +
+        "A step's arguments.projectPath or arguments.rootFolder selects that step's project (base path or project name); without either, the step inherits the parent batch_call call's project, so set the parent routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header, or per-step projectPath, when several projects are open. " +
+        "Calls run sequentially in array order. By default the batch stops at the first failed step and later calls are not executed; pass stopOnError=false explicitly to continue after failures. " +
+        "A step fails when its tool returns an MCP error, the tool is missing or ambiguous, nesting is attempted, or its expect check mismatches. Tools that return errors as normal text (this plugin's editor tools and get_build_diagnostics) do not fail the step by themselves; check them with expect. " +
+        "expect may combine contains and notContains (substrings of the result text plus structuredContent) and jsonField (a dotted path such as a.b.0.c into structuredContent, or into the result text parsed as JSON) with an optional equals value; equals without jsonField is ignored, and unknown expect keys are ignored. " +
+        "timeoutSeconds optionally limits the whole batch (not per step), measured from the start; it must be finite, greater than 0, and at most 86400, and may be fractional. " +
+        "When it expires, the running step is cancelled and Rider descendant processes that appeared during that step (for example a terminal command) are killed before the result is returned, which can take a few seconds past the limit; later steps are not executed even with stopOnError=false. " +
+        "Limits of that kill: a process that detached from Rider's process tree cannot be found, and an unrelated Rider helper process started during the step may be killed instead, which is why killedProcesses and survivingProcesses are reported. " +
+        "In-process work that ignores cancellation cannot be forced to stop: then the step reports cancelled=false and stillRunning=true, and it may keep running in the background. " +
+        "stillRunningPossible=true means the step may still be running, including when descendant processes could not be checked at all. " +
+        "Text results have no size cap by default. Optional maxTextCharsPerCall and maxTotalTextChars (positive integers) cap text per step and across the batch, counting result text, error text, and structuredContent; omitted means unlimited. " +
+        "Capped steps are marked truncated=true, a truncation marker is appended (so a capped text can exceed the cap by the marker), and structuredContent that no longer fits is returned as structuredText instead. Non-text content items are returned as their string form in content. " +
+        "Invalid calls JSON, a non-array calls value, an invalid timeoutSeconds or text cap, or a missing session return a JSON string with a top-level error field as a normal result, not an MCP error; check for that field. " +
+        "Progress (batch start, each step with its arguments, completion and failures) is shown in the MCP Log tab of that project's MCP Bridge tool window (logs are separated per project), in the same format as the Windows-MCP console log. " +
+        "Returns JSON: {stopOnError, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, timedOut, elapsedSeconds, stoppedAt (step index or null), error? (validation failures only), results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?,killedProcesses?,survivingProcesses?,truncated?,content,structuredContent?,structuredText?}], notExecuted:[indices]}."
     )
     suspend fun batch_call(
         calls: String,

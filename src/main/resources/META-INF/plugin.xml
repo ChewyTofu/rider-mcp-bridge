@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>local.rider-mcp-bridge</id>
     <name>Rider MCP Bridge</name>
-    <version>0.3.9</version>
+    <version>0.3.10</version>
     <vendor>local</vendor>
     <description><![CDATA[Exposes Rider build diagnostics, editor tools (open at line, bookmarks, breakpoints), solution and run configuration tools, and batch_call as MCP tools, and provides an MCP relay proxy with a tool window. Local use only; uses Rider internal APIs.]]></description>
     <depends>com.intellij.modules.platform</depends>

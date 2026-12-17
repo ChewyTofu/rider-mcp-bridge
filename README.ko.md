@@ -10,7 +10,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 0.3.9입니다.
+현재 플러그인 버전은 0.3.10입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
 ## 전체 그림
@@ -136,6 +136,8 @@ Stop 버튼을 누르면 포트가 닫히고 상태 파일은 `port=stopped`로 
 
 Rider MCP Server는 localhost에서만 접근할 수 있습니다.
 중계 프록시는 외부 MCP 요청을 Rider의 로컬 엔드포인트로 전달합니다.
+중계 프록시는 모든 네트워크 인터페이스에서 인증 없이 열리므로, 포트에 닿을 수 있는 누구나 Rider 계정 권한으로 도구를 호출할 수 있습니다.
+신뢰할 수 있는 네트워크 안에서만 열고 방화벽으로 닿는 범위를 제한하십시오.
 Rider가 localhost가 아닌 값을 거부하므로 요청의 Host는 전달하지 않습니다.
 Origin과 Referer는 대상 엔드포인트 기준으로 다시 씁니다.
 
@@ -180,8 +182,10 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 ### 에이전트
 
 엔드포인트 하나가 열려 있는 모든 프로젝트를 담당하며 프로젝트는 포트로 구분되지 않습니다.
-내장 도구는 요청마다 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
-이 플러그인의 편집 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
+내장 도구는 `rootFolder` 인자나 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
+이 플러그인의 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
+프로젝트가 여러 개 열려 있으면 라우팅용 `rootFolder`(또는 헤더)와 선택용 `projectPath`를 둘 다 줘야 합니다.
+`projectPath`는 도구 스키마에 보이지 않지만 인자로 주면 동작합니다.
 
 에이전트 절차
 

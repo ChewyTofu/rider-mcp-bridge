@@ -91,7 +91,7 @@ class EditorToolset : McpToolset {
         }
     }
     @McpTool(name = "open_at_line")
-    @McpDescription("Opens a file in the editor and moves the caret to the given 1-based line and column. filePath may be absolute or relative to the project root. projectPath selects the target project when several are open; if omitted and several are open, returns the open project list as an error.")
+    @McpDescription("Opens a file in the editor, focuses it, and moves the caret to the given 1-based line and column (column defaults to 1; values below 1 are treated as 1). Example: open_at_line(filePath='README.md', line=10, column=1). filePath may be absolute or relative to the project root. Returns 'opened <path> at <line>:<column>', or an error string as a normal result (not an MCP error) when the project or file is not found. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun open_at_line(filePath: String, line: Int, column: Int? = null, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val vf = resolve(project, filePath) ?: return@onEdt "file not found: $filePath"
@@ -101,7 +101,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "bookmark_add")
-    @McpDescription("Adds a line bookmark to the named bookmark list (group), creating the list if needed. Visible in Rider's Bookmarks tool window. line is 1-based.")
+    @McpDescription("Adds a line bookmark to the named bookmark list (group), creating the list if needed; visible in Rider's Bookmarks tool window. Example: bookmark_add(listName='review', filePath='src/Main.kt', line=10, description='check this'). line is 1-based. filePath may be absolute or relative to the project root. description is optional; if the bookmark already exists and a non-blank description is given, its description is updated. Returns a confirmation or an error string as a normal result. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun bookmark_add(listName: String, filePath: String, line: Int, description: String? = null, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val vf = resolve(project, filePath) ?: return@onEdt "file not found: $filePath"
@@ -115,7 +115,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "bookmark_remove")
-    @McpDescription("Removes the line bookmark at filePath:line from the named list. Empty listName searches all lists. line is 1-based.")
+    @McpDescription("Removes the first matching line bookmark at filePath:line (1-based) from the named list. Example: bookmark_remove(listName='review', filePath='src/Main.kt', line=10). Omit listName or pass an empty string to search all lists. filePath may be absolute or relative to the project root. Returns a confirmation naming the list it was removed from, or an error string as a normal result. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun bookmark_remove(listName: String? = null, filePath: String, line: Int, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val (group, bookmark) = findBookmark(project, listName ?: "", filePath, line)
@@ -125,7 +125,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "bookmark_update")
-    @McpDescription("Updates a bookmark's description, and optionally moves it to newLine (1-based, 0 = keep). Identified by listName + filePath + line.")
+    @McpDescription("Updates the bookmark identified by listName + filePath + line (1-based), and optionally moves it to newLine. Example: bookmark_update(listName='review', filePath='src/Main.kt', line=10, description='new note', newLine=12). Omitting description or passing a blank one clears the description, including when moving. Omit newLine or pass 0 or a negative value to keep the line. filePath may be absolute or relative to the project root. Warning: when moving, the old bookmark is removed before the new one is created, so a creation failure loses the bookmark. Returns a confirmation or an error string as a normal result. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun bookmark_update(listName: String, filePath: String, line: Int, description: String? = null, newLine: Int? = null, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val (group, bookmark) = findBookmark(project, listName ?: "", filePath, line)
@@ -145,7 +145,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "bookmark_list")
-    @McpDescription("Lists bookmark lists (groups) and their bookmarks with file, 1-based line and description. Empty listName lists all.")
+    @McpDescription("Lists bookmark lists (groups) and their bookmarks as text: list name and count, then file, 1-based line, and description per bookmark. Example: bookmark_list(listName='review'). Omit listName or pass an empty string to list all lists; an unknown listName returns 'no bookmark lists'. Non-line bookmarks show line -1. Errors are returned as normal-result strings. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun bookmark_list(listName: String? = null, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val manager = BookmarksManager.getInstance(project) ?: return@onEdt "bookmarks not available"
@@ -160,7 +160,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "bookmark_list_remove")
-    @McpDescription("Removes an entire bookmark list (group) by name, including its bookmarks.")
+    @McpDescription("Removes an entire bookmark list (group) by name, including all its bookmarks; this cannot be undone through this tool. Example: bookmark_list_remove(listName='review'). Returns a confirmation, or an error string as a normal result when the list or project is not found. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun bookmark_list_remove(listName: String, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val manager = BookmarksManager.getInstance(project) ?: return@onEdt "bookmarks not available"
@@ -170,7 +170,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "breakpoint_add")
-    @McpDescription("Adds a line breakpoint at filePath:line (1-based), choosing the breakpoint type that can be placed there.")
+    @McpDescription("Adds a line breakpoint at filePath:line (1-based), choosing the first breakpoint type that can be placed there. Example: breakpoint_add(filePath='src/Main.kt', line=10). filePath may be absolute or relative to the project root. If a line breakpoint already exists there, returns that instead of adding another. Returns a confirmation with the breakpoint type, or an error string as a normal result. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun breakpoint_add(filePath: String, line: Int, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val vf = resolve(project, filePath) ?: return@onEdt "file not found: $filePath"
@@ -190,7 +190,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "breakpoint_remove")
-    @McpDescription("Removes the line breakpoint at filePath:line (1-based).")
+    @McpDescription("Removes the line breakpoint at filePath:line (1-based). Example: breakpoint_remove(filePath='src/Main.kt', line=10). filePath may be absolute or relative to the project root. Returns a confirmation, or an error string as a normal result when no such breakpoint, file, or project is found. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun breakpoint_remove(filePath: String, line: Int, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val vf = resolve(project, filePath) ?: return@onEdt "file not found: $filePath"
@@ -203,7 +203,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "breakpoint_list")
-    @McpDescription("Lists all breakpoints with file, 1-based line, enabled state and type.")
+    @McpDescription("Lists all breakpoints as text, one per line: line breakpoints as file, 1-based line, enabled state, and type; other breakpoint kinds in a shorter type/enabled/source form. Example: breakpoint_list(). Returns 'no breakpoints' when there are none; errors are normal-result strings. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun breakpoint_list(projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val manager = XDebuggerManager.getInstance(project).breakpointManager
@@ -215,7 +215,7 @@ class EditorToolset : McpToolset {
     }
 
     @McpTool(name = "breakpoint_set_enabled")
-    @McpDescription("Enables or disables the line breakpoint at filePath:line (1-based) without removing it.")
+    @McpDescription("Enables (enabled=true) or disables (enabled=false) the line breakpoint at filePath:line (1-based) without removing it. Example: breakpoint_set_enabled(filePath='src/Main.kt', line=10, enabled=false). filePath may be absolute or relative to the project root. Returns a confirmation, or an error string as a normal result. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun breakpoint_set_enabled(filePath: String, line: Int, enabled: Boolean, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: ""); if (project == null) return@onEdt err
         val vf = resolve(project, filePath) ?: return@onEdt "file not found: $filePath"

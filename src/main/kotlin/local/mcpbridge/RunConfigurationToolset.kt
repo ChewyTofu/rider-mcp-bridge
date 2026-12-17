@@ -64,7 +64,7 @@ class RunConfigurationToolset : McpToolset {
     }
 
     @McpTool(name = "list_run_configurations")
-    @McpDescription("Lists the run configurations of the open project and which one is selected in the toolbar dropdown. Returns JSON: project, selected (name or null), available [{name, type, selected}]. projectPath selects the target project when several are open.")
+    @McpDescription("Lists the run configurations of the open project and which one is selected in the toolbar dropdown. Example: list_run_configurations(). Returns a JSON string: project, selected (name or null), available [{name, type, selected}] sorted by name. Errors are MCP errors. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun list_run_configurations(projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: "")
         if (project == null) throw McpExpectedError(err)
@@ -72,7 +72,7 @@ class RunConfigurationToolset : McpToolset {
     }
 
     @McpTool(name = "select_run_configuration")
-    @McpDescription("Selects the given run configuration in the toolbar dropdown without executing it, e.g. 'UtauTwoMassTestRelease'. The name must match an entry from list_run_configurations (case-insensitive); an unknown or ambiguous name returns an error listing the available names and changes nothing. projectPath selects the target project when several are open. Returns JSON with the selected configuration after the switch.")
+    @McpDescription("Selects the given run configuration in the toolbar dropdown without executing it. Example: select_run_configuration(name='Release'), using a name from list_run_configurations. The name matches case-insensitively; an unknown name returns an MCP error listing the available names, and a name shared by several configurations returns an ambiguous-name error listing their types; either way nothing changes. Returns a JSON string with project, selected name after the switch, and available configurations. projectPath selects the target project when several are open; it may be missing from inputSchema, but pass it anyway (example projectPath='C:/path/to/project'). It matches an open project's base path (slash direction, case, and trailing slash ignored) or project name. Omit it only when one project is open; with several open, omitting it returns an error listing the open projects, and the MCP routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header may also be required.")
     fun select_run_configuration(name: String, projectPath: String? = null): String = onEdt {
         val (project, err) = resolveProject(projectPath ?: "")
         if (project == null) throw McpExpectedError(err)
