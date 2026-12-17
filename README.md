@@ -101,6 +101,16 @@ The `--project` value fills in `targetProjectPath` when the arguments do not car
 With several projects open, built-in tools may also require `rootFolder` in the arguments.
 The source for per-tool arguments is the tool descriptions and `inputSchema` from `list-tools`.
 
+A fresh-clone build was verified on 2026-12-18 by cloning the local
+repository into a temporary folder.
+The clone had no `bin`, `obj`, or executable files, and the client build
+above succeeded, producing the executable at the documented path.
+That executable's `list-tools`, using the state file and the same-PC host,
+returned 166 tools, and the clone's git working tree stayed clean after
+the build.
+This check is not evidence that the plugin is installed or that a new
+version is in effect.
+
 ## Features
 
 The original source for tool usage, calling examples, and argument descriptions is the tool descriptions and `inputSchema` returned by MCP `tools/list`.
