@@ -57,9 +57,8 @@ This assumes three plugins are used.
 2. MCP Server Extension (`com.github.tropin.rider-mcp`) — Rider-specific `rider_*` tools
 3. rider-mcp-bridge (this plugin) — relay proxy and additional tools
 
-Specific features the built-in tools do not support have to be implemented as a plugin that uses internal APIs.
-Number 2 is probably a plugin someone made for that reason.
-Number 3 implements features for personal needs that 1 and 2 did not satisfy.
+Features the built-in tools do not support are implemented as a plugin that uses internal APIs.
+This plugin implements features for personal needs that 1 and 2 did not satisfy.
 
 ## Connection
 

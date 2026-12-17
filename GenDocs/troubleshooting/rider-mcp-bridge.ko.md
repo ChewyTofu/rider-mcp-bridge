@@ -9,7 +9,6 @@
 확인된 증상의 원인과 우회 방법만 적습니다.
 빌드, 설치, 실행 확인 절차는 [검증 절차](../verification.ko.md)에 있습니다.
 Rider 자체의 Markdown 검사 문제는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.
-창 캡처 문제는 Windows-MCP 저장소의 [문제 해결](https://github.com/ChewyTofu/Windows-MCP/blob/main/.github/GenDocs/troubleshooting/windows-mcp.ko.md)을 따릅니다.
 
 | 증상                                                         | 먼저 확인할 것                                                                                                                                     |
 |--------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
