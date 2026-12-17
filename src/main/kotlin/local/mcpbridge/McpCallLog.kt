@@ -98,7 +98,7 @@ object McpCallLog {
 
     /** 인자 객체에서 대상 프로젝트 키를 뽑는다. 없으면 null이다. */
     fun projectKeyFromArguments(arguments: JsonObject): String? {
-        for (key in listOf("rootFolder", "projectPath")) {
+        for (key in listOf("targetProjectPath", "rootFolder", "projectPath")) {
             val value = (arguments[key] as? JsonPrimitive)?.contentOrNull
             normalizeProjectKey(value)?.let { return it }
         }

@@ -1,11 +1,16 @@
 package local.mcpbridge
+import com.intellij.mcpserver.McpExpectedError
 import com.intellij.mcpserver.McpToolset
 import com.intellij.mcpserver.annotations.McpDescription
 import com.intellij.mcpserver.annotations.McpTool
 class BuildDiagnosticsToolset : McpToolset {
     @McpTool(name = "get_build_diagnostics")
-    @McpDescription("Returns the latest recorded build diagnostics as a JSON string. Example: get_build_diagnostics(projectPath='C:/path/to/project'). Fields: status, kind, operation, project, projectPath, logFileName, eventsStoragePath, storageText, refs, timestamp, events [{kind, message, code, filePath, line, column}], outputs. projectPath may be missing from inputSchema, but pass it anyway; it matches a recorded project base path (slash direction, case, and trailing slash ignored), a project name, or a unique trailing path segment. Omit projectPath for the most recently recorded entry across projects, which may be a plugin-loaded entry after a project opens rather than a build; before anything is recorded it returns {}. An unknown or ambiguous projectPath returns {\"error\": ...} as a normal result, not an MCP error, so batch_call steps must check the text (for example expect notContains '\"error\"').")
-    fun get_build_diagnostics(projectPath: String? = null): String = BuildDiagnosticsStore.get(projectPath)
+    @McpDescription("Returns the latest recorded build diagnostics as a JSON string. Example: get_build_diagnostics(targetProjectPath='C:/path/to/project'). Fields: status, kind, operation, project, projectPath, logFileName, eventsStoragePath, storageText, refs, timestamp, events [{kind, message, code, filePath, line, column}], outputs. targetProjectPath matches a recorded project base path (slash direction, case, and trailing slash ignored), a project name, or a unique trailing path segment. The legacy projectPath argument is also accepted as an alias, but the MCP framework reserves that name for routing and may strip it from the served inputSchema when the project is already known, so prefer targetProjectPath. Omit both for the most recently recorded build entry across projects; plugin startup does not record an entry, and before any build is recorded it returns {}. An unknown or ambiguous project, or a project with no recorded build yet, returns an MCP error.")
+    fun get_build_diagnostics(targetProjectPath: String? = null, projectPath: String? = null): String {
+        val wanted = targetProjectPath ?: projectPath
+        return BuildDiagnosticsStore.get(wanted)
+            ?: throw McpExpectedError("no build diagnostics recorded for project: $wanted (unknown, ambiguous, or no build recorded yet; pass the exact project base path)")
+    }
 
     @McpTool(name = "proxy_start")
     @McpDescription("Starts the MCP relay proxy and returns 'port=<relay port>', updating this instance's state file. Example: proxy_start() for an automatic free port, or proxy_start(port=0) for the same; pass a specific port only when needed. If the proxy is already running, returns its current port and ignores the given port. The relay listens on all network interfaces without authentication, so anyone who can reach the port can call MCP tools with the Rider account's permissions; keep it on a trusted network only. If the proxy is stopped this tool is unreachable; use the start signal file instead.")

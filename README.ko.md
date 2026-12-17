@@ -10,7 +10,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 0.3.10입니다.
+현재 플러그인 버전은 0.3.11입니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
 ## 전체 그림
@@ -44,7 +44,7 @@ flowchart LR
 한눈 요약은 다음과 같습니다.
 
 - 중계 프록시는 Rider 인스턴스마다 하나이며, 실제 포트는 그 인스턴스의 상태 파일에서 확인합니다.
-- 프로젝트는 포트로 구분되지 않으므로, 내장 도구는 `rootFolder`나 헤더로, 이 플러그인 도구는 `projectPath`로 대상을 고릅니다.
+- 프로젝트는 포트로 구분되지 않으므로, 내장 도구는 `rootFolder`나 헤더로, 이 플러그인 도구는 `targetProjectPath`로 대상을 고릅니다.
 - `batch_call`은 세션에 노출된 도구만 순서대로 실행합니다.
 - `MCP Log`는 프로젝트별로 분리되어 단독 호출과 `batch_call` 단계를 그 프로젝트의 tool window에 보여줍니다.
 - 도구 실행 권한은 Rider를 실행한 Windows 계정을 따릅니다.
@@ -92,8 +92,8 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 
 내장 `build_solution_start`에는 구성 인자가 없습니다.
 특정 구성으로 빌드하려면 빌드 전에 활성 구성을 먼저 교체해야 하며, 그래서 솔루션 구성 도구를 만들었습니다.
-일부 편집 도구와 `get_build_diagnostics`는 오류를 오류 응답이 아니라 정상 결과로 반환합니다.
-그래서 `batch_call` 단계가 성공으로 표시될 수 있으니 결과를 직접 확인해야 합니다.
+이 플러그인 도구의 실패는 오류 응답으로 반환됩니다.
+그래서 `batch_call` 단계 실패 판정도 그대로 맞습니다.
 
 실행 과정은 **MCP Bridge** 플러그인의 tool window에서 분리된 `MCP Log` 탭에 표시됩니다.
 단독 호출과 `batch_call` 단계가 프로젝트별로 분리되어 보입니다.
@@ -182,9 +182,10 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
 엔드포인트 하나가 열려 있는 모든 프로젝트를 담당하며 프로젝트는 포트로 구분되지 않습니다.
 내장 도구는 `rootFolder` 인자나 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
-이 플러그인의 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
-프로젝트가 여러 개 열려 있으면 라우팅용 `rootFolder`(또는 헤더)와 선택용 `projectPath`를 둘 다 줘야 합니다.
-`projectPath`는 도구 스키마에 보이지 않지만 인자로 주면 동작합니다.
+이 플러그인의 도구는 `targetProjectPath` 인자로 프로젝트를 고릅니다.
+프로젝트가 여러 개 열려 있으면 라우팅용 `rootFolder`(또는 헤더)와 선택용 `targetProjectPath`를 둘 다 줘야 합니다.
+옛 `projectPath` 인자도 별칭으로 받지만, 그 이름은 MCP 프레임워크가 라우팅용으로 예약해 프로젝트를 이미 아는 세션에서는 도구 스키마에서 지워질 수 있습니다.
+그래서 스키마에 보이는 `targetProjectPath`를 씁니다.
 
 에이전트 절차
 

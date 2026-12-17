@@ -249,7 +249,8 @@ class BatchToolset : McpToolset {
 
     /** 하위 호출 인자에 projectPath/rootFolder가 있으면 그 프로젝트로, 없으면 부모 호출의 프로젝트를 쓴다. */
     private fun resolveProject(parent: McpCallInfo, args: JsonObject): Project? {
-        val wanted = (args["projectPath"] as? JsonPrimitive)?.contentOrNull
+        val wanted = (args["targetProjectPath"] as? JsonPrimitive)?.contentOrNull
+            ?: (args["projectPath"] as? JsonPrimitive)?.contentOrNull
             ?: (args["rootFolder"] as? JsonPrimitive)?.contentOrNull
         if (wanted.isNullOrBlank()) return parent.project
         val open = ProjectManager.getInstance().openProjects.filter { !it.isDisposed }
@@ -334,9 +335,9 @@ class BatchToolset : McpToolset {
         "Example: batch_call(calls='[{\"tool\":\"list_solution_configurations\",\"arguments\":{}},{\"tool\":\"proxy_status\",\"arguments\":{},\"expect\":{\"contains\":\"running\"}}]'). " +
         "Any tool exposed in this session can be called (built-in, extension, and this plugin's tools); a tool turned off in Exposed Tools cannot be revived here. " +
         "tool may be the short name or the fully qualified name; an ambiguous short name fails that step and lists the fully qualified names. batch_call itself cannot be nested. " +
-        "A step's arguments.projectPath or arguments.rootFolder selects that step's project (base path or project name); without either, the step inherits the parent batch_call call's project, so set the parent routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header, or per-step projectPath, when several projects are open. " +
+        "A step's arguments.targetProjectPath (or its legacy alias projectPath) or arguments.rootFolder selects that step's project (base path or project name); without any of them, the step inherits the parent batch_call call's project, so set the parent routing rootFolder argument or IJ_MCP_SERVER_PROJECT_PATH header, or per-step targetProjectPath, when several projects are open. " +
         "Calls run sequentially in array order. By default the batch stops at the first failed step and later calls are not executed; pass stopOnError=false explicitly to continue after failures. " +
-        "A step fails when its tool returns an MCP error, the tool is missing or ambiguous, nesting is attempted, or its expect check mismatches. Tools that return errors as normal text (this plugin's editor tools and get_build_diagnostics) do not fail the step by themselves; check them with expect. " +
+        "A step fails when its tool returns an MCP error, the tool is missing or ambiguous, nesting is attempted, or its expect check mismatches. Tools that return errors as normal text do not fail the step by themselves; check those with expect. This plugin's own tools return MCP errors on failure, so their steps fail without expect. " +
         "expect may combine contains and notContains (substrings of the result text plus structuredContent) and jsonField (a dotted path such as a.b.0.c into structuredContent, or into the result text parsed as JSON) with an optional equals value; equals without jsonField is ignored, and unknown expect keys are ignored. " +
         "timeoutSeconds optionally limits the whole batch (not per step), measured from the start; it must be finite, greater than 0, and at most 86400, and may be fractional. " +
         "When it expires, the running step is cancelled and Rider descendant processes that appeared during that step (for example a terminal command) are killed before the result is returned, which can take a few seconds past the limit; later steps are not executed even with stopOnError=false. " +
@@ -345,9 +346,9 @@ class BatchToolset : McpToolset {
         "stillRunningPossible=true means the step may still be running, including when descendant processes could not be checked at all. " +
         "Text results have no size cap by default. Optional maxTextCharsPerCall and maxTotalTextChars (positive integers) cap text per step and across the batch, counting result text, error text, and structuredContent; omitted means unlimited. " +
         "Capped steps are marked truncated=true, a truncation marker is appended (so a capped text can exceed the cap by the marker), and structuredContent that no longer fits is returned as structuredText instead. Non-text content items are returned as their string form in content. " +
-        "Invalid calls JSON, a non-array calls value, an invalid timeoutSeconds or text cap, or a missing session return a JSON string with a top-level error field as a normal result, not an MCP error; check for that field. " +
+        "Invalid calls JSON, a non-array calls value, an invalid timeoutSeconds or text cap, a missing call context, or an unavailable session tool list fail the whole batch_call with an MCP error before any step runs. " +
         "Progress (batch start, each step with its arguments, completion and failures) is shown in the MCP Log tab of that project's MCP Bridge tool window (logs are separated per project), in the same format as the Windows-MCP console log. " +
-        "Returns JSON: {stopOnError, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, timedOut, elapsedSeconds, stoppedAt (step index or null), error? (validation failures only), results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?,killedProcesses?,survivingProcesses?,truncated?,content,structuredContent?,structuredText?}], notExecuted:[indices]}."
+        "Returns JSON: {stopOnError, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, timedOut, elapsedSeconds, stoppedAt (step index or null), results:[{index,tool,ok,error?,timedOut?,cancelled?,stillRunning?,stillRunningPossible?,killedProcesses?,survivingProcesses?,truncated?,content,structuredContent?,structuredText?}], notExecuted:[indices]}."
     )
     suspend fun batch_call(
         calls: String,
@@ -399,12 +400,12 @@ class BatchToolset : McpToolset {
             Json.parseToJsonElement(calls)
         } catch (e: Exception) {
             logBatchFailure("calls is not valid JSON: ${e.message}")
-            return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "calls is not valid JSON: ${e.message}", emptyList(), emptyList(), elapsedSeconds())
+            throw McpExpectedError("calls is not valid JSON: ${e.message}")
         }
         val steps = (parsed as? JsonArray)
             ?: run {
                 logBatchFailure("calls must be a JSON array of {tool, arguments}")
-                return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "calls must be a JSON array of {tool, arguments}", emptyList(), emptyList(), elapsedSeconds())
+                throw McpExpectedError("calls must be a JSON array of {tool, arguments}")
             }
 
         if (timeoutSeconds != null &&
@@ -413,10 +414,8 @@ class BatchToolset : McpToolset {
             logBatchFailure(
                 "timeoutSeconds must be finite, greater than 0, and at most $MAX_TIMEOUT_SECONDS: $timeoutSeconds"
             )
-            return errorJson(
-                stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null,
-                "timeoutSeconds must be finite, greater than 0, and at most $MAX_TIMEOUT_SECONDS: $timeoutSeconds",
-                emptyList(), steps.indices.toList(), elapsedSeconds(),
+            throw McpExpectedError(
+                "timeoutSeconds must be finite, greater than 0, and at most $MAX_TIMEOUT_SECONDS: $timeoutSeconds"
             )
         }
         for ((name, limit) in listOf(
@@ -425,11 +424,7 @@ class BatchToolset : McpToolset {
         )) {
             if (limit != null && limit <= 0) {
                 logBatchFailure("$name must be a positive integer number of characters: $limit")
-                return errorJson(
-                    stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null,
-                    "$name must be a positive integer number of characters: $limit",
-                    emptyList(), steps.indices.toList(), elapsedSeconds(),
-                )
+                throw McpExpectedError("$name must be a positive integer number of characters: $limit")
             }
         }
         val deadline: Duration? = timeoutSeconds?.seconds
@@ -437,7 +432,7 @@ class BatchToolset : McpToolset {
         val parent = coroutineContext[McpCallAdditionalDataElement.Key]?.additionalData
             ?: run {
                 logBatchFailure("no MCP call context; batch_call must be called through the MCP server")
-                return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "no MCP call context; batch_call must be called through the MCP server", emptyList(), steps.indices.toList(), elapsedSeconds())
+                throw McpExpectedError("no MCP call context; batch_call must be called through the MCP server")
             }
         batchProjectKey = McpCallLog.normalizeProjectKey(parent.project?.basePath ?: parent.project?.name)
             ?: batchProjectKey
@@ -445,7 +440,7 @@ class BatchToolset : McpToolset {
             sessionTools(parent)
         } catch (e: Exception) {
             logBatchFailure("cannot list session tools: ${e.message}")
-            return errorJson(stop, timeoutSeconds, maxTextCharsPerCall, maxTotalTextChars, null, "cannot list session tools: ${e.message}", emptyList(), steps.indices.toList(), elapsedSeconds())
+            throw McpExpectedError("cannot list session tools: ${e.message}")
         }
 
         logBatchStart(
@@ -776,26 +771,4 @@ class BatchToolset : McpToolset {
         }
     }
 
-    private fun errorJson(
-        stop: Boolean,
-        timeoutSeconds: Double?,
-        maxTextCharsPerCall: Int?,
-        maxTotalTextChars: Int?,
-        stoppedAt: Int?,
-        message: String,
-        results: List<JsonObject>,
-        notExecuted: List<Int>,
-        elapsedSeconds: Double,
-    ): String = buildJsonObject {
-        put("stopOnError", stop)
-        put("timeoutSeconds", timeoutSecondsJson(timeoutSeconds))
-        put("maxTextCharsPerCall", maxTextCharsPerCall?.let { JsonPrimitive(it) } ?: JsonNull)
-        put("maxTotalTextChars", maxTotalTextChars?.let { JsonPrimitive(it) } ?: JsonNull)
-        put("timedOut", false)
-        put("elapsedSeconds", elapsedSeconds)
-        put("stoppedAt", stoppedAt?.let { JsonPrimitive(it) } ?: JsonNull)
-        put("error", message)
-        put("results", JsonArray(results))
-        put("notExecuted", buildJsonArray { notExecuted.forEach { add(JsonPrimitive(it)) } })
-    }.toString()
 }

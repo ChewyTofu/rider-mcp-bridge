@@ -10,7 +10,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 0.3.10.
+The current plugin version is 0.3.11.
 The source of the version is `version` in `build.gradle.kts`.
 
 ## Overview
@@ -44,7 +44,7 @@ flowchart LR
 In short:
 
 - There is one relay proxy per Rider instance, and its actual port comes from that instance's state file.
-- Projects are not separated by port, so built-in tools pick the target with `rootFolder` or a header and this plugin's tools pick it with `projectPath`.
+- Projects are not separated by port, so built-in tools pick the target with `rootFolder` or a header and this plugin's tools pick it with `targetProjectPath`.
 - `batch_call` runs only the tools exposed in the session, in order.
 - `MCP Log` is separated per project and shows single calls and `batch_call` steps in that project's tool window.
 - Tool execution permissions follow the Windows account Rider runs under.
@@ -92,8 +92,8 @@ This document lists only tool names and purposes.
 
 The built-in `build_solution_start` has no configuration argument.
 Building with a specific configuration requires switching the active configuration first, which is why the solution configuration tools exist.
-Some editor tools and `get_build_diagnostics` return errors as normal results rather than error responses.
-A `batch_call` step can therefore be marked successful, so check the result directly.
+Failures of this plugin's tools are returned as error responses.
+`batch_call` step failure detection therefore matches directly.
 
 Progress is shown in the separate `MCP Log` tab of the **MCP Bridge** plugin's tool window.
 Single calls and `batch_call` steps are separated per project.
@@ -182,9 +182,10 @@ If `pid=` is not alive, the file is an invalid leftover from a force-killed Ride
 
 One endpoint serves every open project; projects are not distinguished by port.
 Built-in tools select the project with the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header.
-This plugin's tools select the project with the `projectPath` argument.
-When several projects are open, pass both the routing `rootFolder` (or the header) and the selecting `projectPath`.
-`projectPath` does not appear in the tool schema, but passing it still works.
+This plugin's tools select the project with the `targetProjectPath` argument.
+When several projects are open, pass both the routing `rootFolder` (or the header) and the selecting `targetProjectPath`.
+The legacy `projectPath` argument is also accepted as an alias, but the MCP framework reserves that name for routing and may strip it from the served tool schema when the project is already known.
+Use the schema-visible `targetProjectPath` instead.
 
 Agent procedure
 

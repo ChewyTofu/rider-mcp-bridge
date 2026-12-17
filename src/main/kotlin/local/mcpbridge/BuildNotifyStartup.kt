@@ -4,7 +4,7 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.startup.ProjectActivity
 
-/** 플러그인 로드 자체를 로그와 파일로 남기는 진단용. */
+/** 프로젝트가 열릴 때 신호 감시자를 시작한다. 빌드 진단 기록은 남기지 않는다. */
 class BuildNotifyStartup : ProjectActivity {
     init {
         LOG.warn("BuildNotifyStartup created")
@@ -13,7 +13,6 @@ class BuildNotifyStartup : ProjectActivity {
     override suspend fun execute(project: Project) {
         LOG.warn("BuildNotifyStartup.execute project=${project.name} basePath=${project.basePath}")
         ProxySignalWatcher.ensureStarted()
-        NotifyWriter.write(status = "plugin-loaded", kind = "postStartupActivity", operation = "")
     }
 
     companion object {

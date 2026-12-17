@@ -81,8 +81,8 @@ Each source file has this role.
   A state file holds discovery information and the current port.
 - A header and a tool argument are different things.
   Built-in tools select the project with the `rootFolder` argument or the `IJ_MCP_SERVER_PROJECT_PATH` header.
-  This plugin's tools select the project with the `projectPath` argument.
-  When several projects are open, plugin tools also need both the routing `rootFolder` (or the header) and the selecting `projectPath`.
+  This plugin's tools select the project with the `targetProjectPath` argument.
+  When several projects are open, plugin tools also need both the routing `rootFolder` (or the header) and the selecting `targetProjectPath`.
   Passing only one returns an error asking to specify the project.
 - A client configuration attaching the header automatically does not make a project the default.
   Do not describe it that way.
@@ -133,7 +133,7 @@ That keeps both direct calls and `batch_call` step-failure detection correct.
 A tool turned off in Exposed Tools is not in the session list, so a batch call cannot bypass that setting.
 
 The project for `MCP Log` is decided per call.
-For a single call, the `rootFolder` or `projectPath` argument is checked first, then the `IJ_MCP_SERVER_PROJECT_PATH` header.
+For a single call, the `targetProjectPath`, `rootFolder`, or `projectPath` argument is checked first, then the `IJ_MCP_SERVER_PROJECT_PATH` header.
 `batch_call` step logs stay with the parent call's project.
 Calls whose project cannot be determined appear in every project's tool window.
 One project's `Clear` does not remove those calls.
@@ -187,20 +187,19 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
 
 - `rootFolder` is the argument built-in tools use to select the project.
   Its value must match one of the state file's `project=` lines.
-  This plugin's tools use `projectPath` for the same purpose.
+  This plugin's tools use `targetProjectPath` for the same purpose.
 - `tools/wait_build_notify.py` waits for `.build-notify.json` to change.
   The current `NotifyWriter` does not write that file.
   It only puts diagnostics into the store.
   The old file-writing code remains uncalled.
   Do not wait for build completion with this script alone.
   Check build diagnostics with the `get_build_diagnostics` tool.
-- Omitting `projectPath` in `get_build_diagnostics` returns the most recent record, which right after a project opens can be a `plugin-loaded` record rather than a build.
-  Check `status` and `kind` to tell whether it is a build result.
-- Errors from the editor tools and `get_build_diagnostics` are not error responses.
-  The editor tools return an error string.
-  Diagnostics return `error` JSON as a normal result.
-  So in `batch_call`, such a step can be marked as successful.
-  Check the failure directly with an `expect` such as `notContains`.
+- Omitting the project argument in `get_build_diagnostics` returns the most recent build record.
+  Plugin startup does not record diagnostics, so before any build it returns an empty object.
+  An unknown or ambiguous project, or one with no recorded build, returns an error response.
+- All failures of this plugin's tools are error responses.
+  That covers the editor tools, `get_build_diagnostics`, and `batch_call`'s own validation failures.
+  `batch_call` step failure detection therefore matches directly.
 - `StartMcpProxyAction` and `StopMcpProxyAction` in `McpProxy.kt` are not registered in `plugin.xml`.
   `plugin.xml` has no `<actions>` entry at all, so they cannot be run from a menu.
   The proxy is actually started and stopped from the MCP Bridge tool window buttons, the `proxy_start` and `proxy_stop` tools, and the start and stop signal files.
@@ -209,9 +208,9 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
   Judge the installed version from the `plugin.xml` inside the build artifact.
 - `proxy_stop()` disconnects the agent's own MCP connection.
   Use the start signal file to start it again.
-- This plugin's `projectPath` argument does not appear in the tool schema.
-  Passing it still worked when checked with `list_solution_configurations` on 2026-12-16 and against the full tool list and `get_build_diagnostics` on 2026-12-17.
-  Do not conclude the argument does not exist just because the schema omits it.
+- The name `projectPath` is reserved by the MCP framework for routing.
+  When the session already knows the project, the framework strips that name from the served tool schema.
+  This plugin's project selector is therefore the schema-visible `targetProjectPath`, and the legacy `projectPath` is accepted only as an alias.
 - A `batch_call` through the relay is also logged as a single `[tool]` call.
   That line's project may be inferred from the first step's arguments, while the `[batch]` step lines stay with the parent call's project.
   If the two projects differ, one batch's log can appear split.

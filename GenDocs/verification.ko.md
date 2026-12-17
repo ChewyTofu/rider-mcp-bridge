@@ -102,10 +102,10 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 프로젝트가 두 개 열려 있으면 다음을 따로 확인합니다.
 
 1. 각 프로젝트를 빌드합니다.
-2. `get_build_diagnostics(projectPath)`를 프로젝트마다 호출합니다.
+2. `get_build_diagnostics(targetProjectPath)`를 프로젝트마다 호출합니다.
 3. 각 결과가 자기 프로젝트의 상태와 이벤트를 담는지 확인합니다.
-4. `projectPath`를 생략하면 가장 최근 기록이 오는지 확인합니다.
-   프로젝트를 연 직후에는 빌드가 아닌 `plugin-loaded` 기록일 수 있습니다.
+4. 프로젝트 인자를 생략하면 가장 최근 빌드 기록이 오는지 확인합니다.
+   플러그인 시작은 진단 기록을 남기지 않으므로, 빌드 전에는 빈 객체가 옵니다.
 5. 진단이 없는 프로젝트를 지정하면 `error` JSON이 오는지 확인합니다.
 
 편집 도구는 다음을 확인합니다.
@@ -115,7 +115,7 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 2. 시험용 북마크 목록을 만들고 북마크를 추가, 조회, 수정, 제거합니다.
 3. 시험이 끝나면 북마크 목록 전체를 제거합니다.
 4. 시험용 브레이크포인트를 추가, 조회, 비활성화, 제거합니다.
-5. `projectPath`를 생략하고 프로젝트가 여러 개일 때 프로젝트 목록 오류가 오는지 확인합니다.
+5. `targetProjectPath`를 생략하고 프로젝트가 여러 개일 때 프로젝트 목록 오류가 오는지 확인합니다.
 
 Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 
@@ -141,7 +141,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
     텍스트 결과에 기본 크기 제한이 없는지, `maxTextCharsPerCall`·`maxTotalTextChars`를 주면 잘리고 `truncated=true`가 표시되는지도 확인합니다.
 11. 실패 단계에서 `stoppedAt`과 `notExecuted`가 맞는지, `stopOnError=false`에서는 이후 단계가 실행되는지 확인합니다.
 12. `expect`의 `contains`, `notContains`, `jsonField` 불일치가 단계 실패로 중단되는지 확인합니다.
-13. 단계 `arguments`의 `projectPath`가 그 단계의 프로젝트를 정하는지 확인합니다.
+13. 단계 `arguments`의 `targetProjectPath`가 그 단계의 프로젝트를 정하는지 확인합니다.
 14. `timeoutSeconds`를 넘기면 `timedOut=true`가 되고 이후 단계가 실행되지 않으며, 취소 여부와 `stillRunning` 표시가 실제 상태와 맞는지 확인합니다.
 15. 시간 초과 때 죽인 프로세스가 `killedProcesses`에, 살아남은 프로세스가 `survivingProcesses`에 표시되는지 확인합니다.
 16. 유한하지 않거나 0 이하이거나 86400을 넘는 `timeoutSeconds`가 거부되는지 확인합니다.

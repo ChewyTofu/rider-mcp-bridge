@@ -102,10 +102,10 @@ Use the start signal file to start it again.
 With two projects open, check the following separately.
 
 1. Build each project.
-2. Call `get_build_diagnostics(projectPath)` for each project.
+2. Call `get_build_diagnostics(targetProjectPath)` for each project.
 3. Check that each result holds its own project's status and events.
-4. Check that omitting `projectPath` returns the most recent record.
-   Right after a project opens it can be a `plugin-loaded` record rather than a build.
+4. Check that omitting the project argument returns the most recent build record.
+   Plugin startup does not record diagnostics, so before any build it returns an empty object.
 5. Check that naming a project with no diagnostics returns `error` JSON.
 
 For editor tools, check the following.
@@ -115,7 +115,7 @@ For editor tools, check the following.
 2. Create a test bookmark list and add, list, update, and remove a bookmark.
 3. When the test ends, remove the whole bookmark list.
 4. Add, list, disable, and remove a test breakpoint.
-5. With several projects open and `projectPath` omitted, check that the project-list error comes back.
+5. With several projects open and `targetProjectPath` omitted, check that the project-list error comes back.
 
 With two or more Rider instances running, check the following.
 
@@ -141,7 +141,7 @@ For configuration switching and batch calls, check the following.
     Also check that text results have no size cap by default, and that passing `maxTextCharsPerCall` or `maxTotalTextChars` truncates them with `truncated=true`.
 11. Check that `stoppedAt` and `notExecuted` are right at a failed step, and that later steps run with `stopOnError=false`.
 12. Check that `expect` mismatches in `contains`, `notContains`, and `jsonField` stop the batch as a step failure.
-13. Check that a step's `arguments` `projectPath` selects that step's project.
+13. Check that a step's `arguments` `targetProjectPath` selects that step's project.
 14. Check that exceeding `timeoutSeconds` gives `timedOut=true`, later steps do not run, and the cancellation and `stillRunning` reporting matches the actual state.
 15. Check that processes killed on timeout appear in `killedProcesses` and surviving processes appear in `survivingProcesses`.
 16. Check that a non-finite `timeoutSeconds`, or one at or below 0 or above 86400, is rejected.

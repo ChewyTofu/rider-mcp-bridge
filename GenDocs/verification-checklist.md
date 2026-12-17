@@ -48,7 +48,7 @@ Feature scope:
 
 - [ ] With two projects, checked build diagnostics separately per project.
 - [ ] With two or more Rider instances, checked that signal and state files stay separate per instance.
-- [ ] Checked editor tools both with `projectPath` given and omitted.
+- [ ] Checked editor tools both with `targetProjectPath` given and omitted.
 - [ ] Switched the solution configuration and restored the original.
 - [ ] Checked that an unknown solution configuration returns an error and leaves the active pair unchanged.
 - [ ] Selected a run configuration and restored the original selection, and checked that selecting alone does not execute it.

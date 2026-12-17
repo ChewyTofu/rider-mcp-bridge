@@ -80,8 +80,8 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
   신호 파일은 시작·중지 명령이고, 상태 파일은 발견 정보와 현재 포트입니다.
 - 헤더와 도구 인자는 다릅니다.
   내장 도구는 `rootFolder` 인자나 `IJ_MCP_SERVER_PROJECT_PATH` 헤더로 프로젝트를 고릅니다.
-  이 플러그인의 도구는 `projectPath` 인자로 프로젝트를 고릅니다.
-  프로젝트가 여러 개 열려 있으면 플러그인 도구도 라우팅용 `rootFolder`(또는 헤더)와 선택용 `projectPath`를 둘 다 줘야 합니다.
+  이 플러그인의 도구는 `targetProjectPath` 인자로 프로젝트를 고릅니다.
+  프로젝트가 여러 개 열려 있으면 플러그인 도구도 라우팅용 `rootFolder`(또는 헤더)와 선택용 `targetProjectPath`를 둘 다 줘야 합니다.
   하나만 주면 프로젝트를 특정하라는 오류가 돌아옵니다.
 - 클라이언트 설정이 헤더를 자동으로 첨부해도 프로젝트가 기본값이 되는 것은 아닙니다.
   그렇게 쓰지 않습니다.
@@ -131,7 +131,7 @@ Relay 포트는 비어 있으면 자동으로 할당됩니다.
 Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 우회할 수 없습니다.
 
 `MCP Log`의 프로젝트는 호출마다 정해집니다.
-단독 호출은 인자의 `rootFolder`나 `projectPath`를 먼저 보고, 없으면 `IJ_MCP_SERVER_PROJECT_PATH` 헤더를 봅니다.
+단독 호출은 인자의 `targetProjectPath`, `rootFolder`, `projectPath`를 먼저 보고, 없으면 `IJ_MCP_SERVER_PROJECT_PATH` 헤더를 봅니다.
 `batch_call` 단계 로그는 부모 호출의 프로젝트에 남습니다.
 프로젝트를 정할 수 없는 호출은 모든 프로젝트 tool window에 표시됩니다.
 그 호출은 한 프로젝트의 `Clear`로 지워지지 않습니다.
@@ -185,18 +185,18 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 
 - `rootFolder`는 내장 도구가 프로젝트를 고르는 인자입니다.
   값은 상태 파일의 `project=` 줄 중 하나와 맞아야 합니다.
-  이 플러그인의 도구는 같은 목적으로 `projectPath`를 씁니다.
+  이 플러그인의 도구는 같은 목적으로 `targetProjectPath`를 씁니다.
 - `tools/wait_build_notify.py`는 `.build-notify.json` 파일이 갱신되기를 기다립니다.
   그러나 현재 `NotifyWriter`는 그 파일을 쓰지 않고 진단 저장소에만 넣습니다.
   파일을 쓰는 옛 코드는 호출되지 않는 상태로 남아 있습니다.
   그래서 이 스크립트만으로 빌드 완료를 기다리면 안 됩니다.
   빌드 진단은 `get_build_diagnostics` 도구로 확인합니다.
-- `get_build_diagnostics`에서 `projectPath`를 생략하면 가장 최근 기록이 오는데, 프로젝트를 연 직후에는 빌드가 아닌 `plugin-loaded` 기록일 수 있습니다.
-  빌드 결과인지 `status`와 `kind`로 확인합니다.
-- 편집 도구와 `get_build_diagnostics`의 오류는 오류 응답이 아닙니다.
-  편집 도구는 오류 문자열을, 진단은 `error` JSON을 정상 반환합니다.
-  그래서 `batch_call`에서는 그 단계가 성공으로 표시될 수 있습니다.
-  실패를 잡으려면 `expect`의 `notContains` 등으로 직접 확인합니다.
+- `get_build_diagnostics`에서 프로젝트 인자를 생략하면 가장 최근 빌드 기록이 옵니다.
+  플러그인 시작은 진단 기록을 남기지 않으므로, 빌드 전에는 빈 객체가 옵니다.
+  지정한 프로젝트의 기록이 없거나 이름이 모호하면 오류 응답이 옵니다.
+- 이 플러그인 도구의 실패는 모두 오류 응답입니다.
+  편집 도구, `get_build_diagnostics`, `batch_call` 자체의 검증 실패가 여기에 해당합니다.
+  그래서 `batch_call` 단계 실패 판정이 그대로 맞습니다.
 - `McpProxy.kt`의 `StartMcpProxyAction`과 `StopMcpProxyAction`은 `plugin.xml`에 등록되어 있지 않습니다.
   `plugin.xml`에는 `<actions>` 항목 자체가 없어 메뉴에서 실행할 수 없습니다.
   실제 시작과 정지는 MCP Bridge tool window의 버튼, `proxy_start`와 `proxy_stop` 도구, 시작·정지 신호 파일로 합니다.
@@ -205,9 +205,9 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   설치 버전 판단은 빌드 결과물 안의 `plugin.xml`로 합니다.
 - `proxy_stop()`은 에이전트 자신의 MCP 연결을 끊습니다.
   다시 시작하려면 시작 신호 파일을 씁니다.
-- 이 플러그인 도구의 `projectPath` 인자는 도구 스키마에 보이지 않습니다.
-  그래도 인자로 주면 동작하는 것을 2026-12-16에 `list_solution_configurations`로, 2026-12-17에 도구 목록 전체와 `get_build_diagnostics`로 확인했습니다.
-  스키마에 없다는 이유만으로 인자가 없다고 단정하지 않습니다.
+- `projectPath`라는 이름은 MCP 프레임워크가 라우팅용으로 예약한 이름입니다.
+  프로젝트를 이미 아는 세션에서는 프레임워크가 그 이름을 서빙되는 도구 스키마에서 지웁니다.
+  그래서 이 플러그인의 프로젝트 선택 인자는 스키마에 보이는 `targetProjectPath`이고, 옛 `projectPath`는 별칭으로만 받습니다.
 - 릴레이를 거친 `batch_call` 자체도 단독 호출 `[tool]` 줄로 남습니다.
   그 줄의 프로젝트는 첫 단계 인자로 추정될 수 있고, `[batch]` 단계 줄은 부모 호출 프로젝트에 남습니다.
   두 프로젝트가 다르면 같은 묶음의 로그가 갈라져 보일 수 있습니다.
