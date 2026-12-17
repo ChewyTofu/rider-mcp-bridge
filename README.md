@@ -10,7 +10,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 1.0.2.
+The current plugin version is 1.0.3.
 The 2026-12-17 live check returned 133 tools, showed `targetProjectPath` in the schemas of 15 tools, and confirmed `batch_call` works.
 The source of the version is `version` in `build.gradle.kts`.
 
