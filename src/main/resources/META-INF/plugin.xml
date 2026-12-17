@@ -1,16 +1,16 @@
 <idea-plugin>
     <id>local.rider-mcp-bridge</id>
     <name>Rider MCP Bridge</name>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <vendor>local</vendor>
-    <description><![CDATA[Exposes Rider build diagnostics, editor tools (open at line, bookmarks, breakpoints), solution and run configuration tools, and batch_call as MCP tools, and provides an MCP relay proxy with a tool window. Local use only; uses Rider internal APIs.]]></description>
+    <description><![CDATA[Exposes Rider build diagnostics, editor tools (open at line, bookmarks, breakpoints), solution and run configuration tools, and batch_call as MCP tools, provides an MCP relay proxy with a tool window, and opens linked solutions listed in linked-solutions.txt. Local use only; uses Rider internal APIs.]]></description>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.rider</depends>
     <depends>com.intellij.mcpServer</depends>
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceImplementation="local.mcpbridge.BridgeSettings"/>
         <rd.solutionExtListener endpoint="IDE Frontend" listener="local.mcpbridge.BuildNotifyListener"/>
-        <postStartupActivity implementation="local.mcpbridge.BuildNotifyStartup"/>
+        <postStartupActivity implementation="local.mcpbridge.BuildNotifyStartup"/><postStartupActivity implementation="local.mcpbridge.LinkedSolutionsStartup"/>
         <mcpServer.mcpToolset implementation="local.mcpbridge.BuildDiagnosticsToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.EditorToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.SolutionConfigurationToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.BatchToolset"/><mcpServer.mcpToolset implementation="local.mcpbridge.RunConfigurationToolset"/>
     <notificationGroup id="Rider MCP Bridge" displayType="BALLOON"/><toolWindow id="MCP Bridge" anchor="bottom" factoryClass="local.mcpbridge.BuildNotifyToolWindowFactory"/></extensions>
 </idea-plugin>

@@ -10,7 +10,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 1.0.1.
+The current plugin version is 1.0.2.
 The 2026-12-17 live check returned 133 tools, showed `targetProjectPath` in the schemas of 15 tools, and confirmed `batch_call` works.
 The source of the version is `version` in `build.gradle.kts`.
 
@@ -49,6 +49,7 @@ In short:
 - `batch_call` runs only the tools exposed in the session, in order.
 - `MCP Log` is separated per project and shows single calls and `batch_call` steps in that project's tool window.
 - Tool execution permissions follow the Windows account Rider runs under.
+- If a project root contains `linked-solutions.txt`, opening that project also opens each listed solution in its own window. It opens the solutions themselves, not attached folders.
 
 ## Tool layers
 

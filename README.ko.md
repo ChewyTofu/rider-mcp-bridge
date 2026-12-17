@@ -10,7 +10,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 1.0.1입니다.
+현재 플러그인 버전은 1.0.2입니다.
 2026-12-17 라이브 확인에서 도구 133개가 조회됐고, `targetProjectPath`가 15개 도구의 스키마에 보였으며, `batch_call`이 동작했습니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
@@ -49,6 +49,7 @@ flowchart LR
 - `batch_call`은 세션에 노출된 도구만 순서대로 실행합니다.
 - `MCP Log`는 프로젝트별로 분리되어 단독 호출과 `batch_call` 단계를 그 프로젝트의 tool window에 보여줍니다.
 - 도구 실행 권한은 Rider를 실행한 Windows 계정을 따릅니다.
+- 프로젝트 루트에 `linked-solutions.txt`가 있으면, 그 프로젝트를 열 때 목록에 적힌 다른 솔루션을 각각 별도 창으로 함께 엽니다. 폴더를 붙이는 것이 아니라 솔루션 자체를 여는 것입니다.
 
 ## 도구 층
 
