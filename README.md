@@ -91,8 +91,8 @@ client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <
 - The relay opens without authentication, so keep it reachable only inside a trusted network.
 
 ```cmd
-RiderMcpClient --state-file <state file> --host <host> --project <project path> call-tool --name <tool> --arguments-file <arguments.json>
-RiderMcpClient --state-file <state file> --host <host> --project <project path> batch-call --calls-file <calls.json>
+client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <host> --project <project path> call-tool --name <tool> --arguments-file <arguments.json>
+client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <host> --project <project path> batch-call --calls-file <calls.json>
 ```
 
 `batch-call` calls the `batch_call` tool.

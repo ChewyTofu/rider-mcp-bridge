@@ -89,8 +89,8 @@ client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --hos
 - 릴레이는 인증 없이 열리므로 신뢰할 수 있는 네트워크 안에서만 닿게 합니다.
 
 ```cmd
-RiderMcpClient --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> call-tool --name <도구> --arguments-file <인자.json>
-RiderMcpClient --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> batch-call --calls-file <호출.json>
+client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> call-tool --name <도구> --arguments-file <인자.json>
+client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> batch-call --calls-file <호출.json>
 ```
 
 `batch-call`은 `batch_call` 도구를 호출합니다.
