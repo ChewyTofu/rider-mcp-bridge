@@ -27,3 +27,16 @@ Rider 자체의 Markdown 검사 문제는 muse-local-setup-log의 [Rider 문제 
 | `batch_call`에서 도구를 찾을 수 없음                         | 그 도구가 이 세션에 노출됐는지 확인합니다. Exposed Tools에서 꺼진 도구는 묶음 호출로도 실행되지 않습니다                                           |
 | `batch_call` 단계가 성공으로 표시됐는데 결과가 오류 문자열임 | 일부 편집 도구와 진단은 오류를 정상 반환합니다. `expect`의 `notContains` 등으로 직접 확인합니다                                                    |
 | 시간 초과 뒤에도 작업이 계속 돎                              | 단계의 `stillRunning`, `stillRunningPossible`, `survivingProcesses`를 확인합니다. 인프로세스 작업은 강제 종료할 수 없습니다                        |
+
+## 도구 스키마에 `projectPath` 인자가 보이지 않음
+
+증상: 프로젝트를 지정하는 인자를 도구 스키마에서 찾을 수 없습니다.
+도구 설명에는 프로젝트 지정 방법이 있는데, 스키마의 인자 목록에는 `projectPath`가 없습니다.
+
+원인: Rider 내장 MCP 서버가 `projectPath`라는 이름을 프로젝트 라우팅용으로 예약하고 있습니다.
+프로젝트를 이미 아는 세션에서는 내장 서버가 도구 스키마에서 그 인자를 지웁니다.
+플러그인이 그 이름으로 인자를 선언해도 스키마에 남지 않습니다.
+
+우회: 보이는 인자 이름은 `targetProjectPath`입니다.
+프로젝트를 지정할 때는 `targetProjectPath`에 대상 프로젝트의 베이스 경로를 넣습니다.
+옛 이름 `projectPath`도 별칭으로 계속 받으므로, 이미 그 이름으로 호출하는 쪽은 그대로 동작합니다.

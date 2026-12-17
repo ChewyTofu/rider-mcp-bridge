@@ -27,3 +27,16 @@ For Rider's own Markdown inspection problems, follow [Rider Troubleshooting](htt
 | A tool is not found in `batch_call`                                        | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either                        |
 | A `batch_call` step is marked successful but its result is an error string | Some editor tools and diagnostics return errors as a normal result. Check directly with an `expect` such as `notContains`                              |
 | Work keeps running after a timeout                                         | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop                            |
+
+## The `projectPath` argument is missing from a tool schema
+
+Symptom: The argument that selects a project cannot be found in a tool schema.
+The tool description explains how to select a project, but `projectPath` is not in the schema's argument list.
+
+Cause: Rider's built-in MCP server reserves the name `projectPath` for project routing.
+In a session that already knows its project, the built-in server removes that argument from tool schemas.
+Declaring an argument with that name in the plugin does not keep it in the schema.
+
+Workaround: The visible argument name is `targetProjectPath`.
+To select a project, pass the target project's base path as `targetProjectPath`.
+The old name `projectPath` is still accepted as an alias, so existing callers using that name keep working.
