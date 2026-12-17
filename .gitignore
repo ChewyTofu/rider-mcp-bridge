@@ -32,3 +32,8 @@ obj/
 
 # Agent work-continuity checkpoint (never commit)
 checkpoint.md
+
+# Temp / test artifacts
+.vs/
+.tmp-*
+TestResults/
