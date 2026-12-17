@@ -29,3 +29,6 @@ obj/
 *.suo
 *.userosscache
 *.sln.docstates
+
+# Agent work-continuity checkpoint (never commit)
+checkpoint.md
