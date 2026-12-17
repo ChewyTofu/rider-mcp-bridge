@@ -20,7 +20,8 @@ Rider 내장 **MCP Server** 플러그인 (`com.intellij.mcpServer`)이 제공하
 2. MCP Server Extension (`com.github.tropin.rider-mcp`) — Rider 전용 `rider_*` 도구
 3. rider-mcp-bridge (이 플러그인) — 중계 프록시와 추가 도구
 
-이 PC에서의 로컬 경로는 `C:\Users\Muse\Desktop\Muse Work\Rider\rider-mcp-bridge`입니다.
+이 PC에서의 로컬 루트 위치는 [muse-local-setup-log AGENTS.ko.md의 저장소 위치 표](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.ko.md#저장소-위치)의 날짜 있는 확인 값을 따릅니다.
+루트 절대 경로를 이 문서에 복사하지 않습니다.
 GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/rider-mcp-bridge)입니다.
 다른 PC에서는 로컬 경로를 실제 위치로 다시 확인합니다.
 경로를 코드나 설정에 하드코딩하지 않습니다.

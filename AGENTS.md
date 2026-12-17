@@ -20,7 +20,8 @@ It assumes three tool layers.
 2. MCP Server Extension (`com.github.tropin.rider-mcp`) — Rider-specific `rider_*` tools
 3. rider-mcp-bridge (this plugin) — relay proxy and additional tools
 
-On this PC the local path is `C:\Users\Muse\Desktop\Muse Work\Rider\rider-mcp-bridge`.
+The local root location on this PC follows the dated verified value in the [repository locations table in muse-local-setup-log AGENTS.md](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/AGENTS.md#repository-locations).
+Do not copy the root absolute path into this document.
 The GitHub repository is [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/rider-mcp-bridge).
 On another PC, check the actual local path again.
 Do not hardcode paths in code or configuration.

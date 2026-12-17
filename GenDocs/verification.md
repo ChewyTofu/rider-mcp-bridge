@@ -31,8 +31,7 @@ Report built, installed, running, and verified separately.
 
 This repository has no Gradle wrapper.
 First check whether the `gradle` command is on PATH.
-On this PC, run `C:\Tools\gradle\bin\gradle.bat` directly.
-The JDK is at `C:\Tools\jdk`.
+In the 2026-12-18 check, on this PC `C:\Tools\gradle\bin\gradle.bat` was run directly and the JDK was at `C:\Tools\jdk`.
 On another PC, check the actual locations.
 The Java and Kotlin target is 25.
 Check the Rider version under *Help | About*.

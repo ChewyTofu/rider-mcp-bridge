@@ -31,8 +31,7 @@ Rider 인스턴스와 프로젝트를 섞지 않습니다.
 
 이 저장소에는 Gradle wrapper가 없습니다.
 `gradle` 명령이 PATH에 있는지 먼저 확인합니다.
-이 PC에서는 `C:\Tools\gradle\bin\gradle.bat`를 직접 실행합니다.
-JDK는 `C:\Tools\jdk`에 있습니다.
+2026-12-18 확인에서 이 PC에서는 `C:\Tools\gradle\bin\gradle.bat`를 직접 실행했고, JDK는 `C:\Tools\jdk`에 있었습니다.
 다른 PC에서는 실제 위치를 확인합니다.
 Java와 Kotlin 대상은 25입니다.
 Rider 버전은 *Help | About*에서 확인합니다.
