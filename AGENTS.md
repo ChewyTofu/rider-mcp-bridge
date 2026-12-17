@@ -165,12 +165,6 @@ One project's `Clear` does not remove those calls.
   Match the current version written in README ko/en in the same change.
   The version written in the source `plugin.xml` is overwritten by the Gradle version in the build artifact.
   Do not judge the installed version from the source `plugin.xml` alone.
-- The user pushes after checking.
-  The agent stops at committing and does not push.
-- The restricted account may have no git identity (`user.name`, `user.email`) configured.
-  Check with `git var GIT_AUTHOR_IDENT` before committing.
-  If there is no identity, do not change the global config; pass `-c user.name=...` and `-c user.email=...` on the commit command.
-  The recent commit author is `Muse <muse@localhost>`.
 - Before a recursive delete, list the exact target path first.
   Keep the work under git tracking.
 

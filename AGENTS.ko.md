@@ -1,4 +1,4 @@
-# AGENTS.md
+# AGENTS.ko.md
 
 [English](AGENTS.md)
 
@@ -163,12 +163,6 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   README ko/en에 적힌 현재 버전도 같은 변경에서 함께 맞춥니다.
   소스의 `plugin.xml`에 적힌 버전은 빌드 결과물에서 Gradle 버전으로 덮어써집니다.
   그래서 소스 `plugin.xml` 버전만 보고 설치 버전을 판단하지 않습니다.
-- push는 사용자가 확인한 뒤 직접 합니다.
-  에이전트는 커밋까지만 하고, push하지 않습니다.
-- 제한 계정에는 git 신원 (`user.name`, `user.email`)이 설정되어 있지 않을 수 있습니다.
-  커밋 전에 `git var GIT_AUTHOR_IDENT`로 확인합니다.
-  신원이 없으면 전역 설정을 바꾸지 말고 커밋 명령에 `-c user.name=...`과 `-c user.email=...`을 붙입니다.
-  최근 커밋의 작성자는 `Muse <muse@localhost>`입니다.
 - 재귀 삭제 전에는 대상 경로를 먼저 목록으로 확인합니다.
   작업은 git으로 추적되는 상태에서 합니다.
 
