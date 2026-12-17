@@ -147,7 +147,7 @@ For configuration switching and batch calls, check the following.
 16. Check that a non-finite `timeoutSeconds`, or one at or below 0 or above 86400, is rejected.
 17. Check that nested `batch_call`, an unknown tool, and a tool turned off in Exposed Tools do not run through a batch call.
 18. Check that a tool with an ambiguous short name runs only by its fully qualified name.
-19. Check that the separate `MCP Log` tab in the **MCP Bridge** tool window, shown large, shows batch borders, start, each step, completion, and failures in the same format and colors as the Windows-MCP console, and that step arguments are delimited as `key="value"` joined by ` | `.
+19. Check that the separate `MCP Log` tab in the **MCP Bridge** tool window, shown large, shows batch borders, start, each step, completion, and failures in the same format and colors as the WindowsMcpCs server console, and that step arguments are delimited as `key="value"` joined by ` | `.
     Also check failed and not-executed steps (`WARN`).
     With two projects open, check that one project's calls do not appear in the other project's `MCP Log`, and that one project's `Clear` does not empty the other project's log.
 20. Check that single calls through the relay, built-in tools included, are logged with the `[tool]` label for start/completion/failure.

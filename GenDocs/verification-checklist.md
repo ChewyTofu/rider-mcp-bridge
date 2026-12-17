@@ -56,7 +56,7 @@ Feature scope:
 - [ ] Checked `batch_call` ordering, stopping on failure, `stopOnError=false`, and `expect` mismatches.
 - [ ] Checked `batch_call` timeout reporting: `timedOut`, `stillRunning`, `killedProcesses`, and `survivingProcesses`.
 - [ ] Checked that a tool turned off in Exposed Tools does not run through `batch_call`.
-- [ ] Checked that the separate `MCP Log` tab of the tool window matches the Windows-MCP console format and colors, including single calls (built-in tools included), batch steps, and argument delimiting.
+- [ ] Checked that the separate `MCP Log` tab of the tool window matches the WindowsMcpCs server console format and colors, including single calls (built-in tools included), batch steps, and argument delimiting.
 - [ ] Checked that logs are separated per project and that one project's Clear does not empty another project's log.
 - [ ] Checked that a call whose project cannot be determined is not removed by one project's Clear.
 - [ ] Removed bookmark and breakpoint test traces.

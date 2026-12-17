@@ -56,7 +56,7 @@
 - [ ] `batch_call`의 순서, 실패 중단, `stopOnError=false`, `expect` 불일치를 확인했다.
 - [ ] `batch_call` 시간 초과의 `timedOut`, `stillRunning`, `killedProcesses`, `survivingProcesses`를 확인했다.
 - [ ] Exposed Tools에서 꺼진 도구가 `batch_call`로 실행되지 않는지 확인했다.
-- [ ] tool window 별도 `MCP Log` 탭이 Windows-MCP 콘솔과 같은 형식·색감인지, 단독 호출(내장 도구 포함)과 묶음 단계, 인자 구분을 확인했다.
+- [ ] tool window 별도 `MCP Log` 탭이 WindowsMcpCs 서버 콘솔과 같은 형식·색감인지, 단독 호출(내장 도구 포함)과 묶음 단계, 인자 구분을 확인했다.
 - [ ] 로그가 프로젝트별로 분리되고, 한 프로젝트의 Clear가 다른 프로젝트 로그를 지우지 않는지 확인했다.
 - [ ] 프로젝트를 정할 수 없는 호출이 한 프로젝트의 Clear로 지워지지 않는지 확인했다.
 - [ ] 북마크와 브레이크포인트 시험 흔적을 지웠다.
