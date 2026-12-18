@@ -71,6 +71,7 @@ Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행�
 
 `client/`에는 릴레이를 호출하는 에이전트 클라이언트 `RiderMcpClient`가 있습니다.
 `net10.0`이라 플랫폼에 묶이지 않으며, 플러그인과 따로 빌드합니다.
+빌드에는 `net10.0`을 대상으로 할 수 있는 .NET SDK(10 이상)가 필요합니다.
 클라이언트를 빌드해도 플러그인이 설치되는 것은 아닙니다.
 
 ```cmd
@@ -148,6 +149,8 @@ client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --hos
 
 1. 플러그인을 빌드합니다: `gradle buildPlugin`.
    이 저장소에는 Gradle wrapper가 없으므로 `gradle` 명령이 PATH에 있어야 합니다.
+   빌드에는 JDK 25가 필요합니다.
+   2026-12-18 확인에서 이 PC는 Gradle 9.2.1과 Temurin JDK 25.0.5를 썼습니다.
    `gradle.properties`의 `riderHome`이 비어 있으면 `platformVersion`의 Rider를 내려받아 빌드합니다.
    내부 API 클래스를 찾지 못할 때만 로컬 Rider 설치 폴더를 `riderHome`에 설정합니다.
 2. Rider MCP 도구가 그 계정의 ACL 경계 안에 머물도록, 제한된 Windows 계정으로 Rider를 시작합니다.

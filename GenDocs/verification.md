@@ -33,7 +33,9 @@ This repository has no Gradle wrapper.
 First check whether the `gradle` command is on PATH.
 In the 2026-12-18 check, on this PC `C:\Tools\gradle\bin\gradle.bat` was run directly and the JDK was at `C:\Tools\jdk`.
 On another PC, check the actual locations.
-The Java and Kotlin target is 25.
+The JVM target and Java source/target compatibility in `build.gradle.kts` are 25, so building needs JDK 25.
+Kotlin 2.3.0 and the IntelliJ Platform Gradle Plugin 2.20.1 are pinned in `build.gradle.kts` and need no separate install.
+In the 2026-12-18 check, this PC's Gradle was 9.2.1 and its JDK was Temurin 25.0.5.
 Check the Rider version under *Help | About*.
 The current `riderHome` value is this PC's installation path, so on another PC change it to the actual path or empty it.
 

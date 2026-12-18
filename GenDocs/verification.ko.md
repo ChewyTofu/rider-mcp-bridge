@@ -33,7 +33,9 @@ Rider 인스턴스와 프로젝트를 섞지 않습니다.
 `gradle` 명령이 PATH에 있는지 먼저 확인합니다.
 2026-12-18 확인에서 이 PC에서는 `C:\Tools\gradle\bin\gradle.bat`를 직접 실행했고, JDK는 `C:\Tools\jdk`에 있었습니다.
 다른 PC에서는 실제 위치를 확인합니다.
-Java와 Kotlin 대상은 25입니다.
+`build.gradle.kts`의 JVM 대상과 Java 소스·대상 호환성이 25라서 빌드에는 JDK 25가 필요합니다.
+Kotlin 2.3.0과 IntelliJ Platform Gradle Plugin 2.20.1은 `build.gradle.kts`에 고정돼 있어 따로 설치하지 않습니다.
+2026-12-18 확인에서 이 PC의 Gradle은 9.2.1, JDK는 Temurin 25.0.5였습니다.
 Rider 버전은 *Help | About*에서 확인합니다.
 `riderHome`의 현재 값은 이 PC의 설치 경로이므로 다른 PC에서는 실제 경로로 바꾸거나 비웁니다.
 

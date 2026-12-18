@@ -71,6 +71,7 @@ For this PC's connection setup, see the [local connection log](https://github.co
 
 `client/` holds `RiderMcpClient`, the agent client that calls the relay.
 It targets `net10.0`, is platform-independent, and builds separately from the plugin.
+Building it needs a .NET SDK that can target `net10.0` (10 or newer).
 Building the client does not install the plugin.
 
 ```cmd
@@ -153,6 +154,8 @@ Below is the MCP Log tab after a real `batch_call`.
 
 1. Build the plugin: `gradle buildPlugin`.
    This repository has no Gradle wrapper, so the `gradle` command must be on PATH.
+   Building needs JDK 25.
+   In the 2026-12-18 check, this PC used Gradle 9.2.1 and Temurin JDK 25.0.5.
    When `riderHome` in `gradle.properties` is empty, the build downloads the Rider named by `platformVersion`.
    Set `riderHome` to a local Rider installation folder only when internal API classes cannot be found.
 2. Start Rider under a restricted Windows account so Rider MCP tools stay inside that account's ACL boundary.
