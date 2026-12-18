@@ -7,8 +7,8 @@
 > Audience: this document is for agents.
 
 This document is the procedure for building, installing, and runtime-checking rider-mcp-bridge.
-Structure and working boundary are in [AGENTS.md](../AGENTS.md).
-User-facing explanation is in [README.md](../README.md).
+Structure and working boundary are in [AGENTS.md](../../AGENTS.md).
+User-facing explanation is in [README.md](../../README.md).
 
 ## Name the target first
 
@@ -171,7 +171,7 @@ This section records only the Rider Problems inspection procedure.
 
 1. Open the `rider-mcp-bridge-Docs.slnx` project in Rider under the restricted account `Muse`.
 2. Open each of the 10 managed documents one at a time.
-   They are `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, `GenDocs/verification-checklist.md`, `GenDocs/troubleshooting/rider-mcp-bridge.ko.md`, and `GenDocs/troubleshooting/rider-mcp-bridge.md`.
+   They are `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/Agent/verification.ko.md`, `GenDocs/Agent/verification.md`, `GenDocs/Agent/verification-checklist.ko.md`, `GenDocs/Agent/verification-checklist.md`, `GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md`, and `GenDocs/Agent/troubleshooting/rider-mcp-bridge.md`.
 3. Each time a file opens, check that the File tab of the Problems window points at that file.
    Wait for analysis to finish, then read the warning list.
 4. Fix table-format warnings by aligning the pipes manually to the cell widths.

@@ -301,6 +301,6 @@ Restart via the start signal file.
 ## Documentation
 
 - Agent-facing structure and working boundary: [AGENTS.md](AGENTS.md)
-- Agent-facing build, install, and runtime verification procedure: [GenDocs/verification.md](GenDocs/verification.md)
-- Agent-facing verification checklist: [GenDocs/verification-checklist.md](GenDocs/verification-checklist.md)
-- Agent-facing troubleshooting: [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rider-mcp-bridge.md)
+- Agent-facing build, install, and runtime verification procedure: [GenDocs/Agent/verification.md](GenDocs/Agent/verification.md)
+- Agent-facing verification checklist: [GenDocs/Agent/verification-checklist.md](GenDocs/Agent/verification-checklist.md)
+- Agent-facing troubleshooting: [GenDocs/Agent/troubleshooting/rider-mcp-bridge.md](GenDocs/Agent/troubleshooting/rider-mcp-bridge.md)

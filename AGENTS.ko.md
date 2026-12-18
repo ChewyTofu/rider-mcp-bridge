@@ -38,9 +38,9 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 |------------------------------------------------------------------------------|--------------------------------------------------------|
 | `README.ko.md` / `README.md`                                                 | 사용자용 설명, 도구 목록, 연결 절차. 한국어가 원본     |
 | `AGENTS.ko.md` / `AGENTS.md`                                                 | 에이전트용 구조와 작업 경계. 한국어가 원본             |
-| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | 검증 절차와 결과 해석                                  |
-| `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | 커밋 전 확인 항목만                                    |
-| `GenDocs/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | 확인된 증상의 원인과 우회 방법                         |
+| `GenDocs/Agent/verification.ko.md` / `GenDocs/Agent/verification.md`                     | 검증 절차와 결과 해석                                  |
+| `GenDocs/Agent/verification-checklist.ko.md` / `GenDocs/Agent/verification-checklist.md` | 커밋 전 확인 항목만                                    |
+| `GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | 확인된 증상의 원인과 우회 방법                         |
 | `GenDocs/images/mcp-log.png`                                                 | README에 넣은 MCP Log 탭 캡처                          |
 | `rider-mcp-bridge-Docs.slnx`                                                 | 문서 검사용 빈 솔루션. Markdown 파일을 명시적으로 등록 |
 | `build.gradle.kts`                                                           | 플러그인 버전, Kotlin/IntelliJ Platform 빌드 설정      |
@@ -190,7 +190,7 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 
 ## 빌드와 설치
 
-빌드·설치·실행 확인 절차의 원본은 [검증 절차](GenDocs/verification.ko.md)입니다.
+빌드·설치·실행 확인 절차의 원본은 [검증 절차](GenDocs/Agent/verification.ko.md)입니다.
 여기에 절차를 복사하지 않습니다.
 
 클라이언트는 `dotnet build client\RiderMcpClient.csproj -c Release`로 빌드합니다.
@@ -200,9 +200,9 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 
 ## 검증 체크리스트
 
-자세한 항목은 [검증 체크리스트](GenDocs/verification-checklist.ko.md)를 따릅니다.
-빌드·설치·실행 절차는 [GenDocs/verification.ko.md](GenDocs/verification.ko.md)를 따릅니다.
-문제 해결은 [GenDocs/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/troubleshooting/rider-mcp-bridge.ko.md)를 따릅니다.
+자세한 항목은 [검증 체크리스트](GenDocs/Agent/verification-checklist.ko.md)를 따릅니다.
+빌드·설치·실행 절차는 [GenDocs/Agent/verification.ko.md](GenDocs/Agent/verification.ko.md)를 따릅니다.
+문제 해결은 [GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md)를 따릅니다.
 
 ## 알려진 낡은 것과 주의
 

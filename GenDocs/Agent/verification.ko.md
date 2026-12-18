@@ -7,8 +7,8 @@
 > 대상: 에이전트용 문서입니다.
 
 이 문서는 rider-mcp-bridge를 빌드하고 설치하고 실행으로 확인하는 절차입니다.
-구조와 작업 경계는 [AGENTS.ko.md](../AGENTS.ko.md)에 있습니다.
-사용자용 설명은 [README.ko.md](../README.ko.md)에 있습니다.
+구조와 작업 경계는 [AGENTS.ko.md](../../AGENTS.ko.md)에 있습니다.
+사용자용 설명은 [README.ko.md](../../README.ko.md)에 있습니다.
 
 ## 먼저 특정할 것
 
@@ -172,7 +172,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 
 1. 제한 계정 `Muse`의 Rider에서 `rider-mcp-bridge-Docs.slnx` 프로젝트를 엽니다.
 2. 관리 문서 10개를 하나씩 엽니다.
-   `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/verification.ko.md`, `GenDocs/verification.md`, `GenDocs/verification-checklist.ko.md`, `GenDocs/verification-checklist.md`, `GenDocs/troubleshooting/rider-mcp-bridge.ko.md`, `GenDocs/troubleshooting/rider-mcp-bridge.md`입니다.
+   `AGENTS.ko.md`, `AGENTS.md`, `README.ko.md`, `README.md`, `GenDocs/Agent/verification.ko.md`, `GenDocs/Agent/verification.md`, `GenDocs/Agent/verification-checklist.ko.md`, `GenDocs/Agent/verification-checklist.md`, `GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md`, `GenDocs/Agent/troubleshooting/rider-mcp-bridge.md`입니다.
 3. 파일을 열 때마다 Problems 창의 File 탭이 그 파일을 가리키는지 확인합니다.
    분석이 끝날 때까지 기다린 뒤 경고 목록을 읽습니다.
 4. 표 서식 경고는 셀 너비를 맞춰 파이프를 수동으로 정렬해 고칩니다.

@@ -12,20 +12,20 @@
         <File Path="client/RiderMcpClient.csproj" />
     </Folder>
     <Folder Name="/GenDocs/">
-        <File Path="GenDocs/verification.hash.json" />
-        <File Path="GenDocs/verification.ko.hash.json" />
-        <File Path="GenDocs/verification.ko.md" />
-        <File Path="GenDocs/verification.md" />
-        <File Path="GenDocs/verification-checklist.hash.json" />
-        <File Path="GenDocs/verification-checklist.ko.hash.json" />
-        <File Path="GenDocs/verification-checklist.ko.md" />
-        <File Path="GenDocs/verification-checklist.md" />
+        <File Path="GenDocs/Agent/verification.hash.json" />
+        <File Path="GenDocs/Agent/verification.ko.hash.json" />
+        <File Path="GenDocs/Agent/verification.ko.md" />
+        <File Path="GenDocs/Agent/verification.md" />
+        <File Path="GenDocs/Agent/verification-checklist.hash.json" />
+        <File Path="GenDocs/Agent/verification-checklist.ko.hash.json" />
+        <File Path="GenDocs/Agent/verification-checklist.ko.md" />
+        <File Path="GenDocs/Agent/verification-checklist.md" />
     </Folder>
     <Folder Name="/GenDocs/troubleshooting/">
-        <File Path="GenDocs/troubleshooting/rider-mcp-bridge.hash.json" />
-        <File Path="GenDocs/troubleshooting/rider-mcp-bridge.ko.hash.json" />
-        <File Path="GenDocs/troubleshooting/rider-mcp-bridge.ko.md" />
-        <File Path="GenDocs/troubleshooting/rider-mcp-bridge.md" />
+        <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.hash.json" />
+        <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.hash.json" />
+        <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md" />
+        <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.md" />
     </Folder>
     <Folder Name="/GenDocs/images/">
         <File Path="GenDocs/images/mcp-log.png" />

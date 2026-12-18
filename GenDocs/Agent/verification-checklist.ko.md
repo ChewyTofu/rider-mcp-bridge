@@ -6,7 +6,7 @@
 
 > 대상: 에이전트용 문서입니다.
 
-공통 항목은 [muse-local-setup-log 검증 체크리스트](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/verification-checklist.ko.md)를 따르고, 여기에 복사하지 않습니다.
+공통 항목은 [muse-local-setup-log 검증 체크리스트](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/verification-checklist.ko.md)를 따르고, 여기에 복사하지 않습니다.
 아래에는 이 저장소 고유 항목만 적습니다.
 
 변경 전:

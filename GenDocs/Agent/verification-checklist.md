@@ -6,7 +6,7 @@
 
 > Audience: this document is for agents.
 
-Follow the [muse-local-setup-log verification checklist](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/verification-checklist.md) for the common items, and do not copy them here.
+Follow the [muse-local-setup-log verification checklist](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/verification-checklist.md) for the common items, and do not copy them here.
 Only this repository's own items are listed below.
 
 Before changing:

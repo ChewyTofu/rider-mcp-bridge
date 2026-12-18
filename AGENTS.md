@@ -38,9 +38,9 @@ Do not copy the common rules into this document.
 |------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 | `README.ko.md` / `README.md`                                                 | User-facing explanation, tool list, connection procedure. Korean is the source |
 | `AGENTS.ko.md` / `AGENTS.md`                                                 | Agent-facing structure and working boundary. Korean is the source              |
-| `GenDocs/verification.ko.md` / `GenDocs/verification.md`                     | Verification procedure and result interpretation                               |
-| `GenDocs/verification-checklist.ko.md` / `GenDocs/verification-checklist.md` | Pre-commit check items only                                                    |
-| `GenDocs/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | Causes and workarounds for verified symptoms                                   |
+| `GenDocs/Agent/verification.ko.md` / `GenDocs/Agent/verification.md`                     | Verification procedure and result interpretation                               |
+| `GenDocs/Agent/verification-checklist.ko.md` / `GenDocs/Agent/verification-checklist.md` | Pre-commit check items only                                                    |
+| `GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md` / `.md`                     | Causes and workarounds for verified symptoms                                   |
 | `GenDocs/images/mcp-log.png`                                                 | MCP Log tab capture used in the README                                         |
 | `rider-mcp-bridge-Docs.slnx`                                                 | Empty documentation solution. Markdown files are registered explicitly         |
 | `build.gradle.kts`                                                           | Plugin version, Kotlin and IntelliJ Platform build settings                    |
@@ -192,7 +192,7 @@ One project's `Clear` does not remove those calls.
 
 ## Build and install
 
-The original build, install, and runtime-check procedure is [Verification](GenDocs/verification.md).
+The original build, install, and runtime-check procedure is [Verification](GenDocs/Agent/verification.md).
 Do not copy the procedure here.
 
 Build the client with `dotnet build client\RiderMcpClient.csproj -c Release`.
@@ -203,9 +203,9 @@ installed or that a new version is in effect.
 
 ## Verification checklist
 
-Follow the [verification checklist](GenDocs/verification-checklist.md) for the detailed items.
-Follow [GenDocs/verification.md](GenDocs/verification.md) for the build, install, and runtime procedure.
-Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rider-mcp-bridge.md) for troubleshooting.
+Follow the [verification checklist](GenDocs/Agent/verification-checklist.md) for the detailed items.
+Follow [GenDocs/Agent/verification.md](GenDocs/Agent/verification.md) for the build, install, and runtime procedure.
+Follow [GenDocs/Agent/troubleshooting/rider-mcp-bridge.md](GenDocs/Agent/troubleshooting/rider-mcp-bridge.md) for troubleshooting.
 
 ## Known stale items and cautions
 
