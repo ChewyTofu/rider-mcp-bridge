@@ -1,3 +1,4 @@
+<!-- h:7adf52 -->
 # Rider MCP Bridge
 
 [English](README.md)
@@ -14,6 +15,7 @@
 2026-12-18 라이브 확인에서 도구 166개가 조회됐고, `batch_call`이 동작했습니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
+<!-- h:70ccd1 -->
 ## 전체 그림
 
 아래 그림 하나로 연결과 호출 흐름을 먼저 파악할 수 있습니다.
@@ -51,6 +53,7 @@ flowchart LR
 - 도구 실행 권한은 Rider를 실행한 Windows 계정을 따릅니다.
 - 프로젝트 루트에 `linked-solutions.txt`가 있으면, 그 프로젝트를 열 때 목록에 적힌 다른 솔루션을 각각 별도 창으로 함께 엽니다. 폴더를 붙이는 것이 아니라 솔루션 자체를 여는 것입니다.
 
+<!-- h:e6740f -->
 ## 도구 층
 
 세 플러그인을 사용하는 것을 전제합니다.
@@ -62,11 +65,13 @@ flowchart LR
 내장 도구가 지원하지 않는 기능은 내부 API를 사용하는 플러그인으로 구현합니다.
 이 플러그인은 1, 2번으로 만족되지 않는 개인적인 필요에 따라 기능을 구현하였습니다.
 
+<!-- h:d13662 -->
 ## 연결
 
 Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행됩니다.
 이 PC의 연결 구성은 [로컬 연결 기록](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.ko.md)을 봅니다.
 
+<!-- h:a2dc9e -->
 ## 클라이언트
 
 `client/`에는 릴레이를 호출하는 에이전트 클라이언트 `RiderMcpClient`가 있습니다.
@@ -115,6 +120,7 @@ client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --hos
 빌드 뒤 클론의 git 작업 트리는 깨끗했습니다.
 이 확인은 플러그인 설치나 새 버전 반영의 증거가 아닙니다.
 
+<!-- h:680688 -->
 ## 기능
 
 도구 사용법, 호출 예시, 인자 설명의 원본은 MCP `tools/list`가 주는 도구 설명과 `inputSchema`입니다.
@@ -153,6 +159,7 @@ client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --hos
 
 ![MCP Bridge tool window의 MCP Log 탭](GenDocs/images/mcp-log.png)
 
+<!-- h:d46381 -->
 ## 사용법
 
 1. 플러그인을 빌드합니다: `gradle buildPlugin`.
@@ -183,6 +190,7 @@ Start 버튼을 누르면 상태 파일의 `port=`에 할당된 포트가 적힙
 Stop 버튼을 누르면 포트가 닫히고 상태 파일은 `port=stopped`로 남습니다.
 상태 파일은 Rider가 종료되면 삭제됩니다.
 
+<!-- h:022370 -->
 ### 신호 파일
 
 Rider MCP Server는 localhost에서만 접근할 수 있습니다.
@@ -237,6 +245,7 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 에이전트는 이것으로 어떤 인스턴스가 존재하는지, 프록시가 몇 번 포트에서 도는지 알아냅니다.
 `pid=`가 살아 있지 않다면 Rider 강제 종료로 유효하지 않은 파일이 남은 것입니다.
 
+<!-- h:fcbee5 -->
 ### 에이전트
 
 엔드포인트 하나가 열려 있는 모든 프로젝트를 담당하며 프로젝트는 포트로 구분되지 않습니다.
@@ -266,6 +275,7 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
 5. 중지하려면 그 인스턴스의 중지 신호 파일을 만들고, 약 2초 기다린 뒤, 상태 파일이 `port=stopped`가 됐는지 확인합니다.
 
+<!-- h:6cea36 -->
 ### Rider 인스턴스
 
 각 인스턴스는 자기 인스턴스 이름이 붙은 신호를 소비합니다.
@@ -282,6 +292,7 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 **MCP Bridge** 플러그인의 tool window에서 그 인스턴스의 식별자, 계정, pid를 확인할 수 있습니다.
 신호·상태 파일 이름과 감시 폴더, 중계 대상도 그곳에 표시됩니다.
 
+<!-- h:800891 -->
 ### 도구 호출 주의
 
 도구 사용법, 호출 예시, 인자 설명은 MCP `tools/list`의 도구 설명과 `inputSchema`를 봅니다.
@@ -291,6 +302,7 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 `proxy_stop`은 에이전트 자신의 MCP 연결을 끊습니다.
 다시 시작하려면 시작 신호 파일을 씁니다.
 
+<!-- h:741a1b -->
 ## 문서
 
 - 에이전트용 구조와 작업 경계: [AGENTS.ko.md](AGENTS.ko.md)

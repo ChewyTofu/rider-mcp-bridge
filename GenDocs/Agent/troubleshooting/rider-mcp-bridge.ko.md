@@ -1,3 +1,4 @@
+<!-- h:40e2bb -->
 # 문제 해결
 
 [English](rider-mcp-bridge.md)
@@ -27,6 +28,7 @@ Rider 자체의 Markdown 검사 문제는 muse-local-setup-log의 [Rider 문제 
 | `batch_call`에서 도구를 찾을 수 없음                         | 그 도구가 이 세션에 노출됐는지 확인합니다. Exposed Tools에서 꺼진 도구는 묶음 호출로도 실행되지 않습니다                                                 |
 | 시간 초과 뒤에도 작업이 계속 돎                              | 단계의 `stillRunning`, `stillRunningPossible`, `survivingProcesses`를 확인합니다. 인프로세스 작업은 강제 종료할 수 없습니다                              |
 
+<!-- h:bd6ebb -->
 ## 도구 스키마에 `projectPath` 인자가 보이지 않음
 
 증상: 프로젝트를 지정하는 인자를 도구 스키마에서 찾을 수 없습니다.
@@ -40,6 +42,7 @@ Rider 자체의 Markdown 검사 문제는 muse-local-setup-log의 [Rider 문제 
 프로젝트를 지정할 때는 `targetProjectPath`에 대상 프로젝트의 베이스 경로를 넣습니다.
 옛 이름 `projectPath`도 별칭으로 계속 받으므로, 이미 그 이름으로 호출하는 쪽은 그대로 동작합니다.
 
+<!-- h:57fee1 -->
 ## `Expect: 100-continue` 헤더에서 `502`가 오던 문제
 
 증상: `Expect: 100-continue` 헤더를 붙인 호출만 중계 프록시에서 `502`로 끊깁니다.

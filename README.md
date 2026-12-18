@@ -1,3 +1,4 @@
+<!-- h:7adf52 -->
 # Rider MCP Bridge
 
 [한국어](README.ko.md)
@@ -14,6 +15,7 @@ The current plugin version is 1.0.4.
 The 2026-12-18 live check returned 166 tools and confirmed `batch_call` works.
 The source of the version is `version` in `build.gradle.kts`.
 
+<!-- h:70ccd1 -->
 ## Overview
 
 The diagram below shows the connection and call flow at a glance.
@@ -51,6 +53,7 @@ In short:
 - Tool execution permissions follow the Windows account Rider runs under.
 - If a project root contains `linked-solutions.txt`, opening that project also opens each listed solution in its own window. It opens the solutions themselves, not attached folders.
 
+<!-- h:e6740f -->
 ## Tool layers
 
 This assumes three plugins are used.
@@ -62,11 +65,13 @@ This assumes three plugins are used.
 Features the built-in tools do not support are implemented as a plugin that uses internal APIs.
 This plugin implements features for personal needs that 1 and 2 did not satisfy.
 
+<!-- h:d13662 -->
 ## Connection
 
 Rider MCP tools run with the permissions of the account Rider itself runs under.
 For this PC's connection setup, see the [local connection log](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md).
 
+<!-- h:a2dc9e -->
 ## Client
 
 `client/` holds `RiderMcpClient`, the agent client that calls the relay.
@@ -119,6 +124,7 @@ the build.
 This check is not evidence that the plugin is installed or that a new
 version is in effect.
 
+<!-- h:680688 -->
 ## Features
 
 The original source for tool usage, calling examples, and argument descriptions is the tool descriptions and `inputSchema` returned by MCP `tools/list`.
@@ -157,6 +163,7 @@ Below is the MCP Log tab after a real `batch_call`.
 
 ![MCP Log tab of the MCP Bridge tool window](GenDocs/images/mcp-log.png)
 
+<!-- h:d46381 -->
 ## Usage
 
 1. Build the plugin: `gradle buildPlugin`.
@@ -187,6 +194,7 @@ Pressing Start writes the assigned port to `port=` in the state file.
 Pressing Stop closes the port and the state file remains with `port=stopped`.
 The state file is deleted when Rider exits.
 
+<!-- h:022370 -->
 ### Signal file
 
 Rider's MCP Server is reachable only from localhost.
@@ -241,6 +249,7 @@ The agent can create signal files through a file-writing means (in this PC setup
 This is how the agent finds out which instances exist and which port the proxy is running on.
 If `pid=` is not alive, the file is an invalid leftover from a force-killed Rider.
 
+<!-- h:fcbee5 -->
 ### Agent
 
 One endpoint serves every open project; projects are not distinguished by port.
@@ -271,6 +280,7 @@ Agent procedure
 
 5. To stop, create that instance's stop signal file, wait about 2 seconds, and confirm the state file now says `port=stopped`.
 
+<!-- h:6cea36 -->
 ### Rider instances
 
 Each instance consumes signals with its own instance name.
@@ -289,6 +299,7 @@ It does not guess a port that might belong to another instance.
 The **MCP Bridge** plugin's tool window shows that instance's identifier, account, and pid.
 It also shows the signal and state file names, the watched folders, and the relay target.
 
+<!-- h:800891 -->
 ### Calling-tool cautions
 
 For tool usage, calling examples, and argument descriptions, see the tool descriptions and `inputSchema` from MCP `tools/list`.
@@ -298,6 +309,7 @@ They are for restart and status, not for initial connection.
 `proxy_stop` disconnects the agent's own MCP connection.
 Restart via the start signal file.
 
+<!-- h:741a1b -->
 ## Documentation
 
 - Agent-facing structure and working boundary: [AGENTS.md](AGENTS.md)

@@ -1,3 +1,4 @@
+<!-- h:334e37 -->
 # Verification Checklist
 
 [한국어](verification-checklist.ko.md)

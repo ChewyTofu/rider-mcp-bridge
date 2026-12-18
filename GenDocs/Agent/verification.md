@@ -1,3 +1,4 @@
+<!-- h:020fc1 -->
 # Verification procedure
 
 [한국어](verification.ko.md)
@@ -10,6 +11,7 @@ This document is the procedure for building, installing, and runtime-checking ri
 Structure and working boundary are in [AGENTS.md](../../AGENTS.md).
 User-facing explanation is in [README.md](../../README.md).
 
+<!-- h:46920f -->
 ## Name the target first
 
 Before verification, write down the following by name.
@@ -27,6 +29,7 @@ It is not per-project state, and the full project list is in the `project=` line
 Build diagnostics and editor tools are separated per project.
 Report built, installed, running, and verified separately.
 
+<!-- h:30df63 -->
 ## Build
 
 This repository has no Gradle wrapper.
@@ -57,6 +60,7 @@ Open `META-INF/plugin.xml` inside the jar in the zip and check that `<version>` 
 The source `plugin.xml` version is overwritten by the Gradle version in the artifact.
 Do not judge from the source version alone.
 
+<!-- h:a768ec -->
 ## Install
 
 Rider settings and plugins are separate per Windows account.
@@ -72,6 +76,7 @@ Install in the target account's Rider.
    If it is hidden, open it from *View | Tool Windows | MCP Bridge*.
 8. Record the instance identifier, account, and pid from the tool window.
 
+<!-- h:d6c8a7 -->
 ## Connect via signal files
 
 If the signal folder is empty or `auto`, the state file appears in the open project folders.
@@ -106,6 +111,7 @@ After about 2 seconds, check that the state file says `port=stopped`.
 Stopping with the `proxy_stop()` tool disconnects the agent's own MCP connection.
 Use the start signal file to start it again.
 
+<!-- h:fff363 -->
 ## Feature checks
 
 With two projects open, check the following separately.
@@ -164,6 +170,7 @@ For configuration switching and batch calls, check the following.
 21. Check that a call whose project cannot be determined appears in every project's `MCP Log` and is not removed by one project's `Clear`.
     Also check the `[tool]` line for a `batch_call` through the relay and its `[batch]` step lines.
 
+<!-- h:5e6161 -->
 ## Documentation checks
 
 Pre-commit items live only in the [verification checklist](verification-checklist.md).
@@ -182,6 +189,7 @@ This section records only the Rider Problems inspection procedure.
 For confirmed Rider problems, their causes, and workarounds, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
 Symptom-by-symptom checks for this plugin live only in [Troubleshooting](troubleshooting/rider-mcp-bridge.md).
 
+<!-- h:c23f2c -->
 ## Report format
 
 Write verification results split as follows.

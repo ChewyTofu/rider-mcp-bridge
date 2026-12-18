@@ -1,3 +1,4 @@
+<!-- h:020fc1 -->
 # 검증 절차
 
 [English](verification.md)
@@ -10,6 +11,7 @@
 구조와 작업 경계는 [AGENTS.ko.md](../../AGENTS.ko.md)에 있습니다.
 사용자용 설명은 [README.ko.md](../../README.ko.md)에 있습니다.
 
+<!-- h:46920f -->
 ## 먼저 특정할 것
 
 검증을 시작하기 전에 다음을 이름으로 적습니다.
@@ -27,6 +29,7 @@ Rider 인스턴스와 프로젝트를 섞지 않습니다.
 빌드 진단과 편집 도구는 프로젝트마다 구분합니다.
 빌드됨, 설치됨, 실행 중, 검증됨을 따로 보고합니다.
 
+<!-- h:30df63 -->
 ## 빌드
 
 이 저장소에는 Gradle wrapper가 없습니다.
@@ -57,6 +60,7 @@ zip 안 jar의 `META-INF/plugin.xml`을 열어 `<version>`이 새 버전인지 �
 소스의 `plugin.xml` 버전은 빌드 결과물에서 Gradle 버전으로 덮어써집니다.
 소스 버전만 보고 판단하지 않습니다.
 
+<!-- h:a768ec -->
 ## 설치
 
 Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
@@ -72,6 +76,7 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
    숨겨져 있으면 *View | Tool Windows | MCP Bridge*에서 엽니다.
 8. tool window의 인스턴스 식별자와 계정, pid를 기록합니다.
 
+<!-- h:d6c8a7 -->
 ## 신호 파일로 연결
 
 신호 폴더가 비어 있거나 `auto`이면 상태 파일은 열려 있는 프로젝트 폴더에 생깁니다.
@@ -107,6 +112,7 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
 `proxy_stop()` 도구로 멈추면 에이전트 자신의 MCP 연결이 끊깁니다.
 다시 시작하려면 시작 신호 파일을 씁니다.
 
+<!-- h:fff363 -->
 ## 기능 확인
 
 프로젝트가 두 개 열려 있으면 다음을 따로 확인합니다.
@@ -165,6 +171,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 21. 프로젝트를 정할 수 없는 호출이 모든 프로젝트 `MCP Log`에 보이고, 한 프로젝트의 `Clear`로 지워지지 않는지 확인합니다.
     릴레이를 거친 `batch_call` 자체의 `[tool]` 줄과 `[batch]` 단계 줄도 확인합니다.
 
+<!-- h:5e6161 -->
 ## 문서 확인
 
 커밋 전 항목은 [검증 체크리스트](verification-checklist.ko.md)에만 적습니다.
@@ -183,6 +190,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 확인된 Rider 문제의 원인과 우회는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.
 이 플러그인의 증상별 확인 항목은 [문제 해결](troubleshooting/rider-mcp-bridge.ko.md)에만 적습니다.
 
+<!-- h:c23f2c -->
 ## 보고 형식
 
 검증 결과는 다음을 나눠 적습니다.

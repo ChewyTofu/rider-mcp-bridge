@@ -1,3 +1,4 @@
+<!-- h:a9c986 -->
 # AGENTS.md
 
 [한국어](AGENTS.ko.md)
@@ -6,6 +7,7 @@
 
 > Audience: this document is for agents.
 
+<!-- h:a0844d -->
 ## Starting from this document alone
 
 This repository is the JetBrains Rider plugin `rider-mcp-bridge`.
@@ -32,6 +34,7 @@ That entry point defines the rule hierarchy, the common documentation rules, and
 Below are only this repository's own rules, structure, and working boundary.
 Do not copy the common rules into this document.
 
+<!-- h:6dc938 -->
 ## Structure
 
 | Path                                                                         | Role                                                                           |
@@ -78,6 +81,7 @@ timeout as arguments.
 The token is sent only as an `Authorization: Bearer` header and never printed; without a state file it comes from the `RIDER_MCP_TOKEN` environment variable.
 Run examples live in the [README client section](README.md#client).
 
+<!-- h:1d384a -->
 ## Concepts to keep separate
 
 - A Windows account and the agent are different things.
@@ -102,6 +106,7 @@ Run examples live in the [README client section](README.md#client).
   A successful build alone does not mean the new version is installed.
   Do not broaden a result checked in one instance or project to the other.
 
+<!-- h:7a7d30 -->
 ## How it works
 
 When a project opens, `BuildNotifyStartup` starts the signal watcher.
@@ -160,6 +165,7 @@ For a single call, the `targetProjectPath`, `rootFolder`, or `projectPath` argum
 Calls whose project cannot be determined appear in every project's tool window.
 One project's `Clear` does not remove those calls.
 
+<!-- h:fab11e -->
 ## Working boundary
 
 - The safety boundary is the restricted Windows account.
@@ -190,6 +196,7 @@ One project's `Clear` does not remove those calls.
 - Before a recursive delete, list the exact target path first.
   Keep the work under git tracking.
 
+<!-- h:83a0c9 -->
 ## Build and install
 
 The original build, install, and runtime-check procedure is [Verification](GenDocs/Agent/verification.md).
@@ -201,12 +208,14 @@ Check it live with `list-tools`, giving the state file and host; the timeout def
 A client build and a successful `list-tools` are not evidence that the plugin is
 installed or that a new version is in effect.
 
+<!-- h:a191ce -->
 ## Verification checklist
 
 Follow the [verification checklist](GenDocs/Agent/verification-checklist.md) for the detailed items.
 Follow [GenDocs/Agent/verification.md](GenDocs/Agent/verification.md) for the build, install, and runtime procedure.
 Follow [GenDocs/Agent/troubleshooting/rider-mcp-bridge.md](GenDocs/Agent/troubleshooting/rider-mcp-bridge.md) for troubleshooting.
 
+<!-- h:5cd2a0 -->
 ## Known stale items and cautions
 
 - `rootFolder` is the argument built-in tools use to select the project.
@@ -240,6 +249,7 @@ Follow [GenDocs/Agent/troubleshooting/rider-mcp-bridge.md](GenDocs/Agent/trouble
   If the two projects differ, one batch's log can appear split.
 - Keep Rider UI terms in English in Korean documents, such as tool window.
 
+<!-- h:067edc -->
 ## Open decisions
 
 - Cleanup of the old tags `v0.1.9` and `v0.2.10` and old releases is still undecided by the user.

@@ -1,3 +1,4 @@
+<!-- h:a9c986 -->
 # AGENTS.ko.md
 
 [English](AGENTS.md)
@@ -6,6 +7,7 @@
 
 > 대상: 에이전트용 문서입니다.
 
+<!-- h:a0844d -->
 ## 이 문서만으로 시작하기
 
 이 저장소는 JetBrains Rider 플러그인 `rider-mcp-bridge`입니다.
@@ -32,6 +34,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 아래에는 이 저장소 고유 규칙, 구조, 작업 경계만 적습니다.
 공통 규칙을 이 문서에 복사하지 않습니다.
 
+<!-- h:6dc938 -->
 ## 구조
 
 | 경로                                                                         | 역할                                                   |
@@ -78,6 +81,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 토큰은 `Authorization: Bearer` 헤더로만 보내고 출력하지 않으며, 상태 파일이 없을 때는 환경 변수 `RIDER_MCP_TOKEN`에서 읽습니다.
 실행 예시의 원본은 [README 클라이언트 절](README.ko.md#클라이언트)입니다.
 
+<!-- h:1d384a -->
 ## 구분해야 할 개념
 
 - Windows 계정과 에이전트는 다릅니다.
@@ -101,6 +105,7 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
   빌드 성공만으로 새 버전이 설치됐다고 말하지 않습니다.
   한 인스턴스나 한 프로젝트에서 확인한 결과를 다른 쪽까지 넓혀 말하지 않습니다.
 
+<!-- h:7a7d30 -->
 ## 동작 요약
 
 프로젝트가 열리면 `BuildNotifyStartup`이 신호 감시자를 시작합니다.
@@ -158,6 +163,7 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 프로젝트를 정할 수 없는 호출은 모든 프로젝트 tool window에 표시됩니다.
 그 호출은 한 프로젝트의 `Clear`로 지워지지 않습니다.
 
+<!-- h:fab11e -->
 ## 작업 경계
 
 - 안전 경계는 제한된 Windows 계정입니다.
@@ -188,6 +194,7 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 - 재귀 삭제 전에는 대상 경로를 먼저 목록으로 확인합니다.
   작업은 git으로 추적되는 상태에서 합니다.
 
+<!-- h:83a0c9 -->
 ## 빌드와 설치
 
 빌드·설치·실행 확인 절차의 원본은 [검증 절차](GenDocs/Agent/verification.ko.md)입니다.
@@ -198,12 +205,14 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 기본 300초이고 `--timeout-seconds`로 바꿉니다.
 클라이언트 빌드와 `list-tools` 성공은 플러그인 설치나 새 버전 반영의 증거가 아닙니다.
 
+<!-- h:a191ce -->
 ## 검증 체크리스트
 
 자세한 항목은 [검증 체크리스트](GenDocs/Agent/verification-checklist.ko.md)를 따릅니다.
 빌드·설치·실행 절차는 [GenDocs/Agent/verification.ko.md](GenDocs/Agent/verification.ko.md)를 따릅니다.
 문제 해결은 [GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md](GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md)를 따릅니다.
 
+<!-- h:5cd2a0 -->
 ## 알려진 낡은 것과 주의
 
 - `rootFolder`는 내장 도구가 프로젝트를 고르는 인자입니다.
@@ -236,6 +245,7 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   두 프로젝트가 다르면 같은 묶음의 로그가 갈라져 보일 수 있습니다.
 - Rider UI 용어는 한국어 문서에서도 tool window처럼 영어로 씁니다.
 
+<!-- h:067edc -->
 ## 미결
 
 - 옛 태그 `v0.1.9`와 `v0.2.10` 및 옛 릴리스 정리는 사용자가 아직 결정하지 않았습니다.

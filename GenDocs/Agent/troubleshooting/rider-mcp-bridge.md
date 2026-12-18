@@ -1,3 +1,4 @@
+<!-- h:40e2bb -->
 # Troubleshooting
 
 [한국어](rider-mcp-bridge.ko.md)
@@ -27,6 +28,7 @@ For Rider's own Markdown inspection problems, follow [Rider Troubleshooting](htt
 | A tool is not found in `batch_call`                                        | Check whether that tool is exposed in this session. A tool turned off in Exposed Tools does not run through a batch call either                              |
 | Work keeps running after a timeout                                         | Check the step's `stillRunning`, `stillRunningPossible`, and `survivingProcesses`. In-process work cannot be forced to stop                                  |
 
+<!-- h:bd6ebb -->
 ## The `projectPath` argument is missing from a tool schema
 
 Symptom: The argument that selects a project cannot be found in a tool schema.
@@ -40,6 +42,7 @@ Workaround: The visible argument name is `targetProjectPath`.
 To select a project, pass the target project's base path as `targetProjectPath`.
 The old name `projectPath` is still accepted as an alias, so existing callers using that name keep working.
 
+<!-- h:57fee1 -->
 ## Calls with an `Expect: 100-continue` header used to return `502`
 
 Symptom: Only calls carrying an `Expect: 100-continue` header are dropped by the relay proxy with `502`.
