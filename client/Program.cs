@@ -2,9 +2,10 @@ using System.Text;
 using System.Text.Json.Nodes;
 
 // rider-mcp-bridge agent client. Platform-independent (net10.0).
-// Reads the bridge state file to find the relay port and open projects,
-// then calls the relay's /stream endpoint. Host and timeout come from
-// arguments or environment; nothing is hardcoded.
+// Reads the bridge state file to find the relay port, open projects, and
+// the relay auth token, then calls the relay's /stream endpoint with an
+// Authorization: Bearer header. Host and timeout come from arguments or
+// environment; nothing is hardcoded, and the token is never printed.
 // Timeout: default 300 seconds per request; change with --timeout-seconds.
 internal static class Program
 {
@@ -15,7 +16,7 @@ internal static class Program
         try
         {
             var opt = Options.Parse(args);
-            using var client = new McpClient(opt.Endpoint, opt.TimeoutSeconds);
+            using var client = new McpClient(opt.Endpoint, opt.TimeoutSeconds, opt.Token);
             await client.InitializeAsync();
             switch (opt.Command)
             {
@@ -62,10 +63,11 @@ internal static class Program
     private const string Usage = """
         Usage: RiderMcpClient [global options] <command> [command options]
         Global options:
-          --state-file <file>       bridge state file (rider-mcp-bridge-<instance>.txt); gives relay port and projects
+          --state-file <file>       bridge state file (rider-mcp-bridge-<instance>.txt); gives relay port, projects, and auth token
           --host <host>             host running Rider (or env RIDER_MCP_HOST); required with --state-file
           --port <n>                relay port directly, instead of --state-file
           --endpoint <url>          full relay endpoint, instead of host/port/state file
+                                    (with --port/--endpoint and no state file, the token comes from env RIDER_MCP_TOKEN)
           --project <path>          target project path (must be open in Rider; see state file project= lines)
           --timeout-seconds <n>     per-request timeout (default 300)
         Commands:
@@ -79,6 +81,7 @@ internal static class Program
         public string Command = "";
         public string Endpoint = "";
         public string? Project;
+        public string? Token;
         public int TimeoutSeconds = DefaultTimeoutSeconds;
         private readonly Dictionary<string, string> _values = new();
 
@@ -114,28 +117,39 @@ internal static class Program
             }
             if (opt.TimeoutSeconds <= 0)
                 throw new ArgumentException("--timeout-seconds must be positive");
-            if (opt.Endpoint.Length > 0) return opt;
-            host ??= Environment.GetEnvironmentVariable("RIDER_MCP_HOST");
+            // The state file is read even with --endpoint/--port: it is the
+            // instance-specific source of the auth token, so a rotated token
+            // is picked up by re-reading the file on every run.
             if (stateFile is not null)
             {
                 var state = ReadStateFile(stateFile);
+                if (state.Port == "stopped" && opt.Endpoint.Length == 0 && port is null)
+                    throw new ArgumentException(
+                        "relay is stopped (state file port=stopped); start it via the start signal file first");
                 port ??= state.Port;
+                opt.Token = state.Token;
                 if (opt.Project is not null && state.Projects.Count > 0 &&
                     !state.Projects.Contains(opt.Project.Replace('\\', '/')))
                     throw new ArgumentException(
                         $"project is not open in this Rider instance: {opt.Project} (open: {string.Join(", ", state.Projects)})");
             }
+            // Without a state file token, fall back to the environment.
+            // There is deliberately no --token argument: command lines end
+            // up in logs and shell history.
+            opt.Token ??= Environment.GetEnvironmentVariable("RIDER_MCP_TOKEN");
+            if (opt.Endpoint.Length > 0) return opt;
+            host ??= Environment.GetEnvironmentVariable("RIDER_MCP_HOST");
             if (host is null || port is null)
                 throw new ArgumentException("--endpoint, or --host with --state-file/--port, is required");
             opt.Endpoint = $"http://{host}:{port}/stream";
             return opt;
         }
 
-        private sealed record State(string? Port, List<string> Projects);
+        private sealed record State(string? Port, string? Token, List<string> Projects);
 
         private static State ReadStateFile(string path)
         {
-            string? port = null;
+            string? port = null, token = null;
             var projects = new List<string>();
             foreach (var line in File.ReadAllLines(path))
             {
@@ -144,9 +158,10 @@ internal static class Program
                 var key = line[..eq].Trim();
                 var value = line[(eq + 1)..].Trim();
                 if (key == "port") port = value;
+                else if (key == "token") token = value.Length > 0 ? value : null;
                 else if (key == "project") projects.Add(value.Replace('\\', '/'));
             }
-            return new State(port, projects);
+            return new State(port, token, projects);
         }
     }
 }
@@ -155,13 +170,15 @@ internal sealed class McpClient : IDisposable
 {
     private readonly HttpClient _http;
     private readonly Uri _endpoint;
+    private readonly string? _token;
     private string? _session;
     private string _protocol = "2025-11-25";
     private int _sequence;
 
-    public McpClient(string endpoint, int timeoutSeconds)
+    public McpClient(string endpoint, int timeoutSeconds, string? token)
     {
         _endpoint = new Uri(endpoint);
+        _token = token;
         _http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
         {
             Timeout = TimeSpan.FromSeconds(timeoutSeconds),
@@ -192,6 +209,8 @@ internal sealed class McpClient : IDisposable
             Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
         };
         request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+        if (_token is not null)
+            request.Headers.TryAddWithoutValidation("Authorization", $"Bearer {_token}");
         request.Headers.TryAddWithoutValidation("MCP-Protocol-Version", _protocol);
         if (_session is not null) request.Headers.TryAddWithoutValidation("Mcp-Session-Id", _session);
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
@@ -203,6 +222,10 @@ internal sealed class McpClient : IDisposable
                 throw new InvalidOperationException($"notification rejected: HTTP {(int)response.StatusCode}");
             return new JsonObject();
         }
+        if ((int)response.StatusCode == 401)
+            throw new InvalidOperationException(_token is null
+                ? "relay rejected the request with HTTP 401: no auth token was sent; pass --state-file so the token= line is read, or set env RIDER_MCP_TOKEN"
+                : "relay rejected the request with HTTP 401: the auth token does not match; re-read the current state file (the token rotates on every relay start)");
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException($"MCP returned HTTP {(int)response.StatusCode}; not replayed");
         var media = response.Content.Headers.ContentType?.MediaType;

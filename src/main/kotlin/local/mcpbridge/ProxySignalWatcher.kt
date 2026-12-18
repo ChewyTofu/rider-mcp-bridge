@@ -21,7 +21,9 @@ import java.nio.file.Files
  *
  * 텍스트 파일은 인스턴스당 하나만 남긴다. 발견 정보(instance/account/pid/target/
  * config/신호 파일 이름/project)와 프록시 상태(port=숫자 또는 port=stopped)를
- * 그 파일 하나에 다 적는다. 프록시만 중지하면(Rider는 켜짐) 지우는 대신
+ * 그 파일 하나에 다 적는다. 프록시가 켜져 있으면 인증 토큰(token=)도 적는다.
+ * 토큰은 시작할 때마다 새로 만들고 중지하면 줄 자체를 뺀다.
+ * 프록시만 중지하면(Rider는 켜짐) 지우는 대신
  * port=stopped로 다시 써서 다시 시작할 발견 정보를 남긴다.
  * Rider가 종료될 때는 자기 상태 파일을 삭제한다. 닫힌 Rider 파일이 남아
  * 살아 있는 것처럼 보이면 안 된다. 강제 종료로 남은 파일은 pid 생존 확인으로 거른다.
@@ -108,6 +110,9 @@ object ProxySignalWatcher {
         dirs.joinToString("|") { it.path } + "#" +
             openProjectPaths().joinToString("|") + "#" +
             McpProxy.port + "#" +
+            // 토큰 값 자체는 키에 넣지 않고 있음/없음만 본다.
+            // 값 교체는 시작·중지 시점의 writeStateFile이 반영한다.
+            (McpProxy.currentToken() != null) + "#" +
             (McpProxy.resolveTargetBase() ?: "unknown")
 
     /**
@@ -161,6 +166,8 @@ object ProxySignalWatcher {
         if (shuttingDown.get()) return // 종료 중에는 삭제한 파일을 다시 만들지 않는다
         val sb = StringBuilder()
         sb.append("port=").append(if (McpProxy.port > 0) McpProxy.port.toString() else "stopped").append("\n")
+        // 인증 토큰. 켜져 있을 때만 적고, 꺼지면 줄을 빼서 옛 토큰이 남지 않게 한다.
+        McpProxy.currentToken()?.let { sb.append("token=").append(it).append("\n") }
         sb.append("instance=").append(BridgeInstance.id).append("\n")
         sb.append("account=").append(BridgeInstance.account).append("\n")
         sb.append("pid=").append(BridgeInstance.pid).append("\n")

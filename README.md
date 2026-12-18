@@ -10,7 +10,7 @@ This is a Rider plugin that registers additional useful MCP tools.
 Those tools are not provided by JetBrains Rider's built-in **MCP Server** plugin (`com.intellij.mcpServer`).
 The marketplace **MCP Server Extension** (`com.github.tropin.rider-mcp`) does not provide them either.
 It also adds a relay proxy so an MCP client on another machine can reach Rider.
-The current plugin version is 1.0.3.
+The current plugin version is 1.0.4.
 The 2026-12-18 live check returned 166 tools and confirmed `batch_call` works.
 The source of the version is `version` in `build.gradle.kts`.
 
@@ -79,7 +79,8 @@ dotnet build client\RiderMcpClient.csproj -c Release
 client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <host> --project <project path> list-tools
 ```
 
-- The state file (`rider-mcp-bridge-<instance>.txt`) gives the relay port and the open projects.
+- The state file (`rider-mcp-bridge-<instance>.txt`) gives the relay port, the open projects, and the auth token.
+  The token is sent as an `Authorization: Bearer <token>` header and is never printed or logged.
   If `--project` is not among the state file's `project=` lines, the client stops with an
   error before calling.
   Never hardcode the port; use the actual value from the state file.
@@ -88,8 +89,14 @@ client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <
   On the same PC that is `127.0.0.1`; from another machine it is the actual host name of
   the machine running Rider.
   Instead of a state file, `--port <n>` or `--endpoint <url>` can name the relay directly.
+  In that case the token comes from the `RIDER_MCP_TOKEN` environment variable.
+  There is no command-line token argument, because command lines end up in logs and shell history.
 - The timeout defaults to 300 seconds per request; change it with `--timeout-seconds <seconds>`.
-- The relay opens without authentication, so keep it reachable only inside a trusted network.
+- The relay requires token authentication.
+  A fresh token is generated on every relay start and written to the state file's `token=` line; stopping removes that line.
+  A missing header or a wrong token gets HTTP `401` and is not forwarded.
+  Clients must therefore re-read the state file on every run.
+  Still keep the port itself reachable only inside a trusted network.
 
 ```cmd
 client\bin\Release\net10.0\RiderMcpClient.exe --state-file <state file> --host <host> --project <project path> call-tool --name <tool> --arguments-file <arguments.json>
@@ -184,8 +191,13 @@ The state file is deleted when Rider exits.
 
 Rider's MCP Server is reachable only from localhost.
 The relay proxy forwards external MCP requests to Rider's local endpoint.
-The relay proxy listens on all network interfaces without authentication, so anyone who can reach the port can call tools with the Rider account's permissions.
-Expose it only on a trusted network and limit reachability with the firewall.
+The relay proxy listens on all network interfaces but requires token authentication.
+Each start generates a fresh token and writes it to the state file's `token=` line.
+Clients send that value as an `Authorization: Bearer <token>` header.
+A missing header or a wrong token gets HTTP `401` and is not forwarded to the internal MCP Server.
+The token travels only through the state file and is never logged, so only whoever can read the state file can connect.
+The state file sits in a folder of the account Rider runs under.
+Still expose it only on a trusted network and limit reachability with the firewall.
 Because Rider rejects non-localhost values, the request's Host is not forwarded.
 Origin and Referer are rewritten to the target endpoint.
 The connection-level Expect and Upgrade headers are not forwarded.
@@ -214,6 +226,7 @@ The agent can create signal files through a file-writing means (in this PC setup
 
    ```
    port=<number, or stopped>
+   token=<auth token, only while running>
    instance=<instance identifier>
    account=<windows account Rider runs under>
    pid=<Rider process ID>
@@ -253,7 +266,8 @@ Agent procedure
    Also check that its `instance=`/`account=`/`pid=` lines match the instance you addressed.
    If it still says `stopped`, wait and retry.
 4. Connect the MCP client to `http://<host>:<port>/stream` (note: `/stream`, not `/mcp`).
-   The header is in the form `IJ_MCP_SERVER_PROJECT_PATH: <project base path>`, and the value comes from a `project=` line.
+   The auth header is in the form `Authorization: Bearer <token>`, and the value comes from the state file's `token=` line.
+   The project header is in the form `IJ_MCP_SERVER_PROJECT_PATH: <project base path>`, and the value comes from a `project=` line.
 
 5. To stop, create that instance's stop signal file, wait about 2 seconds, and confirm the state file now says `port=stopped`.
 

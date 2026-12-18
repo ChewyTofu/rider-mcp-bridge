@@ -10,7 +10,7 @@
 그 도구들은 JetBrains Rider의 내장 **MCP Server** 플러그인(`com.intellij.mcpServer`)이 제공하지 않는 것들입니다.
 마켓플레이스의 **MCP Server Extension**(`com.github.tropin.rider-mcp`)도 제공하지 않습니다.
 다른 컴퓨터의 MCP 클라이언트가 Rider에 닿을 수 있도록 중계 프록시도 더했습니다.
-현재 플러그인 버전은 1.0.3입니다.
+현재 플러그인 버전은 1.0.4입니다.
 2026-12-18 라이브 확인에서 도구 166개가 조회됐고, `batch_call`이 동작했습니다.
 버전의 원본은 `build.gradle.kts`의 `version`입니다.
 
@@ -79,15 +79,23 @@ dotnet build client\RiderMcpClient.csproj -c Release
 client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> list-tools
 ```
 
-- 상태 파일(`rider-mcp-bridge-<instance>.txt`)에서 릴레이 포트와 열린 프로젝트 목록을 읽습니다.
+- 상태 파일(`rider-mcp-bridge-<instance>.txt`)에서 릴레이 포트와 열린 프로젝트 목록, 인증 토큰을 읽습니다.
+  토큰은 `Authorization: Bearer <token>` 헤더로 보내며, 화면이나 로그에 출력하지 않습니다.
   `--project`가 상태 파일의 `project=` 줄에 없으면 호출 전에 오류로 멈춥니다.
   포트를 하드코딩하지 않고 상태 파일의 실제 값을 씁니다.
   `port=stopped`이면 중계가 꺼진 상태이므로 연결을 시도하지 않습니다.
 - 호스트는 `--host`나 환경 변수 `RIDER_MCP_HOST`로 줍니다.
   같은 PC에서는 `127.0.0.1`, 다른 기기에서는 Rider가 있는 기기의 실제 호스트 이름입니다.
   상태 파일 대신 `--port <n>`이나 `--endpoint <url>`로 릴레이를 직접 지정할 수도 있습니다.
+  그 경우 토큰은 환경 변수 `RIDER_MCP_TOKEN`에서 읽습니다.
+  명령줄 인자로는 토큰을 받지 않습니다.
+  명령줄은 로그와 셸 기록에 남기 때문입니다.
 - 제한 시간은 요청마다 기본 300초이며 `--timeout-seconds <초>`로 바꿉니다.
-- 릴레이는 인증 없이 열리므로 신뢰할 수 있는 네트워크 안에서만 닿게 합니다.
+- 릴레이는 토큰 인증을 요구합니다.
+  토큰은 릴레이를 시작할 때마다 새로 만들어 상태 파일의 `token=` 줄에 적고, 중지하면 그 줄을 뺍니다.
+  헤더가 없거나 토큰이 다르면 릴레이는 `401`로 거부하고 내부로 전달하지 않습니다.
+  그래서 클라이언트는 실행할 때마다 상태 파일을 다시 읽어야 합니다.
+  그래도 포트 자체는 신뢰할 수 있는 네트워크 안에서만 닿게 합니다.
 
 ```cmd
 client\bin\Release\net10.0\RiderMcpClient.exe --state-file <상태 파일> --host <호스트> --project <프로젝트 경로> call-tool --name <도구> --arguments-file <인자.json>
@@ -179,8 +187,13 @@ Stop 버튼을 누르면 포트가 닫히고 상태 파일은 `port=stopped`로 
 
 Rider MCP Server는 localhost에서만 접근할 수 있습니다.
 중계 프록시는 외부 MCP 요청을 Rider의 로컬 엔드포인트로 전달합니다.
-중계 프록시는 모든 네트워크 인터페이스에서 인증 없이 열리므로, 포트에 닿을 수 있는 누구나 Rider 계정 권한으로 도구를 호출할 수 있습니다.
-신뢰할 수 있는 네트워크 안에서만 열고 방화벽으로 닿는 범위를 제한하십시오.
+중계 프록시는 모든 네트워크 인터페이스에서 열리지만 토큰 인증을 요구합니다.
+시작할 때마다 새 토큰을 만들어 상태 파일의 `token=` 줄에 적습니다.
+클라이언트는 그 값을 `Authorization: Bearer <token>` 헤더로 보냅니다.
+헤더가 없거나 토큰이 다르면 `401`로 거부하고 내부 MCP Server로 전달하지 않습니다.
+토큰은 상태 파일로만 전달하고 로그에 남기지 않으므로, 상태 파일을 읽을 수 있는 쪽만 접속할 수 있습니다.
+상태 파일은 Rider를 실행한 계정의 폴더에 놓입니다.
+그래도 신뢰할 수 있는 네트워크 안에서만 열고 방화벽으로 닿는 범위를 제한하십시오.
 Rider가 localhost가 아닌 값을 거부하므로 요청의 Host는 전달하지 않습니다.
 Origin과 Referer는 대상 엔드포인트 기준으로 다시 씁니다.
 연결 단위 헤더인 Expect와 Upgrade는 전달하지 않습니다.
@@ -209,6 +222,7 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
 
    ```
    port=<number, or stopped>
+   token=<auth token, only while running>
    instance=<instance identifier>
    account=<windows account Rider runs under>
    pid=<Rider process ID>
@@ -247,7 +261,8 @@ Rider의 내장 MCP 엔드포인트 주소는 복사한 설정에서 확인할 �
    `instance=`/`account=`/`pid=` 줄이 지정한 인스턴스와 맞는지도 확인합니다.
    아직 `stopped`면 기다렸다가 다시 시도합니다.
 4. MCP 클라이언트를 `http://<host>:<port>/stream`에 연결합니다(주의: `/stream`이며 `/mcp`가 아닙니다).
-   헤더는 `IJ_MCP_SERVER_PROJECT_PATH: <project base path>` 형식이며, 값은 `project=` 줄에서 가져옵니다.
+   인증 헤더는 `Authorization: Bearer <token>` 형식이며, 값은 상태 파일의 `token=` 줄에서 가져옵니다.
+   프로젝트 헤더는 `IJ_MCP_SERVER_PROJECT_PATH: <project base path>` 형식이며, 값은 `project=` 줄에서 가져옵니다.
 
 5. 중지하려면 그 인스턴스의 중지 신호 파일을 만들고, 약 2초 기다린 뒤, 상태 파일이 `port=stopped`가 됐는지 확인합니다.
 

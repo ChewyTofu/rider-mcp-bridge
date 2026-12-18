@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "local"
-version = "1.0.3"
+version = "1.0.4"
 
 repositories {
     mavenCentral()
@@ -36,6 +36,14 @@ dependencies {
         compileOnly(fileTree("$riderHome/lib") { include("**/*.jar") })
         compileOnly(fileTree("$riderHome/plugins") { include("**/lib/*.jar") })
     }
+
+    // 순수 로직(ProxyAuth) 단위 테스트. IntelliJ 테스트 프레임워크는 쓰지 않는다.
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 intellijPlatform {

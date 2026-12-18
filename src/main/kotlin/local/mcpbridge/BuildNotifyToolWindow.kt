@@ -145,7 +145,7 @@ class BuildNotifyToolWindowFactory : ToolWindowFactory {
                 "This instance's files: ${ProxySignalWatcher.startSignalName()}, " +
                 "${ProxySignalWatcher.stopSignalName()}, ${ProxySignalWatcher.stateFileName()}</html>"
             val target = try { McpProxy.targetDescription() } catch (_: Exception) { "unknown" }
-            descLabel.text = "<html>Relays external MCP requests to Rider ($target).<br/>Leave relay port empty for auto. The internal MCP port is read from Rider automatically.<br/>Leave signal folder empty (auto) to use the open project folders; changes apply immediately.<br/>MCP tools include build diagnostics, editor tools, solution and run configuration tools, and batch_call.</html>"
+            descLabel.text = "<html>Relays external MCP requests to Rider ($target).<br/>Leave relay port empty for auto. The internal MCP port is read from Rider automatically.<br/>Leave signal folder empty (auto) to use the open project folders; changes apply immediately.<br/>Clients must send the state file token as an Authorization: Bearer header; a fresh token is generated on each start.<br/>MCP tools include build diagnostics, editor tools, solution and run configuration tools, and batch_call.</html>"
         }
         startBtn.addActionListener {
             Thread {

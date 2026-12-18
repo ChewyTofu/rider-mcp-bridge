@@ -65,7 +65,7 @@ Each source file has this role.
 | `LinkedSolutionsStartup.kt`         | Opens other solutions listed in the project-root `linked-solutions.txt`, each in its own window. Does nothing when the list is absent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `BuildNotifyToolWindow.kt`          | **MCP Bridge** tool window. Relay port and Signal folder inputs, with a large separate `MCP Log` tab (single calls and `batch_call` steps, Clear for that project only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `EditorToolset.kt`                  | `open_at_line`, bookmark, and breakpoint tools                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `McpProxy.kt`                       | Relay proxy. Reads the internal MCP endpoint from Rider, forwards requests, and logs single `tools/call` calls (built-in tools included) start/completion/failure to `McpCallLog`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `McpProxy.kt`                       | Relay proxy. Checks token authentication (`ProxyAuth`, pure logic with unit tests in `src/test`) first and rejects missing or wrong tokens with HTTP `401`, reads the internal MCP endpoint from Rider, forwards requests, and logs single `tools/call` calls (built-in tools included) start/completion/failure to `McpCallLog`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `NotifyWriter.kt`                   | Builds the diagnostics JSON and puts it in `BuildDiagnosticsStore`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `ProxySignalWatcher.kt`             | Watches signal files every second and writes the instance state file                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `RunConfigurationToolset.kt`        | `list_run_configurations`, `select_run_configuration` tools. Reads and switches the selected run configuration through `RunManager` (does not execute it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -73,8 +73,9 @@ Each source file has this role.
 
 `client/` is `RiderMcpClient`, the agent client that calls the relay.
 It is not plugin source; it is a platform-independent `net10.0` project built separately.
-It reads the relay port and open projects from the state file and takes the host and
+It reads the relay port, open projects, and auth token from the state file and takes the host and
 timeout as arguments.
+The token is sent only as an `Authorization: Bearer` header and never printed; without a state file it comes from the `RIDER_MCP_TOKEN` environment variable.
 Run examples live in the [README client section](README.md#client).
 
 ## Concepts to keep separate
@@ -122,7 +123,8 @@ The file names are as follows.
 - `rider-mcp-bridge-<instance>.txt` — this instance's state file
 
 The state file contains `port=`, `instance=`, `account=`, `pid=`, `target=`, `config=`, `startSignal=`, `stopSignal=`, and `project=` lines.
-While the proxy is off, it remains as `port=stopped`.
+While the proxy runs it also contains the auth token as a `token=` line.
+While the proxy is off, it remains as `port=stopped` and the `token=` line is absent.
 On normal Rider exit, the instance deletes its own state file.
 Filter leftovers from a force-killed Rider by checking whether `pid=` is alive.
 
@@ -130,6 +132,10 @@ The legacy signal names without an identifier, `rider-mcp-bridge-start.signal` a
 If a signal file contains an `instance=<id>` line, only that instance claims it.
 Use the identifier-bearing names for new work.
 
+The relay proxy requires token authentication.
+Each start generates a fresh token and writes it to the state file `token=` line; stopping discards the token and removes that line.
+Clients send `Authorization: Bearer <token>`; a missing header or a wrong value gets HTTP `401` before the body is read and is not forwarded.
+The `Authorization` header is not passed to the internal MCP Server, and the token value never appears in logs or tool responses.
 For every incoming request, the relay proxy asks the Rider MCP Server plugin for the current internal endpoint.
 If that endpoint cannot be read, the proxy returns `502` instead of guessing a port that might belong to another instance.
 Because Rider rejects non-localhost values, the proxy does not forward Host, and it rewrites Origin and Referer to the target endpoint.
@@ -163,8 +169,10 @@ One project's `Clear` does not remove those calls.
   Changing accounts means installing the plugin and enabling MCP Server again in that profile.
 - Keeping **brave mode** off is recommended.
   Then a confirmation dialog appears before terminal commands and run configurations execute.
-- The relay proxy listens on all network interfaces without authentication.
-  Anyone who can reach the port can call MCP tools with the Rider account's permissions, so expose it only on a trusted network and limit reachability with the firewall.
+- The relay proxy listens on all network interfaces but requires token authentication.
+  The token rotates on every start and travels only through the state file, so only whoever can read the state file can call MCP tools with the Rider account's permissions.
+  Never put the token value in logs, documents, or chat.
+  Still open it only inside a trusted network and limit who can reach it with a firewall.
 - Never hardcode the Relay port or the internal MCP endpoint.
   Fetch the real values from the instance state file and from Rider.
 - Internal APIs can break when the Rider version changes.
@@ -234,9 +242,6 @@ Follow [GenDocs/troubleshooting/rider-mcp-bridge.md](GenDocs/troubleshooting/rid
 
 ## Open decisions
 
-- The relay proxy authentication structure is still undecided by the user.
-  The relay currently opens on all network interfaces without authentication, and anyone who can reach the port can call tools with the Rider account's permissions.
-  Until token storage, the client header, and rotation are decided, do not add authentication or change the binding unilaterally.
 - Cleanup of the old tags `v0.1.9` and `v0.2.10` and old releases is still undecided by the user.
   Both tags point to pre-squash history, and `v0.2.10` exists on the remote.
   Until decided, do not delete tags or releases.

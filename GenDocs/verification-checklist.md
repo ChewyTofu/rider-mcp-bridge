@@ -30,6 +30,7 @@ Code changes and build:
 
 - [ ] Bumped the version in `build.gradle.kts`.
 - [ ] `gradle buildPlugin` succeeded.
+- [ ] `gradle test` succeeded (missing/wrong token rejected, correct token allowed, rotation and clear cases).
 - [ ] Checked that `META-INF/plugin.xml` inside the jar in the artifact zip shows the new version.
 - [ ] Searched code and documents for newly introduced hardcoded paths, ports, and addresses.
 - [ ] If tool behavior changed, updated the `@McpDescription` strings in code, and matched the README tool table and the verification procedure references when a tool name or purpose changed.
@@ -45,7 +46,9 @@ Install and runtime:
 - [ ] Checked that the instance, account, and pid in the `proxy_status()` result match the target.
 - [ ] Checked that a call carrying an `Expect: 100-continue` header works with no `502` (different from the `batch_call` `expect`).
 - [ ] Stopped the proxy with the stop signal file and checked that the state file became `port=stopped`.
-- [ ] Checked that the unauthenticated relay port is reachable only from a trusted network.
+- [ ] Checked that calls without a token and with a wrong token get HTTP `401`, and only a Bearer header with the state file `token=` value passes.
+- [ ] Checked that stopping removes the `token=` line from the state file and that the previous token is rejected after a restart.
+- [ ] Checked that the relay port is reachable only from a trusted network.
 
 Feature scope:
 

@@ -65,7 +65,8 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 | `LinkedSolutionsStartup.kt`         | 프로젝트 루트 `linked-solutions.txt` 목록의 다른 솔루션을 별도 창으로 함께 연다. 목록이 없으면 아무것도 하지 않는다                                                                                                                                                                                                          |
 | `BuildNotifyToolWindow.kt`        | **MCP Bridge** tool window. Relay port와 Signal folder 입력, 분리된 큰 `MCP Log` 탭(단독 호출과 `batch_call` 단계, 그 프로젝트만 지우는 Clear)                                                                                                                                                                                 |
 | `EditorToolset.kt`                | `open_at_line`, 북마크, 브레이크포인트 도구                                                                                                                                                                                                                                                                                    |
-| `McpProxy.kt`                     | 중계 프록시. Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달하고, `tools/call` 단독 호출(내장 도구 포함)의 시작/완료/실패를 `McpCallLog`에 기록                                                                                                                                                                               |
+| `McpProxy.kt`                     | 중계 프록시. 토큰 인증(`ProxyAuth`)을 먼저 검사해 없거나 틀리면 `401`로 거부하고, Rider에서 내부 MCP 엔드포인트를 읽어 요청을 전달하며, `tools/call` 단독 호출(내장 도구 포함)의 시작/완료/실패를 `McpCallLog`에 기록                                                                                    |
+| `ProxyAuth.kt`                    | 중계 토큰 인증 순수 로직. 시작마다 256비트 토큰을 새로 만들고(회전), 중지하면 버리며, `Authorization: Bearer` 헤더를 상수 시간으로 비교. IntelliJ API에 의존하지 않아 `src/test` 단위 테스트로 케이스를 고정                                                                                        |
 | `NotifyWriter.kt`                 | 진단 JSON을 만들어 `BuildDiagnosticsStore`에 넣음                                                                                                                                                                                                                                                                              |
 | `ProxySignalWatcher.kt`           | 1초마다 신호 파일을 감시하고 인스턴스 상태 파일을 기록                                                                                                                                                                                                                                                                         |
 | `RunConfigurationToolset.kt`      | `list_run_configurations`, `select_run_configuration` 도구. `RunManager`로 선택된 실행 구성 조회·전환(실행은 하지 않음)                                                                                                                                                                                                        |
@@ -73,7 +74,8 @@ GitHub 저장소는 [ChewyTofu/rider-mcp-bridge](https://github.com/ChewyTofu/ri
 
 `client/`는 릴레이를 호출하는 에이전트 클라이언트 `RiderMcpClient`입니다.
 플러그인 소스가 아니며 `net10.0` 플랫폼 무관 프로젝트로 따로 빌드합니다.
-상태 파일에서 릴레이 포트와 열린 프로젝트를 읽고, 호스트와 제한 시간은 인자로 받습니다.
+상태 파일에서 릴레이 포트와 열린 프로젝트, 인증 토큰을 읽고, 호스트와 제한 시간은 인자로 받습니다.
+토큰은 `Authorization: Bearer` 헤더로만 보내고 출력하지 않으며, 상태 파일이 없을 때는 환경 변수 `RIDER_MCP_TOKEN`에서 읽습니다.
 실행 예시의 원본은 [README 클라이언트 절](README.ko.md#클라이언트)입니다.
 
 ## 구분해야 할 개념
@@ -119,7 +121,8 @@ Rider는 솔루션 안에 다른 솔루션을 넣을 수 없으므로 폴더를 
 - `rider-mcp-bridge-<instance>.txt` — 이 인스턴스의 상태 파일
 
 상태 파일에는 `port=`, `instance=`, `account=`, `pid=`, `target=`, `config=`, `startSignal=`, `stopSignal=`, `project=` 줄이 들어갑니다.
-프록시가 꺼져 있으면 `port=stopped`로 남습니다.
+프록시가 켜져 있으면 인증 토큰 `token=` 줄도 들어갑니다.
+프록시가 꺼져 있으면 `port=stopped`로 남고 `token=` 줄은 빠집니다.
 Rider가 정상 종료하면 자기 상태 파일을 삭제합니다.
 강제 종료로 남은 파일은 `pid=`가 살아 있는지 확인해 거릅니다.
 
@@ -127,6 +130,10 @@ Rider가 정상 종료하면 자기 상태 파일을 삭제합니다.
 신호 파일 내용에 `instance=<id>` 줄이 있으면 그 인스턴스만 가져갑니다.
 새 작업에서는 식별자 있는 이름을 씁니다.
 
+중계 프록시는 토큰 인증을 요구합니다.
+시작할 때마다 새 토큰을 만들어 상태 파일 `token=` 줄에 적고, 중지하면 토큰을 버려 그 줄을 뺍니다.
+클라이언트는 `Authorization: Bearer <token>` 헤더로 보내며, 헤더가 없거나 값이 다르면 프록시는 본문을 읽기 전에 `401`로 거부하고 내부로 전달하지 않습니다.
+`Authorization` 헤더는 내부 MCP Server로 넘기지 않고, 토큰 값은 로그와 도구 응답에 남기지 않습니다.
 중계 프록시는 요청이 올 때마다 Rider MCP Server 플러그인에 현재 내부 엔드포인트를 묻습니다.
 내부 엔드포인트를 읽을 수 없으면 다른 인스턴스의 것일 수 있는 포트를 추측하지 않고 `502`를 반환합니다.
 Rider가 localhost가 아닌 값을 거부하므로 Host는 전달하지 않고, Origin과 Referer는 대상 엔드포인트 기준으로 다시 씁니다.
@@ -160,8 +167,10 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
   계정을 바꾸면 플러그인 설치와 MCP Server 활성화를 그 프로필에서 다시 해야 합니다.
 - **brave mode**는 꺼 두는 것을 권장합니다.
   그래야 터미널 명령과 실행 구성이 실행되기 전에 확인 대화상자가 나타납니다.
-- 중계 프록시는 모든 네트워크 인터페이스에서 인증 없이 열립니다.
-  포트에 닿을 수 있는 누구나 Rider 계정 권한으로 MCP 도구를 호출할 수 있으므로, 신뢰할 수 있는 네트워크 안에서만 열고 방화벽으로 닿는 범위를 제한합니다.
+- 중계 프록시는 모든 네트워크 인터페이스에서 열리지만 토큰 인증을 요구합니다.
+  토큰은 시작마다 회전하고 상태 파일로만 전달되므로, 상태 파일을 읽을 수 있는 쪽만 Rider 계정 권한으로 MCP 도구를 호출할 수 있습니다.
+  토큰 값을 로그, 문서, 채팅에 남기지 않습니다.
+  그래도 신뢰할 수 있는 네트워크 안에서만 열고 방화벽으로 닿는 범위를 제한합니다.
 - Relay 포트와 내부 MCP 엔드포인트를 하드코딩하지 않습니다.
   실제 값은 인스턴스 상태 파일과 Rider에서 가져옵니다.
 - 내부 API는 Rider 버전이 바뀌면 깨질 수 있습니다.
@@ -229,9 +238,6 @@ Exposed Tools에서 꺼진 도구는 세션 목록에 없어 묶음 호출로 �
 
 ## 미결
 
-- 중계 프록시 인증 구조는 사용자가 아직 결정하지 않았습니다.
-  현재 중계는 모든 네트워크 인터페이스에서 인증 없이 열리고, 포트에 닿을 수 있는 누구나 Rider 계정 권한으로 도구를 호출할 수 있습니다.
-  토큰 저장 위치, 클라이언트 헤더, 교체 방식이 정해지기 전에는 임의로 인증을 넣거나 바인딩을 바꾸지 않습니다.
 - 옛 태그 `v0.1.9`와 `v0.2.10` 및 옛 릴리스 정리는 사용자가 아직 결정하지 않았습니다.
   두 태그는 히스토리 스쿼시 전의 옛 커밋을 가리키고, 원격에는 `v0.2.10`이 있습니다.
   결정 전에는 태그나 릴리스를 지우지 않습니다.

@@ -29,6 +29,15 @@ object McpProxy {
     private var server: HttpServer? = null
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
 
+    /**
+     * 토큰 인증. 시작할 때마다 새 토큰을 만들고 중지하면 버린다.
+     * 값은 상태 파일의 `token=` 줄로만 나가고 로그에는 남기지 않는다.
+     */
+    private val auth = ProxyAuth()
+
+    /** 상태 파일에 적을 현재 토큰. 프록시가 꺼져 있으면 null이라 줄 자체가 빠진다. */
+    fun currentToken(): String? = if (server != null) auth.currentToken else null
+
     @Volatile private var lastTargetWarnAt: Long = 0
 
     /**
@@ -178,10 +187,24 @@ object McpProxy {
     @Synchronized
     fun start(requestedPort: Int = 0): Int {
         if (server != null) { ProxySignalWatcher.writeStateFile(); return port }
-        val s = HttpServer.create(InetSocketAddress("0.0.0.0", requestedPort), 0)
+        // 시작마다 토큰을 회전한다. 지난 실행의 토큰은 다시 통하지 않는다.
+        auth.rotate()
+        val s = try {
+            HttpServer.create(InetSocketAddress("0.0.0.0", requestedPort), 0)
+        } catch (e: Exception) {
+            auth.clear()
+            throw e
+        }
         s.createContext("/") { exchange ->
             var pendingCalls: List<PendingCall> = emptyList()
             try {
+                // 인증 먼저. 토큰 없는 접속과 틀린 토큰은 본문을 읽기도 전에
+                // 401로 거부하고 내부 MCP Server로 전달하지 않는다.
+                if (!auth.isAuthorized(exchange.requestHeaders.getFirst("Authorization"))) {
+                    exchange.responseHeaders.set("WWW-Authenticate", "Bearer")
+                    exchange.sendResponseHeaders(401, -1)
+                    return@createContext
+                }
                 val body = exchange.requestBody.readBytes()
                 pendingCalls = logToolCallsStart(
                     body,
@@ -205,11 +228,12 @@ object McpProxy {
                 // Origin/Referer는 대상 엔드포인트 기준으로 다시 쓴다.
                 // Expect와 Upgrade는 연결 단위 헤더라 본문을 이미 읽은 중계에서는
                 // 전달하면 내부 서버가 502로 끊으므로 빼고 보낸다.
+                // Authorization은 중계 인증용이라 내부 서버로 넘기지 않는다.
                 exchange.requestHeaders.forEach { (k, v) ->
                     when {
                         k.equals("host", true) || k.equals("content-length", true) ||
                             k.equals("connection", true) || k.equals("expect", true) ||
-                            k.equals("upgrade", true) -> {}
+                            k.equals("upgrade", true) || k.equals("authorization", true) -> {}
                         k.equals("origin", true) -> builder.header(k, base)
                         k.equals("referer", true) -> builder.header(k, "$base/")
                         else -> v.forEach { builder.header(k, it) }
@@ -241,7 +265,15 @@ object McpProxy {
     }
 
     @Synchronized
-    fun stop() { server?.stop(0); server = null; port = -1; ProxySignalWatcher.writeStateFile() }
+    fun stop() {
+        server?.stop(0)
+        server = null
+        port = -1
+        // 중지하면 토큰도 버린다. 상태 파일에서 token= 줄이 빠지고,
+        // 다음 시작은 새 토큰을 만든다.
+        auth.clear()
+        ProxySignalWatcher.writeStateFile()
+    }
 }
 
 class StopMcpProxyAction : AnAction() {

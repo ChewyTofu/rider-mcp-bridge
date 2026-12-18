@@ -88,15 +88,18 @@ If a path is set, it appears in that folder.
    Also check that `instance=`, `account=`, and `pid=` are unchanged.
 7. Connect the MCP client to `http://<host>:<port>/stream`.
    It is `/stream`, not `/mcp`.
-8. The header has the form `IJ_MCP_SERVER_PROJECT_PATH: <project base path>`.
+8. The auth header has the form `Authorization: Bearer <token>`; take the value from the state file's `token=` line.
+   The project header has the form `IJ_MCP_SERVER_PROJECT_PATH: <project base path>`.
    Take the value from a `project=` line in the state file.
 9. Compare the tool list against the README tool table and check that every tool in the table appears.
    The README tool table is the single source for the tool list.
 10. Check that the instance, account, and pid in the `proxy_status()` result match the target.
     Also check that a call carrying an `Expect: 100-continue` header returns the same result as one without it, with no `502`.
     This is different from the `batch_call` `expect` argument.
-11. Check that the relay port is reachable only from a trusted network.
-    The relay has no authentication, so anyone who can reach the port can call tools with the Rider account's permissions.
+11. Check relay authentication: the state file has a `token=` line, calls without the token header and with a wrong token get HTTP `401`, and only a call sending the state file token as an `Authorization: Bearer` header passes.
+    After stopping, the `token=` line is gone, and after restarting the previous token is rejected.
+    Never write the token value into logs or reports.
+    Also check that the relay port is reachable only inside a trusted network.
 
 To stop, create the stop signal file with the `stopSignal=` name.
 After about 2 seconds, check that the state file says `port=stopped`.

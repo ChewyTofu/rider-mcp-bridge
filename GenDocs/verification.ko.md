@@ -88,15 +88,19 @@ Rider 설정과 플러그인은 Windows 계정마다 따로입니다.
    `instance=`, `account=`, `pid=`가 그대로인지도 확인합니다.
 7. MCP 클라이언트를 `http://<host>:<port>/stream`에 연결합니다.
    `/stream`이며 `/mcp`가 아닙니다.
-8. 헤더는 `IJ_MCP_SERVER_PROJECT_PATH: <project base path>` 형식입니다.
+8. 인증 헤더는 `Authorization: Bearer <token>` 형식이며, 값은 상태 파일의 `token=` 줄에서 가져옵니다.
+   프로젝트 헤더는 `IJ_MCP_SERVER_PROJECT_PATH: <project base path>` 형식입니다.
    값은 상태 파일의 `project=` 줄에서 가져옵니다.
 9. 도구 목록에 README 도구 표의 도구가 전부 보이는지 표와 대조합니다.
    도구 목록의 원본은 README 도구 표 하나입니다.
 10. `proxy_status()` 결과의 인스턴스, 계정, pid가 대상과 맞는지 확인합니다.
     `Expect: 100-continue` 헤더를 붙인 호출이 `502` 없이 헤더 없는 호출과 같은 결과를 내는지도 확인합니다.
     이것은 `batch_call`의 `expect` 인자와 다른 것입니다.
-11. 중계 포트가 신뢰할 수 있는 네트워크에서만 닿는지 확인합니다.
-    중계는 인증이 없으므로 포트에 닿으면 누구나 Rider 계정 권한으로 도구를 호출할 수 있습니다.
+11. 중계 인증을 확인합니다.
+    상태 파일에 `token=` 줄이 있고, 토큰 헤더 없는 호출과 틀린 토큰 호출이 `401`로 거부되며, 상태 파일 토큰을 `Authorization: Bearer` 헤더로 보낸 호출만 통과하는지 확인합니다.
+    중지 뒤 상태 파일에서 `token=` 줄이 빠지고, 다시 시작하면 이전 토큰이 거부되는지도 확인합니다.
+    토큰 값을 로그나 보고에 적지 않습니다.
+    중계 포트가 신뢰할 수 있는 네트워크에서만 닿는지도 확인합니다.
 
 중지할 때는 `stopSignal=` 이름으로 중지 신호 파일을 만듭니다.
 약 2초 뒤 상태 파일이 `port=stopped`인지 확인합니다.
