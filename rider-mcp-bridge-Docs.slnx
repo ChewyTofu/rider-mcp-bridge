@@ -5,8 +5,8 @@
         <File Path="AGENTS.md" />
         <File Path="AGENTS.hash.json" />
         <File Path="README.ko.md" />
-        <File Path="README.ko.has
-        <File Path="README.hash.json" />h.json" />
+        <File Path="README.ko.hash.json" />
+        <File Path="README.hash.json" />
         <File Path="README.md" />
     </Folder>
     <Folder Name="/client/">
