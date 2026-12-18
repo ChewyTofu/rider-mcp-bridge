@@ -33,7 +33,7 @@
     "d13662": {
       "level": 2,
       "title": "Connection",
-      "body": "\nRider MCP tools run with the permissions of the account Rider itself runs under.\nFor this PC's connection setup, see the [local connection log](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md).\n\n"
+      "body": "\nRider MCP tools run with the permissions of the account Rider itself runs under.\nFor this PC's connection setup, see the [local connection log](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/local-connection-log.md).\n\n"
     },
     "a2dc9e": {
       "level": 2,

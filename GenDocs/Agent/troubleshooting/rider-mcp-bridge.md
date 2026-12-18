@@ -9,7 +9,7 @@
 
 This document contains only causes and workarounds for verified symptoms.
 The build, install, and runtime-check procedure is in the [verification procedure](../verification.md).
-For Rider's own Markdown inspection problems, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
+For Rider's own Markdown inspection problems, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
 
 | Symptom                                                                    | Check first                                                                                                                                                  |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------      |

@@ -186,7 +186,7 @@ This section records only the Rider Problems inspection procedure.
 6. Report the warning count and content per file.
    Warnings not fixed and files not checked go in the remaining items, not hidden.
 
-For confirmed Rider problems, their causes, and workarounds, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
+For confirmed Rider problems, their causes, and workarounds, follow [Rider Troubleshooting](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/troubleshooting/rider-troubleshooting.md) in muse-local-setup-log.
 Symptom-by-symptom checks for this plugin live only in [Troubleshooting](troubleshooting/rider-mcp-bridge.md).
 
 <!-- h:c23f2c -->

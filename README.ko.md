@@ -69,7 +69,7 @@ flowchart LR
 ## 연결
 
 Rider MCP 도구는 Rider 자체가 실행되는 계정의 권한으로 실행됩니다.
-이 PC의 연결 구성은 [로컬 연결 기록](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.ko.md)을 봅니다.
+이 PC의 연결 구성은 [로컬 연결 기록](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/local-connection-log.ko.md)을 봅니다.
 
 <!-- h:a2dc9e -->
 ## 클라이언트

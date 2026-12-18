@@ -187,7 +187,7 @@ Rider 인스턴스가 두 개 이상 실행 중이면 다음을 확인합니다.
 6. 파일별 경고 수와 내용을 보고에 적습니다.
    고치지 않은 경고와 검사하지 못한 파일은 숨기지 않고 남은 항목으로 적습니다.
 
-확인된 Rider 문제의 원인과 우회는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.
+확인된 Rider 문제의 원인과 우회는 muse-local-setup-log의 [Rider 문제 해결](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/troubleshooting/rider-troubleshooting.ko.md)을 따릅니다.
 이 플러그인의 증상별 확인 항목은 [문제 해결](troubleshooting/rider-mcp-bridge.ko.md)에만 적습니다.
 
 <!-- h:c23f2c -->

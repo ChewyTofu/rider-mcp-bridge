@@ -23,7 +23,7 @@
         <File Path="GenDocs/Agent/verification-checklist.ko.md" />
         <File Path="GenDocs/Agent/verification-checklist.md" />
     </Folder>
-    <Folder Name="/GenDocs/troubleshooting/">
+    <Folder Name="/GenDocs/Agent/troubleshooting/">
         <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.hash.json" />
         <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.hash.json" />
         <File Path="GenDocs/Agent/troubleshooting/rider-mcp-bridge.ko.md" />

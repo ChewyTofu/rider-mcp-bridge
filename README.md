@@ -69,7 +69,7 @@ This plugin implements features for personal needs that 1 and 2 did not satisfy.
 ## Connection
 
 Rider MCP tools run with the permissions of the account Rider itself runs under.
-For this PC's connection setup, see the [local connection log](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/local-connection-log.md).
+For this PC's connection setup, see the [local connection log](https://github.com/ChewyTofu/muse-local-setup-log/blob/main/GenDocs/Agent/local-connection-log.md).
 
 <!-- h:a2dc9e -->
 ## Client
